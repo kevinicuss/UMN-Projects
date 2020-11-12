@@ -37,15 +37,15 @@ $errors = 0;
 
 # In loop, look at each base, determine which type it is, count
 foreach $base (@DNA) {
-	if ( $base eq 'A') {
-		++$count_of_A;
-	} elsif ( $base eq 'C') {
-		++$count_of_C;
-		} elsif ( $base eq 'G') {
-			++$count_of_G;
-			} elsif ( $base eq 'T') {
-				++$count_of_T; 
-	} else {
+if ( $base eq 'A') {
+	++$count_of_A;
+} elsif ( $base eq 'C') {
+	++$count_of_C;
+} elsif ( $base eq 'G') {
+	++$count_of_G;
+} elsif ( $base eq 'T') {
+	++$count_of_T; 
+} else {
 		print "!!!!!!!! Error - I Dont\'t recognize rgis base: $base\n";
 		++$errors;
 	}

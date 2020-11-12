@@ -21,23 +21,29 @@ unless ( open(DNAFILE, $dna_filename) ) {
 	exit;
 }
 @DNA = <DNAFILE>;
+$DNA2 = $DNA[1];
 
-close DNAFILE;
+#while(my $line = <DNAFILE>) {
+	chomp $DNA2;
+	# $DNA = $line;
 
-$DNA = join('', @DNA);
 
-$DNA =~ s/\s//g;
+#close DNAFILE;
 
+#$DNA = join('', @DNA);
+
+#$DNA =~ s/\s//g;
 #initialize count
 $a = 0; $c = 0; $g = 0; $t = 0; $e = 0;
  # Use regular Expression "trick, and 5 while loops to find the count
-while($DNA =~ /a/ig) {$a++} 
-while($DNA =~ /c/ig) {$c++} 
-while($DNA =~ /g/ig) {$g++} 
-while($DNA =~ /t/ig) {$t++}
-while($DNA =~ /[^acgt]/ig) {$e++}
+while($DNA2 =~ /a/ig) {$a++} 
+while($DNA2 =~ /c/ig) {$c++} 
+while($DNA2 =~ /g/ig) {$g++} 
+while($DNA2 =~ /t/ig) {$t++}
+while($DNA2 =~ /[^acgt]/ig) {$e++}
 
 print "A=$a C=$c G=$g T=$t errors=$e\n";
+
 
 #now write outputfile
 
