@@ -18,13 +18,15 @@ close PROFILE;
 
 #Make each element an individual scalar
 $AA = join ( '', @AA);
+print "$AA\n\n";
 
 #Remove potential white space
 $AA =~ s/\s//g;
-
+print "$AA\n\n";
 # Explode into an array so we can look at each indiv element
 @AA = split('', $AA);
-
+print "@AA\n\n";
+print "$AA[0]\t$AA[1]\n\n";
  $protein_len = length($AA);
  print $protein_len, "\n";
 
@@ -34,11 +36,12 @@ $AA =~ s/\s//g;
 
 #Loop for counting hpaa 
 foreach $AA (@AA){
-if ($AA eq 'A'){
-	++$hpaa;
-}elsif($AA eq "G"){
-	++$hpaa;
-}elsif($AA eq "V"){
+	if ($AA eq 'A'){
+		++$hpaa;
+	}elsif($AA eq "G"){
+		++$hpaa;
+
+	}elsif($AA eq "V"){
 	++$hpaa;
 }elsif($AA eq "L"){
 	++$hpaa;
@@ -68,12 +71,11 @@ print $hpaa/$protein_len, "\n";
 #output file
 $tmpfile = "countacid";
 
-unless (open(COUNTACID, ">tmpfile")) {
-	print "Cannot open file \"tmpfile\"\n\n";
+unless (open(COUNTACID, ">$tmpfile")) {
+	print "Cannot open file \"$tmpfile\"\n\n";
 }
-print COOUNTACID $hypaa, "\n";
-}
+print COUNTACID "$hpaa\n";
 close (COUNTACID);
-unlink "tmpfile";
+
 #@hydrophobic = "A", "G", "V", "L", "I", "P", "F", "M", "W";
 
