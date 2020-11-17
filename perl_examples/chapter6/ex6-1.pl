@@ -1,18 +1,14 @@
-#!/bin/perl
-
+#!/usr/bin/perl
 use strict;
+use warnings;
 
-my $DNA1 = "AAACCGGTTTACGT";
+my $dna1 = 'AAAAAAAAAAA';
+my $dna2 = 'TTTTTTTTTTTT';
 
-my $DNA2 = "TTTTGGGCCC";
-
-my $long_DNA = condna($DNA1, $DNA2);
+my $dna3 = condna($dna1,$dna2);
+print "$dna3\n";
 
 sub condna{
-	my ($DNA1, $DNA2) = @_;
-	my($dna) = $DNA1 . $DNA2;
-	
+	my ($dna) = ($dna1 . $dna2);
 	return $dna;
 }
-
-print "Youre new DNA string is: $long_DNA\n";
