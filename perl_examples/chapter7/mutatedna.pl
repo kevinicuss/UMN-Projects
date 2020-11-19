@@ -28,13 +28,13 @@ print "\nHere are 10 more successive mutations: \n\n";
 for ($i=0 ; $i<10; ++$i) {
 	$mutant = mutate($mutant);
 	print "$mutant\n";
-	print "$mutant\n";
-	 }
+	}
 
 	 exit;
 # combines multiple subroutines
 	 sub mutate { 
 	 	my($dna)= @_;
+	 	#print "here is $dna\n\n";
 	 	my(@nucleotides)= ('A', 'C', 'G', 'T');
 	 	my ($position) = randomposition($dna);
 	 	my ($newbase) = randomnucleotide(@nucleotides);
@@ -44,8 +44,7 @@ for ($i=0 ; $i<10; ++$i) {
 	 }
 #chooses random element from assigned array
 	 sub randomelement { 
-
-	 	my (@array) = @_;
+		my (@array) = @_;
 	 	return $array[rand @array];
 	 }
 
@@ -53,11 +52,11 @@ for ($i=0 ; $i<10; ++$i) {
 	 sub randomnucleotide { 
 	 	my (@nucleotides) = ( 'A', 'C', 'G', 'T');
 
-	return randomelement( @nucleotides);
+	return randomelement(@nucleotides);
 }
 
 #chooses random position in a string
 sub randomposition { 
-my $string = @_;
-return int rand length $string;
+my ($string) = @_;
+	return int(rand(length($string)));
 }
