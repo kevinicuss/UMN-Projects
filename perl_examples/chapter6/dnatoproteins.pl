@@ -6,7 +6,7 @@ use strict ;
 my $dna = 'CGACGTCTTCGTACGGGACTAGCTCGTGTCGGTCGC';
 my $protein = '',
 my $codon; 
-#use /Documents/GitHub/Kevin/perl_examples/chapter6/;
+use BeginPerlBioinfo; 
 
 for(my $i=0; $i < (length($dna) - 2) ; $i +=3) {
 	$codon = substr($dna, $i, 3);
@@ -46,4 +46,4 @@ sub codon2aa {
     }
 }
 
-1;
+
