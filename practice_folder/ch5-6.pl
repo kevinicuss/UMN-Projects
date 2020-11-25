@@ -30,4 +30,15 @@ if ($rdna = $dna2) {
 	}
 
 
-#
+foreach $base (@dna3) {
+	if (@dna3[0] eq @dna3[-1]) {
+		pop(@dna3), shift(@dna3),
+		++$i;
+		elsif ($i = 6){
+			print "it's a match"
+			else{
+				print "No match"
+			}
+		}
+	}
+}
