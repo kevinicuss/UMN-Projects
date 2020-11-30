@@ -24,12 +24,27 @@
 #   incorporates a few errata and bug fixes
 #
 ############################################################
+sub splice {
+
+# variables
+my ($array, $pos, $len, $replacement) = @_;
+
+#split $array into a @array
+my @array = split('', $array);
+
+#organize splice funcion
+my (@new) =  splice(@array, $pos, $len, ($replacement));
+
+#print out new array
+print "@new\n\n"
+}
+
 sub dnaID {
 #create string with all accepted bases
     my ($dna) = @_;
     my ($bases) = 'ACGT';
     my (@dna) = split('', $dna);
-    print @dna,"\n\n";
+    
      
     foreach  $base (@dna) {
             print "$base\n\n";
@@ -43,7 +58,7 @@ sub dnaID {
     }
 
     print "You have some DNA\n\n";
-    print "$dna";
+    
 }
                
        

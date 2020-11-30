@@ -6,7 +6,6 @@ use BeginPerlBioinfo;
 
 my $dna = <STDIN>;
 chomp $dna;
-#@dna = join('', $dna);
 
 
 dnaID($dna); 
