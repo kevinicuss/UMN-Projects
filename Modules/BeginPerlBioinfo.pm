@@ -24,6 +24,59 @@
 #   incorporates a few errata and bug fixes
 #
 ############################################################
+sub dnaID {
+#create string with all accepted bases
+    my ($dna) = @_;
+    my ($bases) = 'ACGT';
+    my (@dna) = split('', $dna);
+    print @dna,"\n\n";
+     
+    foreach  $base (@dna) {
+            print "$base\n\n";
+  # check if $base in $bases      
+        if (index($bases, $base) == -1) {
+            print "Not DNA\n\n";
+            print "$base\n\n";
+            exit;
+ # if index == -1 then base was not found       
+        }
+    }
+
+    print "You have some DNA\n\n";
+    print "$dna";
+}
+               
+       
+    
+
+
+
+
+
+
+# dna2peptide 
+#
+# A subroutine to translate DNA sequence into a peptide
+
+sub dna2peptide {
+
+    my($dna) = @_;
+
+    use strict;
+    use warnings;
+    use BeginPerlBioinfo;     # see Chapter 6 about this module
+
+    # Initialize variables
+    my $protein = '';
+
+    # Translate each three-base codon to an amino acid, and append to a protein 
+    for(my $i=0; $i < (length($dna) - 2) ; $i += 3) {
+        $protein .= codon2aa( substr($dna,$i,3) );
+    }
+
+    return $protein;
+}
+
 
 #will check if file exists 5 times and quit.
 sub checkfile1{

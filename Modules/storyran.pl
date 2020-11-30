@@ -44,7 +44,7 @@ my @prepositions = (
 );
 
 # Seed the random number generator.
-srand(time|100);
+srand(time|$$);
 
 # This do-until loop composes six-sentence "stories".
 #  until the user types "quit".

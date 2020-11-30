@@ -9,6 +9,7 @@ chomp $file;
 
 checkfile1($file);
 
+#will check if file exists 5 times and quit.
 sub checkfile1{
  my ($file) = @_;
  print $file;
