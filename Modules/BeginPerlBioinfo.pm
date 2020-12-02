@@ -24,20 +24,35 @@
 #   incorporates a few errata and bug fixes
 #
 ############################################################
-sub splice {
-
+sub spliced {
 # variables
-my ($array, $pos, $len, $replacement) = @_;
+my (@array) = @_;
+#print "@array\n\n";
 
 #split $array into a @array
-my @array = split('', $array);
+#my @array = split('', $array);
+print "@array:\n\n";
 
+#enter position length and replacement
+print "Enter Position: \n";
+my $pos = <STDIN>;
+chomp $pos;
+print "$pos\n\n";
+
+print "Enter length:\n";
+my $len = <STDIN>;
+chomp $len;
+print "Enter replacement: \n";
+my $replacement = <STDIN>;
+chomp $replacement;
 #organize splice funcion
-my (@new) =  splice(@array, $pos, $len, ($replacement));
+my (@new) =  splice @array, $pos, $len, $replacement;
 
 #print out new array
-print "@new\n\n"
+#return @new;
+print "@new\n\n";
 }
+
 
 sub dnaID {
 #create string with all accepted bases
