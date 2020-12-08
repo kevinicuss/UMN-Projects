@@ -16,12 +16,16 @@ my @locations = (  );
 
 my ($USAGE) = "$0 DNA\n\n";
 
-if (@ARGV) {
-	my (@file_data) = $ARGV[0];
-	
-}else {
-	my @file_data = <STDIN>;
+unless(@ARGV) { 
+	print "Please enter File name: \n\n";
+	@ARGV = <STDIN>;
 }
+
+my $file_data = $ARGV[0];
+
+@file_data = split('', $file_data);
+
+
 
 # Read in the file "sample.dna"
 

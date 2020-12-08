@@ -46,7 +46,7 @@ print "Enter replacement: \n";
 my $replacement = <STDIN>;
 chomp $replacement;
 #organize splice funcion
-my (@new) =  splice @array, $pos, $len, $replacement;
+my (@new) =  splice (@array, $pos, $len, $replacement);
 
 #print out new array
 #return @new;
