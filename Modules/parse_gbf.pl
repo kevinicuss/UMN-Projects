@@ -12,7 +12,7 @@ my $accession = '';
 my $organism = '';
 
 # Get GenBank file data
-@genbank = get_file_data('origin.gb');
+@genbank = get_file_data('record.gb');
 
 # Let's start with something simple.  Let's get some of the identifying
 # information, let's say the locus and accession number (here the same

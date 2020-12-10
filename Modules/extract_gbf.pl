@@ -8,7 +8,7 @@ use BeginPerlBioinfo;
 # declare and initialize variables
 my @annotation = (  );
 my $sequence = '';
-my $filename = 'origin.gb';
+my $filename = 'record.gb';
 
 parse1(\@annotation, \$sequence, $filename);
 

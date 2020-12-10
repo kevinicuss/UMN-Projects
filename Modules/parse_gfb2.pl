@@ -31,8 +31,7 @@ for my $line (@genbank) {
   }elsif($line =~ /^ACCESSION/) {
     $line =~ s/^ACCESSION\s*//;
     $accession = $line;
-
-$flag = 0;
+    $flag = 0;
   }elsif($flag) {
     chomp($definition);
     $definition .= $line;

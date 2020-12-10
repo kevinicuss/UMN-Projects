@@ -19,3 +19,20 @@ unless (open(GBFILE, $filename)) {
     exit;
 }
 
+# Set input separator to "//\n" and read in a record to a scalar
+$/ = "//\n";
+
+$record = <GBFILE>;
+
+# reset input separator 
+$/ = $save_input_separator;
+
+# Now separate the annotation from the sequence data
+($annotation, $dna) = ($record =~ /^(LOCUS.*ORIGIN\s*\n)(.*)\/\/\n/s);
+
+# Print the two pieces, which should give us the same as the
+#  original GenBank file, minus the // at the end
+print $annotation, $dna;
+
+exit;
+
