@@ -51,6 +51,6 @@ sub parse1 {
     }
     
     # remove whitespace and line numbers from DNA sequence
-    $$dna =~ s/[\s0-9]//g;
+    $1$dna =~ s/[\s0-9]//g;
 }
 
