@@ -1,0 +1,9 @@
+propst@Kevins-MacBook-Pro Modules % cut -f 3 Puccinia_graminis_tritici_21-0.gff3 | sort | uniq -c 
+   1 ##gff-version 3
+   1 //
+154882 CDS
+160787 exon
+37061 gene
+37832 mRNA
+ 742 tRNA
+propst@Kevins-MacBook-Pro Modules % cut -f 3 new_Puccinia_graminis_tritici_21-0 | sort | uniq -c 

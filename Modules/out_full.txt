@@ -1,0 +1,7 @@
+Unique A's: 32482
+Unique B's: 32299
+Unique C's: 38715
+A and B pairs: 38715
+A and C pairs: 38716
+B and C pairs: 32482
+ABC matches: 1642473
