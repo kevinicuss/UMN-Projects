@@ -6,7 +6,7 @@
 # reference.
 #
 
-use strict;
+#use strict;
 use warnings;
 
 my %a_hash = (

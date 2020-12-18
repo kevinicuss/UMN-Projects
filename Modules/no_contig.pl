@@ -25,13 +25,13 @@ open (my $var_in_fh, '<', $variant) or die ("Can't open $variant\n\n");
 open (my $out_fh, '>', $out) or die ("Can't open $out\n\n");
 
 #initialize counts
-	my $A =  0;
-	my $B =  0;
-	my $C =  0;
-	my $AB = 0;
-	my $AC = 0;
-	my $BC = 0;
-	my $ABC = 0;
+my $A =  0;
+my $B =  0;
+my $C =  0;
+my $AB = 0;
+my $AC = 0;
+my $BC = 0;
+my $ABC = 0;
 
 
 #while loop to remove the lines that are before out dataset
@@ -78,27 +78,27 @@ while ( my $line = <$var_in_fh>){
 
 # rough if statments for how to collect comparison data
 
-		if ($Agene eq $Bgene && $Agene eq $Cgene){
+	if ($Agene eq $Bgene && $Agene eq $Cgene){
 		 $ABC = $ABC + 1;
-			}elsif ($Agene eq $Bgene && $Agene ne $Cgene){
+		}elsif ($Agene eq $Bgene && $Agene ne $Cgene){
 			 $AB = $AB + 1, $C = $C + 1;
-			}elsif ($Agene ne $Bgene && $Agene eq $Cgene){
+		}elsif ($Agene ne $Bgene && $Agene eq $Cgene){
 			 $AC = $AB + 1, $B = $B + 1;
-			}elsif ($Bgene eq $Cgene && $Bgene ne $Agene){
+		}elsif ($Bgene eq $Cgene && $Bgene ne $Agene){
 			 $BC = $BC + 1, $A = $A + 1;
-			}elsif ($Agene eq '' | $Bgene eq '' | $Cgene eq ''){
+		}elsif ($Agene eq '' | $Bgene eq '' | $Cgene eq ''){
 			next;
 	}	
 }	
 
 #	print out the comparisons into the ouput file	
-	print $out_fh "Unique A's: $A\n";
-	print $out_fh "Unique B's: $B\n";
-	print $out_fh "Unique C's: $C\n";
-	print $out_fh "A and B pairs: $AB\n";
-	print $out_fh "A and C pairs: $AC\n";
-	print $out_fh "B and C pairs: $BC\n";
-	print $out_fh "ABC matches: $ABC\n";
+print $out_fh "Unique A's: $A\n";
+print $out_fh "Unique B's: $B\n";
+print $out_fh "Unique C's: $C\n";
+print $out_fh "A and B pairs: $AB\n";
+print $out_fh "A and C pairs: $AC\n";
+print $out_fh "B and C pairs: $BC\n";
+print $out_fh "ABC matches: $ABC\n";
 
 close $var_in_fh;
 close $out_fh;
