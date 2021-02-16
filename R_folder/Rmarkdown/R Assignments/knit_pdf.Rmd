@@ -1,0 +1,150 @@
+---
+title: "Vanilla R and ggplot graphs"
+author: "Kevin"
+date: "2/14/2021"
+output:
+  html_document:
+    df_print: paged
+  word_document: default
+  pdf_document:
+    fig_width: 12
+    fig_height: 8
+---
+```{r setup, include=TRUE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r error=T}
+library(tidyverse)
+getwd()
+setwd("/Users/propst/Desktop/Lab3_R_PartII-master/")
+#pdf.options(family = "Helvetica")
+#pdf("knit_pdf.pdf", pointsize = 5)
+
+allele_counts <- read.delim("/Users/propst/Desktop/Lab3_R_PartII-master/tall_allele_counts.txt")
+
+#total number of p1 and p2 parents in entire dataset
+p1_sum <- sum(allele_counts$p1_count)
+p2_sum <- sum(allele_counts$p2_count)
+#p1_sum
+#p2_sum
+
+##total avg p1 parents
+p1_avg <- p1_sum / sum(p1_sum + p2_sum)
+#p1_avg
+
+##total avg of p2 parents
+p2_avg <- p2_sum / sum(p1_sum + p2_sum)
+#p2_avg
+
+##first 10 lines of the data set
+top_alleles<- head(allele_counts, n = 10)
+#top_alleles
+
+##checking how many unique chrom there in the data
+gb_chr <- group_by(allele_counts, chr)
+#summarise(gb_chr)
+#ungroup(gb_chr)
+
+#sorting the data by chr num in asc order
+attach(allele_counts)
+sorted_chr <- allele_counts[order(chr),]
+
+##places p1_counts and p2_counts into their own "integer" dataset
+count <- cbind(allele_counts$p1_count,allele_counts$p2_count)
+
+##changes datatype into a dataframe
+df_count <-data.frame(count)
+
+##adds p1_counts and p2_counts across rows
+sum_count <- rowSums(df_count)
+
+##calculates p_ allele frquency 
+p1_frequency <- allele_counts$p1_count / sum_count
+
+p2_frequency <- allele_counts$p2_count / sum_count
+
+##add the frequencies into allele_counts table with mutate
+mut_allele <- mutate(allele_counts, p1_frequency, p2_frequency)
+#mut_allele
+
+
+par(mar = c(5,4,4,8), xpd = TRUE)
+
+## Histogram of allele frequencies of Parent 1 
+hist_p1 <- hist(mut_allele$p1_frequency,xlab = "Allele Frequency", ylab = "Count", main = "Tall Parent Allele Frequency", col = "blue")
+
+##add Legend
+hist_p1 + legend(0.8, 200000, legend = "Allele Frequency Count", col = "blue", fill = "blue")
+#hist_p1
+#dev.off()
+
+
+library(scales)
+getwd()
+setwd("/Users/propst/Desktop/Lab3_R_PartII-master/")
+
+tall_alleles <- read.delim("/Users/propst/Desktop/Lab3_R_PartII-master/tall_allele_counts.txt")
+#typeof(tall_alleles)
+sub_chr1 <- subset(tall_alleles, chr=="1")
+#sub_chr1
+
+##places p1_counts and p2_counts into their own "integer" dataset
+count <- cbind(sub_chr1$p1_count,sub_chr1$p2_count)
+
+##changes datatype into a dataframe
+df_count <-data.frame(count)
+
+##adds p1_counts and p2_counts across rows
+sum_count <- rowSums(df_count)
+
+##calculates p_ allele frquency 
+p1_frequency <- sub_chr1$p1_count / sum_count
+p2_frequency <- sub_chr1$p2_count / sum_count
+
+##add the frequencies into sub_chr1 table with mutate
+mut_allele <- mutate(sub_chr1, p1_frequency, p2_frequency)
+#typeof(mut_allele)
+#max(mut_allele$pos)
+
+
+##short description to use for caption arg in labs
+description <- "Scatterplot of frequency of Alleles compared to position on Chromosome 1"
+
+##use ggplot to form graph, color will add legend but color need to be modified
+##geom_point to specify scatterplot with args to change dots color and shape,
+##scale_x_continuous allows for scaling down scientific notation values 
+ggplot(sub_chr1, aes(pos, p1_frequency, color = 'Allele Freq. and Pos.' )) +geom_point(shape=1)+ 
+  scale_x_continuous( breaks = c(0,100000000,200000000,300000000), labels = c("0Mb", "100Mb", "200Mb", "300Mb"))+
+  labs(title = "Frequency of Alleles at Positions in Chromosome 1", x = "Positions(Mb)", y = "Tall Parent Allele Frequencies", caption = description, color = "Frequency of Allele at Postion")+
+ 
+##add some flair to specify regions of interest within the chromosome
+##first set of annotate will add blue boxes at specified positions
+  annotate("rect", xmin = 0, xmax = 15000000, ymin = 0, ymax = 1,
+           alpha = .1,fill ="blue")+
+  annotate("rect", xmin = 60000000, xmax = 70000000, ymin = 0, ymax = 1,
+           alpha = .1,fill = "blue")+
+  annotate("rect", xmin = 90000000, xmax = 91000000, ymin = 0, ymax = 1,
+           alpha = .1,fill = "blue")+
+  annotate("rect", xmin = 171000000, xmax = 172000000, ymin = 0, ymax = 1,
+           alpha = .1,fill = "blue")+
+  
+  ##Need to alter color of graph witout changing legend caption.
+  scale_color_manual(values = c("darkgreen"), aes("Legend"))+
+  
+##This will label approximate regions in the chromosome. 
+## Numbers appear to overlap in window but not ouput file.
+##annotate("text", x = 9000000, y = 1.05,label = "0Mb-15Mb",size = 3)+
+##annotate("text", x = 65000000, y = 1.05,label = "60Mb-70Mb",size = 3)+
+##annotate("text", x = 90000000, y = 1.05,label = "90Mb-91Mb",size = 3)+
+##annotate("text", x = 170000000, y = 1.05,label = "171Mb-172Mb",size = 3)+
+  
+##use ggsave to save to file and alter dimensions of graph.
+  ggsave("~/Desktop/Lab3_R_PartII-master/delete.pdf", height =5, width = 20 )
+
+
+```
+
+
+
+

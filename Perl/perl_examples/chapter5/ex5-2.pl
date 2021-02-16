@@ -1,5 +1,7 @@
 #!/usr/bin/perl
 
+##This show how to ask for input from the command line
+
 # create input for DNA strings
 print "please enter your DNA string:\n ";
 $DNA1 = <STDIN>;

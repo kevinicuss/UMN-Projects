@@ -1,0 +1,59 @@
+---
+title: "ggplot2"
+author: "Kevin"
+date: "2/10/2021"
+output: html_document
+---
+#how to import a data set into r
+```{r}
+read.csv(file = "filename", sep = "\t", head = F)
+read.table()
+read.delim()
+```
+
+#output file for r 
+```{r}
+pdf.option(family = "Helvetica") +
+pdf(file = "output file")
+```
+
+#how to import tidyverse which has ggplot2
+#plot cmd
+```{r}
+libray("tidyverse")
+library("ggplot2")
+ggplot()
+```
+#cmd for adding color based on data
+```{r}
+aes()
+ggplot2(data, args,  aes(args, color=))
+```
+# how to save a ggplot
+```{r}
+ggsave()
+```
+
+#how toadd compnents to a plot
+```{r}
+`+`(<gg>)
+`%+%`
+```
+
+#add line to a point graph
+```{r}
+geom_line()
+```
+
+#quick plot
+```{r}
+qplot()
+```
+
+#how to make long data
+```{r}
+melt()
+```
+
+
+

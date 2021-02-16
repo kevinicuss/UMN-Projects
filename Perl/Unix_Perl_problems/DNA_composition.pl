@@ -1,5 +1,10 @@
 #!/usr/bin/perl -w
 
+
+
+#This code take an input from the cmd line and tells you the total number of each base pair,
+# percent of each base pair, and the GC content of the DNA
+
 use strict; 
 
 # Setup a USAGE for no input to command line

@@ -1,5 +1,7 @@
 #!/usr/bin/perl
 
+# This code gives examples of how to match, substitute, count, read in a file
+
 # string matching
 =~ m//
 if ($s =~ m/GAATTC/)

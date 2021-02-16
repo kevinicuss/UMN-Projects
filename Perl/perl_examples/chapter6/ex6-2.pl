@@ -25,7 +25,7 @@ sub countC {
 	my($dna) = @_;
 	my ($length)= length($dna);
 	my ($countC) = 0;
-	$countC = ( $dna =~ tr/A//);
+	$countC = ( $dna =~ tr/C//);
 	return $countC/$length * 100;
 }
 sub countG {

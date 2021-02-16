@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 
-# one way to declare an aray, initialized with 4 scalar values.
+# one way to declare an aray and minipulate arrays, initialized with 4 scalar values.
 
 @bases = ('A', 'C', 'G', 'T');
 
