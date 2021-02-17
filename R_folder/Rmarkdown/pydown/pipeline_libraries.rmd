@@ -1,0 +1,52 @@
+---
+title: "Pipeline Import Libraries"
+output:
+  pdf_document: default
+  html_document:
+    df_print: paged
+---
+```{r setup, include=FALSE, error=TRUE}
+library(reticulate)
+use_python("/usr/bin/python3")
+```
+
+```{pthon}
+#These are libraries needed to run our plantcv pipeline. I will try to summarize
+#The importance of each package below.
+# -argparse  is required to generate commands that we will use on the command line
+#     to load in our tiff files that are being fed from our perl code.
+# - os Used to interact with the operating system and file systems used for interacting
+# with various files in this program such as tiff csv and txt
+
+# -cv2: image analysis software
+
+# numpy s a library for the Python programming language, adding support for large, multi-dimensional arrays and      matrices, along with a large collection of high-level mathematical functions to operate on these arrays
+
+# matplotlib contains the package called pyplot which allows us to create and modify
+# and interact with graphs
+
+# plantcv image analysis software built off of opencv. Contains many of the functions
+# we will be using in our pipepline.
+```
+```{python3, error = TRUE}
+#import Libraries
+import argparse
+import os
+import sys
+import cv2
+import numpy as np
+from matplotlib import pyplot as plt
+from plantcv import plantcv as pcv
+from plantcv.plantcv import params
+```
+
+
+
+```
+
+Add a new chunk by clicking the *Insert Chunk* button on the toolbar or by pressing *Cmd+Option+I*.
+
+When you save the notebook, an HTML file containing the code and output will be saved alongside it (click the *Preview* button or press *Cmd+Shift+K* to preview the HTML file). 
+
+The preview shows you a rendered HTML copy of the contents of the editor. Consequently, unlike *Knit*, *Preview* does not run any R code chunks. Instead, the output of the chunk when it was last run in the editor is displayed.
+
