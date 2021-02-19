@@ -1,0 +1,18 @@
+---
+title: "concatenating_files"| "`r format(Sys.time(), '%m.%d.%Y')`"
+author: "Kevin"
+date: "2/18/2021"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+## Concatenating files {.tabset .tabset-fade .tabset-pills}
+concatenating all the files from a directory to a new file
+
+### bash code
+```{bash, eval = False}
+tail -q -n +2 /Users/propst/Documents/out_dummy/*.txt > /Users/propst/Documents/out_dummy/con_data.txt 
+```
+
