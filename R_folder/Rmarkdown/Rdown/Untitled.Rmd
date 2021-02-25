@@ -16,3 +16,7 @@ concatenating all the files from a directory to a new file
 tail -q -n +2 /Users/propst/Documents/out_dummy/*.txt > /Users/propst/Documents/out_dummy/con_data.txt 
 ```
 
+```{bash, eval = False}
+echo -e "FID\tIID\tPAT\tMAT\tSEX\tPHENOTYPE" | cat - file1 > file2
+```
+
