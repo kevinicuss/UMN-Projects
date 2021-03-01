@@ -12,11 +12,11 @@ knitr::opts_chunk$set(echo = TRUE)
 concatenating all the files from a directory to a new file
 
 ### bash code
-```{bash, eval = False}
+```{bash, eval = FALSE}
 tail -q -n +2 /Users/propst/Documents/out_dummy/*.txt > /Users/propst/Documents/out_dummy/con_data.txt 
 ```
 
-```{bash, eval = False}
+```{bash, eval = FALSE}
 echo -e "FID\tIID\tPAT\tMAT\tSEX\tPHENOTYPE" | cat - file1 > file2
 ```
 
