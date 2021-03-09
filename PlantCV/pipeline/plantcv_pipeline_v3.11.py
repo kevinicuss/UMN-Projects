@@ -61,8 +61,8 @@ def main():
 
     print(filename)
     print()
-
-    ## Get Metadata from file name for information about image taken
+    
+## Get Metadata from file name for information about image taken
     # Get genotype
     geno_name = filename.split("}{")
     print(geno_name)
@@ -167,7 +167,7 @@ def main():
 
     # choose y values for right left mid adding some pixels to go about the pot (subtract because of orientation of axis)
     # y_left = left[0][0][3]-50
-    y_left = 2520
+    y_left = 2680
     print(y_left)
     #y_mid = mid[0][0][3]-50
     y_mid=2620
