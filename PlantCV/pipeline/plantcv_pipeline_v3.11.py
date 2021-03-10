@@ -8,7 +8,8 @@
 # along with 3 images showing the masks of each plant found
 
 # Cory D. Hirsch and Kevin Propst
-# February 20, 2021
+# February 20, 2021 - orginal
+# March 9, 2021 - fixes to left plant mask
 
 # plantcv_pipeline_v3.11
 
