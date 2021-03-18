@@ -167,8 +167,8 @@ def main():
     ## Need to come back to this section to fix why the code broke down
 
     # choose y values for right left mid adding some pixels to go about the pot (subtract because of orientation of axis)
-    # y_left = left[0][0][3]-50
-    y_left = 2680
+    y_left = left[0][0][3]-40
+    #y_left = 2680
     print(y_left)
     #y_mid = mid[0][0][3]-50
     y_mid=2620
