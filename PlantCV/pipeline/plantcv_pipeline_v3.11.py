@@ -10,6 +10,7 @@
 # Cory D. Hirsch and Kevin Propst
 # February 20, 2021 - orginal
 # March 9, 2021 - fixes to left plant mask
+# March 18, 2021 - fixes to left and middle plant mask
 
 # plantcv_pipeline_v3.11
 
@@ -62,7 +63,7 @@ def main():
 
     print(filename)
     print()
-    
+
 ## Get Metadata from file name for information about image taken
     # Get genotype
     geno_name = filename.split("}{")
@@ -168,10 +169,10 @@ def main():
 
     # choose y values for right left mid adding some pixels to go about the pot (subtract because of orientation of axis)
     y_left = left[0][0][3]-40
-    #y_left = 2680
+    # y_left = 2680
     print(y_left)
-    #y_mid = mid[0][0][3]-50
-    y_mid=2620
+    y_mid = mid[0][0][2]-50
+    # y_mid=2620
     print(y_mid)
     y_right= right[0][0][3]-50
     print(y_right)
