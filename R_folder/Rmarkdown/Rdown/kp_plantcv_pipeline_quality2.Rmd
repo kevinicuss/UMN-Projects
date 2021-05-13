@@ -1,0 +1,357 @@
+---
+title: "kp_plantcv_quality"
+author: "Kevin"
+date: "3/11/2021"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+## Load Libraries
+
+```{r libraries}
+# Libraries
+library(tidyverse)
+library(plotly)
+
+```
+
+## Load Data - 2/21/2021
+Load the data from each dataset
+
+```{r data2}
+# Load the Enders data
+e_data <- read_delim("/Users/propst/Documents/enders_data/Output_stress_duration_optimization_enders.csv", 
+                     col_names=TRUE, 
+                     delim=","
+                     )
+
+# Load the Hirsch data
+h_data <- read_delim("/Users/propst/Downloads/04-08-21_H3_run/04-08-21_H3_run_combined_results_h.txt", 
+                     col_names=TRUE, 
+                     delim="\t"
+                     )
+```
+
+
+## Join Data
+#Need to join the data into one large matrix. Use the metadata to match plants from the different datasets
+
+```{r merge2}
+# Use dplyr - inner join to bring data into one matrix
+e_h_data <- inner_join(e_data, h_data,
+                       by=c("experiment", "day", "genotype", "treatment", "plot", "plant"),
+                       suffix=c(".e", ".h")
+                       )
+```
+
+## Data into Long Format
+Easier to plot in ggplot2 when data is in long format compared to wide
+
+```{r long2}
+# Remove color data from data frame (only morphological data left) --it messes with long format as it is nested data
+e_h_data_morph <- e_h_data %>%
+                           select(-26:-35, -44, -47, -52:-65)
+
+# get column names
+header <- colnames(e_h_data_morph)
+
+# want traits to be 'names': get rid of metadata (first 6 fields)
+traits <- header[7:39]
+
+# Use tidyr to put into long format
+long_e_h_data <- e_h_data_morph %>%
+                                pivot_longer(cols=traits,
+                                names_repair="unique",
+                                names_to="trait",
+                                values_to="value"
+                                )
+```
+
+## Quality Control Plots {.tabset .tabset-fade .tabset-pills}
+Want to compare measures made with Enders pipeline versus the newly made Hirsch lab pipeline. Will do this for numerous morphological traits.
+
+### Height
+
+```{r height2}
+# All plants
+ggplot(e_h_data, aes(x=height.e, y=height.h)) +
+  geom_point() +
+  theme_classic()
+         
+# something weird: a bunch of low height values in hirsch data
+# color by plant
+ggplot(e_h_data, aes(x=height.e, y=height.h, color=plant)) +
+  geom_point() +
+  theme_classic()
+
+# plant A (left plant) always shorter in hirsch data
+# facet by plant
+ggplot(e_h_data, aes(x=height.e, y=height.h)) +
+  geom_point() +
+  theme_classic() +
+  facet_wrap( ~plant)
+  
+# add curve fitting
+ggplot(e_h_data, aes(x=height.e, y=height.h)) +
+  geom_point() +
+  theme_classic() +
+  facet_wrap( ~plant) +
+  geom_smooth(method="lm", size=.5, color="#cc3333")
+
+
+```
+
+### Width
+
+```{r width2}
+# All plants
+ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+  geom_point() +
+  theme_classic()
+         
+# color by plant
+ggplot(e_h_data, aes(x=width.e, y=width.h, color=plant)) +
+  geom_point() +
+  theme_classic()
+
+# facet by plant
+ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+  geom_point() +
+  theme_classic() +
+  facet_wrap( ~plant)
+  
+# add curve fitting
+ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+  geom_point() +
+  theme_classic() +
+  facet_wrap( ~plant) +
+  geom_smooth(method="lm", size=0.5, color="#cc3333")
+
+# width seems to be much more consistant than height
+# color by plant
+ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+  geom_point() + 
+  theme_classic() +
+  geom_smooth(method="lm", size=0.5, color="#cc3333")
+
+# add r2 and equation
+fit <- lm(width.h ~ width.e, e_h_data)
+summary(fit)
+#resid(fit)
+
+ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+  geom_point() + 
+  theme_classic() +
+  geom_smooth(method="lm", size=.5, color="#cc3333") +
+  geom_text(aes(300, 1200, label= paste("Adj R2 = ",signif(summary(fit)$adj.r.squared, 3), "\n",
+                       "Intercept =",signif(fit$coef[[1]],3 ), "\n",
+                       " Slope =",signif(fit$coef[[2]], 3), "\n",
+                       " P =",signif(summary(fit)$coef[2,4], 3), "\n")
+                )
+            )
+
+# Add interactive plot
+ggplotly(
+  ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+  geom_point() + 
+  theme_classic() +
+  geom_smooth(method="lm", size=.5, color="#cc3333") +
+  geom_text(aes(300, 1200, label= paste("Adj R2 = ",signif(summary(fit)$adj.r.squared, 3), "\n",
+                                       "Intercept =",signif(fit$coef[[1]],3 ), "\n",
+                                       "Slope =",signif(fit$coef[[2]], 3), "\n",
+                                       "P =",signif(summary(fit)$coef[2,4], 3), "\n")
+                )
+            )
+  )
+
+# Plot residuals of model
+# get the residuals
+res <- fit$residuals
+#res
+
+# plot residuals on y vs width.e on x
+# A residual value is a measure of how much a regression line vertically misses a data point. Regression lines are the best fit of a set of data. You can think of the lines as averages; a few data points will fit the line and others will miss. A residual plot has the Residual Values on the vertical axis; the horizontal axis displays the independent variable.
+
+# A residual plot is typically used to find problems with regression. Some data sets are not good candidates for regression, including:
+# Heteroscedastic data (points at widely varying distances from the line).
+# Data that is non-linearly associated.
+# Data sets with outliers.
+# These problems are more easily seen with a residual plot than by looking at a plot of the original data set. Ideally, residual values should be equally and randomly spaced around the horizontal axis.
+ggplot(e_h_data, aes(x=width.e, y=res)) +
+  geom_point() +
+  theme_classic() +
+  geom_hline(yintercept=0, color="#cc3333", size=0.5)
+```
+  
+  
+## Load Data - 3/10/2021
+Load the data from each dataset
+run on dell computer at the campus. second run of pipeline
+attempting to fix problem where bottom of left plant was cut off.
+
+```{r data3}
+# Load the Enders data
+e_data <- read_delim("/Users/propst/Documents/enders_data/Output_stress_duration_optimization_enders.csv", 
+                     col_names=TRUE, 
+                     delim=","
+                     )
+
+# Load the Hirsch data
+h_data <- read_delim("/Users/propst/Documents/enders_data/03-10-21_run_combined_results_h.txt", 
+                     col_names=TRUE, 
+                     delim="\t"
+                     )
+```
+
+
+## Join Data
+Need to join the data into one large matrix. Use the metadata to match plants from the different datasets
+
+```{r merge3}
+# Use dplyr - inner join to bring data into one matrix
+e_h_data <- inner_join(e_data, h_data,
+                       by=c("experiment", "day", "genotype", "treatment", "plot", "plant"),
+                       suffix=c(".e", ".h")
+                       )
+```
+
+## Data into Long Format
+Easier to plot in ggplot2 when data is in long format compared to wide
+
+```{r long3}
+# Remove color data from data frame (only morphological data left) --it messes with long format as it is nested data
+e_h_data_morph <- e_h_data %>%
+                           select(-26:-35, -44, -47, -52:-65)
+
+# get column names
+header <- colnames(e_h_data_morph)
+
+# want traits to be 'names': get rid of metadata (first 6 fields)
+traits <- header[7:39]
+
+# Use tidyr to put into long format
+long_e_h_data <- e_h_data_morph %>%
+                                pivot_longer(cols=traits,
+                                names_repair="unique",
+                                names_to="trait",
+                                values_to="value"
+                                )
+```
+
+## Quality Control Plots {.tabset .tabset-fade .tabset-pills}
+Want to compare measures made with Enders pipeline versus the newly made Hirsch lab pipeline. Will do this for numerous morphological traits.
+
+### Height
+
+```{r height3}
+# All plants
+ggplot(e_h_data, aes(x=height.e, y=height.h)) +
+  geom_point() +
+  theme_classic()
+         
+# something weird: a bunch of low height values in hirsch data
+# color by plant
+ggplot(e_h_data, aes(x=height.e, y=height.h, color=plant)) +
+  geom_point() +
+  theme_classic()
+
+# plant A (left plant) always shorter in hirsch data
+# facet by plant
+ggplot(e_h_data, aes(x=height.e, y=height.h)) +
+  geom_point() +
+  theme_classic() +
+  facet_wrap( ~plant)
+  
+# add curve fitting
+ggplot(e_h_data, aes(x=height.e, y=height.h)) +
+  geom_point() +
+  theme_classic() +
+  facet_wrap( ~plant) +
+  geom_smooth(method="lm", size=.5, color="#cc3333")
+
+
+```
+
+### Width
+
+```{r width3}
+# All plants
+ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+  geom_point() +
+  theme_classic()
+         
+# color by plant
+ggplot(e_h_data, aes(x=width.e, y=width.h, color=plant)) +
+  geom_point() +
+  theme_classic()
+
+# facet by plant
+ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+  geom_point() +
+  theme_classic() +
+  facet_wrap( ~plant)
+  
+# add curve fitting
+ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+  geom_point() +
+  theme_classic() +
+  facet_wrap( ~plant) +
+  geom_smooth(method="lm", size=0.5, color="#cc3333")
+
+# width seems to be much more consistant than height
+# color by plant
+ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+  geom_point() + 
+  theme_classic() +
+  geom_smooth(method="lm", size=0.5, color="#cc3333")
+
+# add r2 and equation
+fit <- lm(width.h ~ width.e, e_h_data)
+summary(fit)
+#resid(fit)
+
+ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+  geom_point() + 
+  theme_classic() +
+  geom_smooth(method="lm", size=.5, color="#cc3333") +
+  geom_text(aes(300, 1200, label= paste("Adj R2 = ",signif(summary(fit)$adj.r.squared, 3), "\n",
+                       "Intercept =",signif(fit$coef[[1]],3 ), "\n",
+                       " Slope =",signif(fit$coef[[2]], 3), "\n",
+                       " P =",signif(summary(fit)$coef[2,4], 3), "\n")
+                )
+            )
+
+# Add interactive plot
+ggplotly(
+  ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+  geom_point() + 
+  theme_classic() +
+  geom_smooth(method="lm", size=.5, color="#cc3333") +
+  geom_text(aes(300, 1200, label= paste("Adj R2 = ",signif(summary(fit)$adj.r.squared, 3), "\n",
+                                       "Intercept =",signif(fit$coef[[1]],3 ), "\n",
+                                       "Slope =",signif(fit$coef[[2]], 3), "\n",
+                                       "P =",signif(summary(fit)$coef[2,4], 3), "\n")
+                )
+            )
+  )
+
+# Plot residuals of model
+# get the residuals
+res <- fit$residuals
+#res
+
+# plot residuals on y vs width.e on x
+# A residual value is a measure of how much a regression line vertically misses a data point. Regression lines are the best fit of a set of data. You can think of the lines as averages; a few data points will fit the line and others will miss. A residual plot has the Residual Values on the vertical axis; the horizontal axis displays the independent variable.
+
+# A residual plot is typically used to find problems with regression. Some data sets are not good candidates for regression, including:
+# Heteroscedastic data (points at widely varying distances from the line).
+# Data that is non-linearly associated.
+# Data sets with outliers.
+# These problems are more easily seen with a residual plot than by looking at a plot of the original data set. Ideally, residual values should be equally and randomly spaced around the horizontal axis.
+ggplot(e_h_data, aes(x=width.e, y=res)) +
+  geom_point() +
+  theme_classic() +
+  geom_hline(yintercept=0, color="#cc3333", size=0.5)
+```
+  

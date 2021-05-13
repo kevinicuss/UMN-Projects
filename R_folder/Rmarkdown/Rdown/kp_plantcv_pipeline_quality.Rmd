@@ -25,7 +25,7 @@ e_data <- read_delim("/Users/propst/Documents/enders_data/Output_stress_duration
                      )
 
 # Load the Hirsch data
-h_data <- read_delim("/Users/propst/Documents/enders_data/enders_cold_plantcv_v3.11_output_h.txt", 
+h_data <- read_delim("/Users/propst/Downloads/04-08-21_H3_run/04-08-21_H3_run_combined_results_h.txt", 
                      col_names=TRUE, 
                      delim="\t"
                      )
