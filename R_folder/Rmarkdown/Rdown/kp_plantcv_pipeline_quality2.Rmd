@@ -1,7 +1,7 @@
 ---
 title: "kp_plantcv_quality"
 author: "Kevin"
-date: "3/11/2021"
+date: "5/12/2021"
 output:
   pdf_document: default
   html_document: default
@@ -20,14 +20,14 @@ library(plotly)
 Load the data from each dataset
 
 ```{r data2}
-# Load the Enders data
-e_data <- read_delim("/Users/propst/Documents/enders_data/Output_stress_duration_optimization_enders.csv", 
+# Load the new data
+p_data <- read_delim("/Users/propst/Documents/GitHub/Kevin/PlantCV/output/h4_cold_v3.11_output_h.txt", 
                      col_names=TRUE, 
                      delim=","
                      )
 
 # Load the Hirsch data
-h_data <- read_delim("/Users/propst/Downloads/04-08-21_H3_run/04-08-21_H3_run_combined_results_h.txt", 
+h_data <- read_delim("/Users/propst/Documents/experiment2_hand_data.txt", 
                      col_names=TRUE, 
                      delim="\t"
                      )
@@ -37,30 +37,30 @@ h_data <- read_delim("/Users/propst/Downloads/04-08-21_H3_run/04-08-21_H3_run_co
 ## Join Data
 #Need to join the data into one large matrix. Use the metadata to match plants from the different datasets
 
-```{r merge2}
+```{r merge2, error=TRUE}
 # Use dplyr - inner join to bring data into one matrix
-e_h_data <- inner_join(e_data, h_data,
+p_h_data <- inner_join(p_data, h_data,
                        by=c("experiment", "day", "genotype", "treatment", "plot", "plant"),
-                       suffix=c(".e", ".h")
+                       suffix=c(".p", ".h")
                        )
 ```
 
 ## Data into Long Format
 Easier to plot in ggplot2 when data is in long format compared to wide
 
-```{r long2}
+```{r long2, error=TRUE}
 # Remove color data from data frame (only morphological data left) --it messes with long format as it is nested data
-e_h_data_morph <- e_h_data %>%
+p_h_data_morph <- p_h_data %>%
                            select(-26:-35, -44, -47, -52:-65)
-
+#remove everything except height and width from matrix
 # get column names
-header <- colnames(e_h_data_morph)
+header <- colnames(p_h_data_morph)
 
 # want traits to be 'names': get rid of metadata (first 6 fields)
 traits <- header[7:39]
 
 # Use tidyr to put into long format
-long_e_h_data <- e_h_data_morph %>%
+long_p_h_data <- p_h_data_morph %>%
                                 pivot_longer(cols=traits,
                                 names_repair="unique",
                                 names_to="trait",
@@ -73,27 +73,27 @@ Want to compare measures made with Enders pipeline versus the newly made Hirsch 
 
 ### Height
 
-```{r height2}
+```{r height2, error=TRUE}
 # All plants
-ggplot(e_h_data, aes(x=height.e, y=height.h)) +
+ggplot(p_h_data, aes(x=height.p, y=height.h)) +
   geom_point() +
   theme_classic()
          
 # something weird: a bunch of low height values in hirsch data
 # color by plant
-ggplot(e_h_data, aes(x=height.e, y=height.h, color=plant)) +
+ggplot(p_h_data, aes(x=height.p, y=height.h, color=plant)) +
   geom_point() +
   theme_classic()
 
 # plant A (left plant) always shorter in hirsch data
 # facet by plant
-ggplot(e_h_data, aes(x=height.e, y=height.h)) +
+ggplot(p_h_data, aes(x=height.p, y=height.h)) +
   geom_point() +
   theme_classic() +
   facet_wrap( ~plant)
   
 # add curve fitting
-ggplot(e_h_data, aes(x=height.e, y=height.h)) +
+ggplot(p_h_data, aes(x=height.p, y=height.h)) +
   geom_point() +
   theme_classic() +
   facet_wrap( ~plant) +
@@ -104,9 +104,9 @@ ggplot(e_h_data, aes(x=height.e, y=height.h)) +
 
 ### Width
 
-```{r width2}
+```{r width2, error=TRUE}
 # All plants
-ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+ggplot(p_h_data, aes(x=width.p, y=width.h)) +
   geom_point() +
   theme_classic()
          
@@ -116,13 +116,13 @@ ggplot(e_h_data, aes(x=width.e, y=width.h, color=plant)) +
   theme_classic()
 
 # facet by plant
-ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+ggplot(p_h_data, aes(x=width.p, y=width.h)) +
   geom_point() +
   theme_classic() +
   facet_wrap( ~plant)
   
 # add curve fitting
-ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+ggplot(p_h_data, aes(x=width.p, y=width.h)) +
   geom_point() +
   theme_classic() +
   facet_wrap( ~plant) +
@@ -130,17 +130,17 @@ ggplot(e_h_data, aes(x=width.e, y=width.h)) +
 
 # width seems to be much more consistant than height
 # color by plant
-ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+ggplot(e_h_data, aes(x=width.p, y=width.h)) +
   geom_point() + 
   theme_classic() +
   geom_smooth(method="lm", size=0.5, color="#cc3333")
 
 # add r2 and equation
-fit <- lm(width.h ~ width.e, e_h_data)
+fit <- lm(width.h ~ width.p, p_h_data)
 summary(fit)
 #resid(fit)
 
-ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+ggplot(p_h_data, aes(x=width.p, y=width.h)) +
   geom_point() + 
   theme_classic() +
   geom_smooth(method="lm", size=.5, color="#cc3333") +
@@ -153,7 +153,7 @@ ggplot(e_h_data, aes(x=width.e, y=width.h)) +
 
 # Add interactive plot
 ggplotly(
-  ggplot(e_h_data, aes(x=width.e, y=width.h)) +
+  ggplot(p_h_data, aes(x=width.p, y=width.h)) +
   geom_point() + 
   theme_classic() +
   geom_smooth(method="lm", size=.5, color="#cc3333") +
@@ -170,7 +170,7 @@ ggplotly(
 res <- fit$residuals
 #res
 
-# plot residuals on y vs width.e on x
+# plot residuals on y vs width.p on x
 # A residual value is a measure of how much a regression line vertically misses a data point. Regression lines are the best fit of a set of data. You can think of the lines as averages; a few data points will fit the line and others will miss. A residual plot has the Residual Values on the vertical axis; the horizontal axis displays the independent variable.
 
 # A residual plot is typically used to find problems with regression. Some data sets are not good candidates for regression, including:
@@ -178,7 +178,7 @@ res <- fit$residuals
 # Data that is non-linearly associated.
 # Data sets with outliers.
 # These problems are more easily seen with a residual plot than by looking at a plot of the original data set. Ideally, residual values should be equally and randomly spaced around the horizontal axis.
-ggplot(e_h_data, aes(x=width.e, y=res)) +
+ggplot(p_h_data, aes(x=width.p, y=res)) +
   geom_point() +
   theme_classic() +
   geom_hline(yintercept=0, color="#cc3333", size=0.5)
@@ -190,15 +190,15 @@ Load the data from each dataset
 run on dell computer at the campus. second run of pipeline
 attempting to fix problem where bottom of left plant was cut off.
 
-```{r data3}
+```{r data3, error=TRUE}
 # Load the Enders data
-e_data <- read_delim("/Users/propst/Documents/enders_data/Output_stress_duration_optimization_enders.csv", 
+p_data <- read_delim("/Users/propst/Documents/experiment2_hand_data.txt", 
                      col_names=TRUE, 
                      delim=","
                      )
 
 # Load the Hirsch data
-h_data <- read_delim("/Users/propst/Documents/enders_data/03-10-21_run_combined_results_h.txt", 
+h_data <- read_delim("/Users/propst/Documents/experiment2_hand_data.txt", 
                      col_names=TRUE, 
                      delim="\t"
                      )
@@ -208,20 +208,20 @@ h_data <- read_delim("/Users/propst/Documents/enders_data/03-10-21_run_combined_
 ## Join Data
 Need to join the data into one large matrix. Use the metadata to match plants from the different datasets
 
-```{r merge3}
+```{r merge3, error=TRUE}
 # Use dplyr - inner join to bring data into one matrix
-e_h_data <- inner_join(e_data, h_data,
+p_h_data <- inner_join(p_data, h_data,
                        by=c("experiment", "day", "genotype", "treatment", "plot", "plant"),
-                       suffix=c(".e", ".h")
+                       suffix=c(".p", ".h")
                        )
 ```
 
 ## Data into Long Format
 Easier to plot in ggplot2 when data is in long format compared to wide
 
-```{r long3}
+```{r long3, error=TRUE}
 # Remove color data from data frame (only morphological data left) --it messes with long format as it is nested data
-e_h_data_morph <- e_h_data %>%
+p_h_data_morph <- e_h_data %>%
                            select(-26:-35, -44, -47, -52:-65)
 
 # get column names
@@ -244,7 +244,7 @@ Want to compare measures made with Enders pipeline versus the newly made Hirsch 
 
 ### Height
 
-```{r height3}
+```{r height3, error=TRUE}
 # All plants
 ggplot(e_h_data, aes(x=height.e, y=height.h)) +
   geom_point() +
@@ -275,7 +275,7 @@ ggplot(e_h_data, aes(x=height.e, y=height.h)) +
 
 ### Width
 
-```{r width3}
+```{r width3, error=TRUE}
 # All plants
 ggplot(e_h_data, aes(x=width.e, y=width.h)) +
   geom_point() +

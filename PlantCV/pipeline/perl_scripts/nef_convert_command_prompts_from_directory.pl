@@ -47,7 +47,7 @@ open (my $output_fh, '>', $output) or die ("Can't open $output\n\n");
 foreach my $files (@files_to_read) {
       print "$files\n";
 
-      # dcraw command to convert nef to tiff
+      # dcraw command to convert nef to tiff put path to dcraw
       print $output_fh "/Users/chirsch/Documents/scripts/phenotyping/dcraw -T -o 2 -w $files\n";
       # mv command to change output name
       my ($base, $ext) = split ('\.', $files);

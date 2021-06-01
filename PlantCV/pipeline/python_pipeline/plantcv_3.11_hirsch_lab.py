@@ -11,10 +11,11 @@
 # February 20, 2021 - orginal
 # March 9, 2021 - fixes to left plant mask
 # March 18, 2021 - fixes to left and middle plant mask
+# March 24, 2021 - changes to pipeline to work with images from Hirsch lab imaging station -> change y values, roi, and cutting apart input file names
 
-# plantcv_pipeline_v3.11
+# plantcv_pipeline_v3.11_hirsch_lab.py
 
-#import Libraries
+# Import Libraries
 import argparse
 import os
 import sys
@@ -24,27 +25,34 @@ from matplotlib import pyplot as plt
 from plantcv import plantcv as pcv
 from plantcv.plantcv import params
 
+# Set global debug behavior to None (default), "print" (to file), or "plot" (Jupyter Notebooks or X11)
+# this makes lots of intermediate image files print out so you can see all the steps along the way
+# comment out when not debugging
+# will see this throughout as it was used in jupyter notebook for debugging and needed to be in each code cell
+# pcv.params.debug = "plot"
 
 #Define functions
 def options():
-	parser = argparse.ArgumentParser(description="Imaging processing with PlantCV.")
-	parser.add_argument("-d", "--image", help="Input image file.", required=True)
-	parser.add_argument("-r","--result", help="Result file.", required=False)
-	parser.add_argument("-p", "--pdfs", help="Naive Bayes PDF file.", required=True)
-	parser.add_argument("-o", "--outdir", help="Output directory for image files.", required=False)
-	parser.add_argument("-w","--writeimg", help="Write out images.", default=False, action="store_true")
-	parser.add_argument("-D", "--debug", help="Turn on debug, prints intermediate images.", action=None)
-	args = parser.parse_args()
-	return args
+    parser = argparse.ArgumentParser(description="Imaging processing with PlantCV.")
+    parser.add_argument("-d", "--image", help="Input image file.", required=True)
+    parser.add_argument("-r","--result", help="Result file.", required=False)
+    parser.add_argument("-p", "--pdfs", help="Naive Bayes PDF file.", required=True)
+    parser.add_argument("-o", "--outdir", help="Output directory for image files.", required=False)
+    parser.add_argument("-w","--writeimg", help="Write out images.", default=False, action="store_true")
+    parser.add_argument("-D", "--debug", help="Turn on debug, prints intermediate images.", action=None)
+    args = parser.parse_args()
+    return args
 
-## Uncomment this section if testing with individual image hardcoded in ##
+####
+# Uncomment this section if testing with individual image hardcoded in
 # class options:
-#     def __init__(self):
-#         self.image = "/home/hirschlab/Documents/enders_cold_images//{Plot_3844}{Experiment_108}{Genotype_B73}{Treatment_2day_cold}{Day_11}.tiff"
+#      def __init__(self):
+#         #self.image = "/Users/chirsch/Documents/projects/Maize/phenotyping/plantCV/cold_stress/{Plot_3816}{Experiment_107}{Genotype_B73}{Treatment_Control}{Day_10}.tiff"
+#         self.image= "/Volumes/NO NAME/hirsch_lab_images/15-Mar-2021/{Plot_29}{Experiment_H3}{Planted_03-05-2021}{SeedSource_SP18_20204}{SeedYear_18}{Genotype_B73}{Treatment_control}{PictureDay_10}.tiff"
 #         self.debug = "print"
 #         self.writeimg = False
-#         self.result = "/home/hirschlab/Documents/results.txt"
-#         self.outdir = "/home/hirschlab/Documents/output/"
+#         self.result = "/Users/chirsch/Desktop/output/results.txt"
+#         self.outdir = "/Users/chirsch/Desktop/output/"
 #
 # args = options()
 # pcv.params.outdir = args.outdir
@@ -54,68 +62,82 @@ def options():
 
 def main():
     args = options()
-
     os.chdir(args.outdir)
 
-    #Read Image
+    # Read Image
     # Read RGB image
     img, path, filename = pcv.readimage(filename=args.image)
 
+    # Print what file pipeline is currently working on
     print(filename)
     print()
 
-## Get Metadata from file name for information about image taken
+    ####
+    # Get Metadata from file name for information about image taken
     # Get genotype
     geno_name = filename.split("}{")
     print(geno_name)
     print()
-    geno_name = geno_name[2]
+    geno_name = geno_name[5]
     geno_name = geno_name.split("_")
     geno_name = geno_name[1]
+    print(geno_name)
 
     # Get day
     day = filename.split("}{")
-    day = day[4]
+    day = day[7]
     day = day.split("_")
     day= day[1]
     day = day.split("}")
     day = day[0]
+    #print(day)
 
     # Get plot
     plot = filename.split("}{")
     plot = plot[0]
     plot = plot.split("_")
     plot = plot[1]
+    #print(plot)
 
     # Get experiment number
     exp_name = filename.split("}{")
     exp_name = exp_name[1]
     exp_name = exp_name.split("_")
     exp_name = exp_name[1]
+    #print(exp_name)
 
     # Get treatment conditions
     treat_name = filename.split("}{")
-    treat_name = treat_name[3]
+    treat_name = treat_name[6]
+    treat_name = treat_name.split("_")
+    treat_name = treat_name[1]
+    #print(treat_name)
 
     ####
 
     # Create masks using Naive Bayes Classifier and PDFS file
+    #pcv.params.debug = "plot"
+    #masks = pcv.naive_bayes_classifier(img, "/Users/chirsch/Documents/projects/Maize/phenotyping/plantCV/pdfs.txt")
     masks = pcv.naive_bayes_classifier(img, args.pdfs)
 
 
     # The following code will identify the racks in the image, find the top edge, and choose a line along the edge to pick a y coordinate to trim any soil/pot pixels identified as plant material.
     # Convert RGB to HSV and extract the Value channel
+    #pcv.params.debug = "plot"
     v = pcv.rgb2gray_hsv(img, 'v')
 
     # Threshold the Value image
+    #pcv.params.debug = "plot"
     v_thresh = pcv.threshold.binary(v, 98, 255, 'light')
 
     # Dilate mask to fill holes
+    # pcv.params.debug = "plot"
     dilate_racks = pcv.dilate(v_thresh, 2, 1)
     # Dilate mask to fill holes
     mask = np.copy(dilate_racks)
 
     # Fill in small objects
+    #pcv.params.debug = "plot"
     fill_racks = pcv.fill(mask, 100000)
 
     # edge detection
@@ -164,20 +186,27 @@ def main():
     mid = lines[mid]
     #print(mid)
 
-    ## This section was orginally detected automatically but wasn't working properly so now is hardcoded
-    ## Need to come back to this section to fix why the code broke down
+
+    ####
+    # This section was detects automatically but might need to be changed if imaging station is moved, modified, or newly setup
+    # This is used to draw the bottom horizontal boundry line to determine the bottom most portion of the plant.
+    # If values aren't right you will either cut off the bottom of the plant or include too much of the pot/rack
+    # Section was modified from the original Enders pipeline to work with Hirsch lab generated images
 
     # choose y values for right left mid adding some pixels to go about the pot (subtract because of orientation of axis)
-    y_left = left[0][0][3]-40
+    y_left = left[0][0][3]+2854
     # y_left = 2680
-    print(y_left)
-    y_mid = mid[0][0][2]-50
+    # print(y_left)
+    y_mid = mid[0][0][3]+10
     # y_mid=2620
-    print(y_mid)
-    y_right= right[0][0][3]-50
-    print(y_right)
+    # print(y_mid)
+    y_right= right[0][0][3]+10
+    # print(y_right)
+    ####
+
 
     # reload original image to write new lines on
+    # img, path, filename = pcv.readimage("/Volumes/NO NAME/hirsch_lab_images/15-Mar-2021/{Plot_29}{Experiment_H3}{Planted_03-05-2021}{SeedSource_SP18_20204}{SeedYear_18}{Genotype_B73}{Treatment_control}{PictureDay_10}.tiff")
     img, path, filename = pcv.readimage(args.image)
     plt.imshow(img)
 
@@ -188,6 +217,7 @@ def main():
     plt.imshow(tmp)
 
     # Add the different plant masks together
+    #pcv.params.debug = "plot"
     added = masks["healthy"] + masks["necrosis"] + masks["stem"]
     plt.imshow(masks["healthy"])
     plt.imshow(masks["necrosis"])
@@ -197,40 +227,50 @@ def main():
     plt.imshow(added)
 
     # Dilate mask to fill holes
+    #pcv.params.debug = "plot"
     dilate_img = pcv.dilate(added, 2, 1)
 
     # Fill in small objects
+    #pcv.params.debug = "plot"
     mask = np.copy(dilate_img)
     fill_img = pcv.fill(mask, 400)
 
     ret, inverted = cv2.threshold(fill_img, 75, 255, cv2.THRESH_BINARY_INV)
 
     # Dilate mask to fill holes of plant
+    #pcv.params.debug = "plot"
     dilate_inv = pcv.dilate(inverted, 2, 1)
 
+
     # Fill in small objects of plant
+    #pcv.params.debug = "plot"
     mask2 = np.copy(dilate_inv)
     fill_plant = pcv.fill(mask2, 20)
 
     inverted_img = pcv.invert(fill_plant)
+    #plt.imshow(inverted_img)
 
     # Identify objects
+    #pcv.params.debug = "plot"
     id_objects, obj_hierarchy = pcv.find_objects(img, inverted_img)
 
     # Define ROIs
-    roi_left, roi_hierarchy_left = pcv.roi.rectangle(img, 460, 1850, 825, 800)
-    roi_mid, roi_hierarchy_mid = pcv.roi.rectangle(img, 2250, 1800, 825, 700)
-    roi_right, roi_hierarchy_right = pcv.roi.rectangle(img, 3700, 1800, 845, 800)
+    #pcv.params.debug = "plot"
+    roi_left, roi_hierarchy_left = pcv.roi.rectangle(img, 300, 1850, 1875, 1500)
+    roi_mid, roi_hierarchy_mid = pcv.roi.rectangle(img, 2100, 1850, 1875, 1500)
+    roi_right, roi_hierarchy_right = pcv.roi.rectangle(img, 3900, 1850, 1875, 1500)
 
     # Decide which objects to keep
+    #pcv.params.debug = "plot"
     roi_objects_left, roi_obj_hierarchy_left, kept_mask_left, obj_area_left = pcv.roi_objects(img,roi_left, roi_hierarchy_left,id_objects, obj_hierarchy,'partial')
     roi_objects_mid, roi_obj_hierarchy_mid, kept_mask_mid, obj_area_mid = pcv.roi_objects(img,roi_mid, roi_hierarchy_mid,id_objects, obj_hierarchy,'partial')
     roi_objects_right, roi_obj_hierarchy_right, kept_mask_right, obj_area_right = pcv.roi_objects(img, roi_right, roi_hierarchy_right,id_objects, obj_hierarchy,'partial')
 
     # Combine objects
-    obj_r, mask_r = pcv.object_composition(img, roi_objects_right, roi_obj_hierarchy_right)
-    obj_m, mask_m = pcv.object_composition(img, roi_objects_mid, roi_obj_hierarchy_mid)
+    #pcv.params.debug = "plot"
     obj_l, mask_l = pcv.object_composition(img, roi_objects_left, roi_obj_hierarchy_left)
+    obj_m, mask_m = pcv.object_composition(img, roi_objects_mid, roi_obj_hierarchy_mid)
+    obj_r, mask_r = pcv.object_composition(img, roi_objects_right, roi_obj_hierarchy_right)
 
 
     def analyze_bound_horizontal2(img, obj, mask, line_position, filename=False):
@@ -276,7 +316,9 @@ def main():
     ori_img = np.copy(img)
     np.shape(ori_img)
 
+
     # Draw line horizontal line through bottom of image, that is adjusted to user input height
+    # pcv.params.debug = "plot"
     if len(np.shape(ori_img)) == 3:
         iy, ix, iz = np.shape(ori_img)
     else:
@@ -315,6 +357,7 @@ def main():
         obj_l2, mask_l2 = pcv.object_composition(img, id_objects_left, obj_hierarchy_left)
         #plt.imshow(fgmask_l)
 
+
     ## morphological and color trait measurements
     # Shape measurements
         # Shape data stored:
@@ -334,6 +377,7 @@ def main():
         # 'ellipse_angle'
         # 'ellipse_eccentricity'
 
+    #pcv.params.debug = "plot"
     # If left plant present
     if obj_l is not None:
         #shape_img_left = pcv.analyze_object(img, obj_l2, fgmask_l) - plantCV version 3.10 code
@@ -417,6 +461,7 @@ def main():
         # 'hue_circular_std'
         # 'hue_median'
 
+    #pcv.params.debug = "plot"
     # If left plant present
     if obj_l is not None:
         #All_color_data_left = pcv.analyze_color(rgb_img=img, mask=fgmask_l, hist_plot_type='all') - plantCV version 3.10 code
@@ -477,6 +522,7 @@ def main():
         # print("hue_circular_std=", color_data_right["hue_circular_std"]["value"])
         # print("hue_median=", color_data_right["hue_median"]["value"])
 
+
     # Create header for calculated traits
     new_header = ['experiment', 'day', 'genotype', 'treatment', 'plot', 'plant', 'percent.necrosis', 'area', 'convex_hull_area', 'solidity', 'perimeter', 'width', 'height', 'longest_path', 'center_of_mass', 'convex_hull_vertices', 'in_frame', 'ellipse_center', 'ellipse_major_axis', 'ellipse_minor_axis', 'ellipse_angle', 'ellipse_eccentricity', 'bin_number', 'bin_values', 'blue_frequencies', 'green_frequencies', 'red_frequencies', 'lightness_frequencies', 'green-magenta_frequencies', 'blue-yellow_frequencies', 'hue_Frequencies', 'saturation_frequencies', 'value_frequencies', 'hue_circular_mean', 'hue_circular_std', 'hue_median']
 
@@ -534,9 +580,11 @@ def main():
         table.append([exp_name, day, geno_name, treat_name, plot, sample, round(necrosis_percent_right, 5), shape_data_right['area']['value'], shape_data_right['convex_hull_area']['value'], shape_data_right['solidity']['value'], shape_data_right['perimeter']['value'], shape_data_right['width']['value'], shape_data_right['height']['value'], shape_data_right['longest_path']['value'], shape_data_right['center_of_mass']['value'], shape_data_right['convex_hull_vertices']['value'], shape_data_right['object_in_frame']['value'], shape_data_right['ellipse_center']['value'], shape_data_right['ellipse_major_axis']['value'], shape_data_right['ellipse_minor_axis']['value'], shape_data_right['ellipse_angle']['value'], shape_data_right['ellipse_eccentricity']['value'], '"{}"'.format(color_data_right['blue_frequencies']['value']), '"{}"'.format(color_data_right['green_frequencies']['value']), '"{}"'.format(color_data_right['red_frequencies']['value']), '"{}"'.format(color_data_right['lightness_frequencies']['value']), '"{}"'.format(color_data_right['green-magenta_frequencies']['value']), '"{}"'.format(color_data_right['blue-yellow_frequencies']['value']), '"{}"'.format(color_data_right['hue_frequencies']['value']), '"{}"'.format(color_data_right['saturation_frequencies']['value']), '"{}"'.format(color_data_right['value_frequencies']['value']), '"{}"'.format(color_data_right['hue_circular_mean']['value']), '"{}"'.format(color_data_right['hue_circular_std']['value']), '"{}"'.format(color_data_right['hue_median']['value'])])
         #print(table)
 
+
     # Print output mask images
     # Automatically generate file names
     # If left plant present
+    #pcv.params.debug = "plot"
     if obj_l is not None:
         merged2 = cv2.merge([masked_image_healthy_left, np.zeros(np.shape(masks["healthy"]),dtype=np.uint8), masked_image_necrosis_left]) #blue, green, red
         pcv.print_image(merged2, geno_name+'_'+plot+'_'+'A'+'_'+day+'_'+'merged.jpg')
@@ -555,7 +603,7 @@ def main():
     # Individual tab delimited files for each image
     file_name = filename.split("}{")
     print(file_name)
-    file_name = file_name[0]+"}{"+file_name[2]+"}{"+file_name[4]
+    file_name = "{"+file_name[1]+"}"+file_name[0]+"}{"+file_name[5]+"}{"+file_name[7]
     outfile = str(file_name[:-4]) + 'txt'
     print(outfile)
 

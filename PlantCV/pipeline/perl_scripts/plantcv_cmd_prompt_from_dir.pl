@@ -42,7 +42,7 @@ open(my $output_fh, '>', $output) or die "Can't open $output";
 
 foreach my $files (@files_to_read) {
     print "$files\n";
-    print $output_fh "python3.8 /Users/propst/Documents/GitHub/Kevin/PlantCV/plantcv_pipeline.py --image $files --pdfs /Users/propst/Documents/GitHub/Kevin/PlantCV/pdfs.txt --outdir /Users/propst/Documents/GitHub/Kevin/PlantCV/output\n";
+    print $output_fh "python3.8 /Users/propst/Documents/GitHub/Kevin/PlantCV/pipeline/plantcv_3.11_hirsch_lab.py --image $files --pdfs /Users/propst/Documents/GitHub/Kevin/PlantCV/pipeline/pdfs.txt --outdir /Users/propst/Documents/GitHub/Kevin/PlantCV/output\n";
 }
 
 
