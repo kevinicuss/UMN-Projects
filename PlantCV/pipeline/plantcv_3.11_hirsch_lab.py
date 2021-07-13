@@ -193,17 +193,28 @@ def main():
     # If values aren't right you will either cut off the bottom of the plant or include too much of the pot/rack
     # Section was modified from the original Enders pipeline to work with Hirsch lab generated images
 
-    # choose y values for right left mid adding some pixels to go about the pot (subtract because of orientation of axis)
-    y_left = left[0][0][3]+2854
-    # y_left = 2680
-    # print(y_left)
-    y_mid = mid[0][0][3]+10
-    # y_mid=2620
-    # print(y_mid)
-    y_right= right[0][0][3]+10
-    # print(y_right)
+    # # choose y values for right left mid adding some pixels to go about the pot (subtract because of orientation of axis)
+    
+#H3 
+    # y_left = left[0][0][3]+2554
+    # # y_left = 2680
+    # # print(y_left)
+    # y_mid = mid[0][0][3]+10
+    # # y_mid=2620
+    # # print(y_mid)
+    # y_right= right[0][0][3]+10
+    # # print(y_right)
     ####
 
+#H6
+    y_left = left[0][0][2]+3000
+    # y_left = 2580
+    print(y_left)
+    y_mid = mid[0][0][3]+10
+    # y_mid=2620
+    print(y_mid)
+    y_right= right[0][0][3]+10
+    print(y_right)
 
     # reload original image to write new lines on
     # img, path, filename = pcv.readimage("/Volumes/NO NAME/hirsch_lab_images/15-Mar-2021/{Plot_29}{Experiment_H3}{Planted_03-05-2021}{SeedSource_SP18_20204}{SeedYear_18}{Genotype_B73}{Treatment_control}{PictureDay_10}.tiff")
@@ -256,9 +267,18 @@ def main():
 
     # Define ROIs
     #pcv.params.debug = "plot"
-    roi_left, roi_hierarchy_left = pcv.roi.rectangle(img, 300, 1850, 1875, 1500)
-    roi_mid, roi_hierarchy_mid = pcv.roi.rectangle(img, 2100, 1850, 1875, 1500)
-    roi_right, roi_hierarchy_right = pcv.roi.rectangle(img, 3900, 1850, 1875, 1500)
+
+    #h3 ROI
+# roi_left, roi_hierarchy_left = pcv.roi.rectangle(img, 300, 1850, 1875, 1500)
+# roi_mid, roi_hierarchy_mid = pcv.roi.rectangle(img, 2100, 1850, 1875, 1500)
+# roi_right, roi_hierarchy_right = pcv.roi.rectangle(img, 3900, 1850, 1875, 1500)
+    
+    
+#h6 ROI
+    roi_left, roi_hierarchy_left = pcv.roi.rectangle(img, 50, 1750, 2205, 1780)
+    roi_mid, roi_hierarchy_mid = pcv.roi.rectangle(img, 2000, 1550, 2205, 1790)
+    roi_right, roi_hierarchy_right = pcv.roi.rectangle(img, 3900, 1550, 2205, 1790)
+
 
     # Decide which objects to keep
     #pcv.params.debug = "plot"
