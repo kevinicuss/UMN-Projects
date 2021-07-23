@@ -21,7 +21,7 @@ echo -e "FID\tIID\tPAT\tMAT\tSEX\tPHENOTYPE" | cat - file1 > file2
 ```
 
 ```{bash, eval = FALSE}
-echo -e "experiment\tday\tgenotype\ttreatment\tplot\tplant\tpercent.necrosis\tarea\tconvex_hull_area\tsolidity\tperimeter\twidth\theight\tlongest_path\tcenter_of_mass\tconvex_hull_vertices\tin_frame\tellipse_center\tellipse_major_axis\tellipse_minor_axis\tellipse_angle\tellipse_eccentricity\tbin_number\tbin_values\tblue_frequencies\tgreen_frequencies\tred_frequencies\tlightness_frequencies\tgreen-magenta_frequencies\tblue-yellow_frequencies\thue_frequencies\tsaturation_frequencies\tvalue_frequencies\thue_circular_mean\thue_circular_std\thue_median" | cat - /Users/propst/Documents/h6_output/h6_con_data.txt > /Users/propst/Documents/GitHub/Kevin/PlantCV/pipeline/h6_plantcv_v311_data.txt
+echo -e "experiment\tday\tgenotype\ttreatment\tplot\tplant\tpercent.necrosis\tarea\tconvex_hull_area\tsolidity\tperimeter\twidth\theight\tlongest_path\tcenter_of_mass\tconvex_hull_vertices\tin_frame\tellipse_center\tellipse_major_axis\tellipse_minor_axis\tellipse_angle\tellipse_eccentricity\tbin_number\tbin_values\tblue_frequencies\tgreen_frequencies\tred_frequencies\tlightness_frequencies\tgreen-magenta_frequencies\tblue-yellow_frequencies\thue_frequencies\tsaturation_frequencies\tvalue_frequencies\thue_circular_mean\thue_circular_std\thue_median" | cat - /Users/propst/Documents/GitHub/Kevin/PlantCV/output/h3_h6_data_full.txt > /Users/propst/Documents/GitHub/Kevin/PlantCV/pipeline/h3_h6_plantcv_v311_data.txt
 
 ```
 
