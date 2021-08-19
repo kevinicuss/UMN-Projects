@@ -57,3 +57,55 @@ from typing import NamedTuple
 class Sequence(NamedTuple):
 	id: str
 	seq: str
+
+type(Sequence)
+
+#code to initiate new sequence object is the same
+
+seq3 = Sequence('CAM_03', 'GTGTAAG')
+
+seq3.id, seq3.seq
+
+#####################################################
+
+#Representing the Arguments with a NamedTuple
+
+#new.py
+
+#!/usr/bin/python3.8
+"""Tetranucleotide frequency"""
+
+import argparse
+from typing import NamedTuple
+
+class Args(NamedTuple)
+
+"""Cmdline arguments"""
+dna:str
+
+#---------------------------------
+
+def get_args()-> Args:
+	"""get cmdline arguments"""
+
+	parser = argparse.ArgumentParser(
+		description = 'Tetranucleotide frequency',
+		formatter_class = argparse.ArgumentDefaultsHelpFormatter)
+	parser.add_argument('dna', metvar = 'DNA', help = 'Input DNA sequence')
+	args = parser.parse_args()
+	return Args(args.dna)
+
+#---------------------------------
+
+def main() -> None:
+	"""Make Jazz Noises here"""
+
+	args = get_args()
+	print(args.dna/2)
+
+#---------------------------------
+
+if __name__=='__main__':
+	main()
+
+	

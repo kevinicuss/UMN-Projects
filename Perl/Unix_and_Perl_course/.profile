@@ -7,8 +7,8 @@
 # tell Unix to treat the USB drive as the home directory
 # if you are using Cygwin under Windows, or are running Linux
 # this command will probably need to be changed.
-HOME="/Users/propst/Documents/GitHub/Kevin/Perl/Unix_and_Perl_course
-cd $HOME
+HOME="/Users/propst/Documents/GitHub/Kevin/Perl/Unix_and_Perl_course"
+cd /$HOME
 
 # # # # # # # # # # # # # # # # # # #
 # Set up paths
