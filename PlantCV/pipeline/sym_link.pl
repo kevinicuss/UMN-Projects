@@ -41,7 +41,7 @@ foreach my $files (@files_to_read) {
       print "$files\n";
 
       # command to commit file to sym link
-      print $output_fh "ln -sf /home/hirschc3/shared/puccinia_coronata_reads/$files /scratch.global/props027/pucc_sym_links/puccinia_coronata_reads\n";
+      print $output_fh "ln -sf $files /scratch.global/props027/pucc_sym_links/puccinia_coronata_reads\n";
 }
       # subroutine to traverse through and return a filepath for all .gz files in a directory path
 sub traverse {
