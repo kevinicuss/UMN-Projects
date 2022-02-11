@@ -13,7 +13,7 @@ use Getopt::Long;
 
 
 
-# sample run: perl coverage_calculation.pl -b /scratch.global/props027/base_coverage --output <file_cmd_prompt> --help <help on usage of script>
+# sample run: perl coverage_calculation.pl -b /scratch.global/props027/base_coverage -g ${genome} --output <base_coverage_prompts.csv> --help <help on usage of script>
 my $usage = "\nUsage: $0 --in_dir <directory with input files> --output <file_cmd_prompt> --help <help on usage of script>\n\n";
 
 my ($in_dir, $output, $help);
@@ -41,8 +41,10 @@ traverse($path);
 open(my $output_fh, '>', $output) or die "Can't open $output";
 
 foreach my $files (@files_to_read) {
+    chomp $files;
+
     print "$files\n";
-    print $output_fh "perl coverage_calculation.pl -b /scratch.global/props027/base_coverage -g genome_size -h help
+    print $output_fh "perl coverage_calculation.pl -b /scratch.global/props027/base_coverage -g  -h help
 }
 
 
