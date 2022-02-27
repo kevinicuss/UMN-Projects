@@ -41,10 +41,9 @@ traverse($path);
 open(my $output_fh, '>', $output) or die "Can't open $output";
 
 foreach my $files (@files_to_read) {
-    chomp $files;
-
+    my $total = length($files[]
     print "$files\n";
-    print $output_fh "perl coverage_calculation.pl -b /scratch.global/props027/base_coverage -g  -h help
+    print $output_fh "perl coverage_calculation.pl -b /scratch.global/props027/base_coverage -g sum(len($file[])) -h help
 }
 
 
