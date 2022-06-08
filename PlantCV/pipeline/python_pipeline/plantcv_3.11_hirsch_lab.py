@@ -207,7 +207,7 @@ def main():
     ####
 
 #H6
-    y_left = left[0][0][2]+3000
+    y_left = left[0][0][2]+2580
     # y_left = 2580
     print(y_left)
     y_mid = mid[0][0][3]+10
@@ -302,23 +302,23 @@ def main():
             iy, ix, iz = np.shape(ori_img)
         else:
             iy, ix = np.shape(ori_img)
-        size = (iy, ix)
-        size1 = (iy, ix, 3)
-        background = np.zeros(size, dtype=np.uint8)
-        wback = np.zeros(size1, dtype=np.uint8)
-        x_coor = int(ix)
-        y_coor = int(iy) - int(line_position)
-        rec_corner = int(iy - 2)
-        rec_point1 = (1, rec_corner)
-        rec_point2 = (x_coor - 2, y_coor - 2)
-        cv2.rectangle(background, rec_point1, rec_point2, (255), 1)
-        below_contour, below_hierarchy = cv2.findContours(background, cv2.RETR_TREE, cv2.CHAIN_APPROX_NONE)[-2:]
+            size = (iy, ix)
+            size1 = (iy, ix, 3)
+            background = np.zeros(size, dtype=np.uint8)
+            wback = np.zeros(size1, dtype=np.uint8)
+            x_coor = int(ix)
+            y_coor = int(iy) - int(line_position)
+            rec_corner = int(iy - 2)
+            rec_point1 = (1, rec_corner)
+            rec_point2 = (x_coor - 2, y_coor - 2)
+            cv2.rectangle(background, rec_point1, rec_point2, (255), 1)
+            below_contour, below_hierarchy = cv2.findContours(background, cv2.RETR_TREE, cv2.CHAIN_APPROX_NONE)[-2:]
 
-        below = []
-        above = []
-        mask_nonzerox, mask_nonzeroy = np.nonzero(mask)
-        obj_points = np.vstack((mask_nonzeroy, mask_nonzerox))
-        obj_points1 = np.transpose(obj_points)
+            below = []
+            above = []
+            mask_nonzerox, mask_nonzeroy = np.nonzero(mask)
+            obj_points = np.vstack((mask_nonzeroy, mask_nonzerox))
+            obj_points1 = np.transpose(obj_points)
 
         for i, c in enumerate(obj_points1):
             xy = tuple(c)

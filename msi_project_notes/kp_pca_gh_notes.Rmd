@@ -514,6 +514,87 @@ samtools view -bS /scratch.global/props027/sam_files/${ISOLATE}_aligned_SD80.sam
 
 ```
 
+```{bash, sort and index files, eval = FALSE}
+#provides sorted index of bam samples
+#need change name of tmp files each time you run sort cmd for this run it was /scratch.global/props027/bam_files/${ISOLATE}_sorted. If identical tmp file exists from previous fun error will occur and files will be truncated.
+
+#!/bin/bash
+#SBATCH --time=10:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=10g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e sort_index_ar.e
+#SBATCH -o sort_index_ar.o
+
+cd /scratch.global/props027
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /home/hirschc3/props027/txt_files/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+module load samtools/1.9
+
+samtools sort -T /scratch.global/props027/bam_files/${ISOLATE}_sorted /scratch.global/props027/bam_files/aligned_bam/${ISOLATE}_aligned_SD80.bam -o /scratch.global/props027/bam_files/sorted_bam/${ISOLATE$
+samtools index /scratch.global/props027/bam_files/sorted_bam/${ISOLATE}_sorted.bam /scratch.global/props027/bam_files/sorted_bam/${ISOLATE}_sorted.bai
+```
+
+```{bash, filtering reads 5/18, eval = FALSE}
+#!/bin/bash
+#SBATCH --time=10:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=20g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e filtering.e
+#SBATCH -o filtering.o
+
+module load samtools/1.9
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /home/hirschc3/props027/txt_files/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+
+samtools view -F 4 -q 30 -b -o /scratch.global/props027/bam_files/filtered_reads/${ISOLATE}_30MAPQ.bam /scratch.global/props027/bam_files/sorted_bam/${ISOLATE}_sorted.bam
+
+```
+
+```{bash, read_group 5/18, eval = FALSE}
+#!/bin/bash
+#SBATCH --time=10:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=20g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e read_group.e
+#SBATCH -o read_group.o
+
+module load bedtools/2.29.2
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /home/hirschc3/props027/txt_files/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+java -jar /panfs/roc/msisoft/picard/2.18.16/picard.jar AddOrReplaceReadGroups I=/scratch.global/props027/bam_files/filtered_reads/${ISOLATE}_30MAPQ.bam O=/scratch.global/props027/bam_files/read_group_bam$
+
+```
+
+```{bash, collate 5/18, eval = FALSE}
+#!/bin/bash
+#SBATCH --time=10:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=20g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e collate.e
+#SBATCH -o collate.o
+module load samtools/1.9
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /home/hirschc3/props027/txt_files/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+samtools collate -o /scratch.global/props027/bam_files/collated_bam/${ISOLATE}_30MAPQ_RG_collated.bam /scratch.global/props027/bam_files/read_group_bam/${ISOLATE}_30MAPQ_RG.bam
+
+```
+
 ```{bash, eval = FALSE}
 #provides sorted index of bam samples
 
@@ -716,10 +797,10 @@ Do not output alignments with any bits set in FLAG present in the FLAG field. FL
 
 module load samtools/1.9
 
-ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /scratch.global/props027/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /home/hirschc3/props027/txt_files/sample_biglist_for_trimmomatic.txt | cut -f 1)"
 
 
-samtools view -F 4 -q 30 -b -o /scratch.global/props027/filtered_reads/${ISOLATE}_30MAPQ.bam /scratch.global/props027/sorted_bam/${ISOLATE}_sorted.bam
+samtools view -F 4 -q 30 -b -o /scratch.global/props027/bam_files/filtered_reads/${ISOLATE}_30MAPQ.bam /scratch.global/props027/bam_files/sorted_bam/${ISOLATE}_sorted.bam
 
 
 ```
@@ -746,16 +827,17 @@ Mark duplicate alignments from a coordinate sorted file that has been run throug
 
 #!/bin/bash
 #SBATCH --time=10:30:00
-#SBATCH --ntasks=1
-#SBATCH --mem=20g
-#SBATCH --tmp=2g
+#SBATCH --ntasks= 1
+#SBATCH --mem=50g
+#SBATCH --tmp=10g
 #SBATCH --mail-type=ALL
 #SBATCH --mail-user=props027@umn.edu
 #SBATCH -e dedup.e
 #SBATCH -o dedup.o
+
 module load samtools/1.9
 
-ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /scratch.global/props027/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /home//hirschc3/props027/txt_files/sample_biglist_for_trimmomatic.txt | cut -f 1)"
 
 samtools collate -o /scratch.global/props027/collated_bam/${ISOLATE}_30MAPQ_RG_collated.bam /scratch.global/props027/read_group_bam/${ISOLATE}_30MAPQ_RG.bam
 
@@ -873,6 +955,27 @@ java -jar /panfs/roc/msisoft/picard/2.18.16/picard.jar AddOrReplaceReadGroups I=
 
 ```
 
+```{bash, flagstat, eval = FALSE}
+#!/bin/bash
+
+#SBATCH --time 8:00:00
+#SBATCH --ntasks=2
+#SBATCH --mem=12g
+#SBATCH --tmp=12g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e flagstat_sd.e
+#SBATCH -o flagstat_sd.o
+
+module load samtools/1.9
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /home/hirschc3/props027/txt_files/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+
+samtools flagstat /scratch.global/props027/bam_files/sorted_bam/${ISOLATE}_sorted_SD80.bam
+
+```
+
 ```{bash , flagstat_SD80, eval = FALSE}
 
 #!/bin/bash
@@ -895,6 +998,31 @@ samtools flagstat /scratch.global/props027/sorted_bam/SD80_sorted.bam
 
 ```
 
+
+```{bash, samstat, eval = FALSE}
+#!/bin/bash
+
+#SBATCH --time 8:00:00
+#SBATCH --ntasks=2
+#SBATCH --mem=12g
+#SBATCH --tmp=12g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e samstat.e
+#SBATCH -o samstat.o
+
+module load samtools/1.9
+
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /home/hirschc3/props027/txt_files/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+/home/hirschc3/shared/sourceforge.net/projects/samstat/files/samstat-1.5.1/src/samstat /scratch.global/props027/bam_files/sorted_bam/${ISOLATE}_sorted_SD80.bam
+
+```
+
+```{bash, manualqc, eval = FALSE}
+
+```
 #moving all files from genome_coverage directory to my desktop 
 ```{bash, scp, eval = FALSE}
 scp -r props027@mangi.msi.umn.edu:/scratch.global/props027/genome_coverage/ /Users/propst/Desktop/genome_coverage
