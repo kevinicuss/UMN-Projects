@@ -55,7 +55,7 @@ sub traverse {
     my ($thing) = @_;
     
     if ($thing =~ /\.txt/) {
-        #print "$thing\n";
+        print "$thing\n";
         push @files_to_read, $thing;
     }
     
