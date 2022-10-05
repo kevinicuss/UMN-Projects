@@ -1,0 +1,228 @@
+---
+title: "H8_area"
+author: "Kevin"
+date: "2022-08-08"
+output: html_document
+---
+
+```{r}
+#Library for R packages
+library(ggpubr)
+library("tidyverse")
+library("hrbrthemes")
+library("viridis")
+library("ggplot2")
+library("ggThemeAssist")
+library("broom")
+library("ggfortify")
+library("ggforce")
+library("magrittr")
+library("car")
+```
+
+
+
+```{r}
+## Import the data
+corn_data <-read.delim("/Users/propst/Desktop/project_folder/heat_stress/H8_folder/concat_file_full_h8.txt")
+summary <- summary(corn_data)
+
+```
+
+```{r}
+#Separate the physical area data
+corn_data_split <- corn_data %>%
+  filter(width < 3000)%>%
+  select(1:14)
+
+corn_data_split
+
+cds <- corn_data_split %>%
+  group_by(treatment, genotype, day)%>%
+  summarise(mean_area = mean(area),
+            mean_necrosis = mean(percent.necrosis))
+cds
+
+area <- ggplot(cds, aes(x = treatment, y = mean_area, fill = treatment, group=treatment))+
+  geom_col()
+
+area
+area + facet_wrap(vars(genotype))
+
+cds_tx303 <- cds%>%
+  filter(genotype == "TX303")
+
+cds_OH43 <- cds%>%
+  filter(genotype == "OH43")
+
+cds_OH33 <- cds%>%
+  filter(genotype == "OH33")
+
+cds_phj <- cds%>%
+  filter(genotype == "PHJ40")
+
+cds_B73 <- cds%>%
+  filter(genotype == "B73")
+
+cds_Mo17 <- cds%>%
+  filter(genotype == "Mo17")
+
+cds_B84 <- cds%>%
+  filter(genotype == "B84")
+
+cds_ky21 <- cds%>%
+  filter(genotype == "KY21")
+
+cds_ki11 <- cds%>%
+  filter(genotype == "Ki11")
+
+cds_NC358 <- cds%>%
+  filter(genotype == "NC358")
+
+cds_PH207 <- cds%>%
+  filter(genotype == "PH207")
+
+cds_PHG50 <- cds%>%
+  filter(genotype == "PHG50")
+
+
+cds_tx303
+
+col_tx303 <- ggplot(cds_tx303, aes(x = treatment, y = mean_area, fill = treatment, group=treatment))+
+  geom_col()
+
+col_tx303 + facet_wrap(vars(day))
+
+col_OH43 <- ggplot(cds_OH43, aes(x = treatment, y = mean_area, fill = treatment, group=treatment))+
+  geom_col()
+
+col_OH43 + facet_wrap(vars(day))
+
+col_OH33 <- ggplot(cds_OH33, aes(x = treatment, y = mean_area, fill = treatment, group=treatment))+
+  geom_col()
+
+col_OH33 + facet_wrap(vars(day))
+
+col_PHJ40 <- ggplot(cds_phj, aes(x = treatment, y = mean_area, fill = treatment, group=treatment))+
+  geom_col()
+
+col_PHJ40 + facet_wrap(vars(day))
+
+col_B73 <- ggplot(cds_B73, aes(x = treatment, y = mean_area, fill = treatment, group=treatment))+
+  geom_col()
+
+col_B73 + facet_wrap(vars(day))
+
+col_Mo17 <- ggplot(cds_Mo17, aes(x = treatment, y = mean_area, fill = treatment, group=treatment))+
+  geom_col()
+
+col_Mo17 + facet_wrap(vars(day))
+
+col_B84 <- ggplot(cds_B84, aes(x = treatment, y = mean_area, fill = treatment, group=treatment))+
+  geom_col()
+
+col_B84 + facet_wrap(vars(day))
+
+col_ki11 <- ggplot(cds_ki11, aes(x = treatment, y = mean_area, fill = treatment, group=treatment))+
+  geom_col()
+
+col_ki11 + facet_wrap(vars(day))
+
+col_ky21 <- ggplot(cds_ky21, aes(x = treatment, y = mean_area, fill = treatment, group=treatment))+
+  geom_col()
+
+col_ky21 + facet_wrap(vars(day))
+
+col_NC358 <- ggplot(cds_NC358, aes(x = treatment, y = mean_area, fill = treatment, group=treatment))+
+  geom_col()
+
+col_NC358 + facet_wrap(vars(day))
+
+col_PH207 <- ggplot(cds_PH207, aes(x = treatment, y = mean_area, fill = treatment, group=treatment))+
+  geom_col()
+
+col_PH207 + facet_wrap(vars(day))
+
+area_PHG50 <- ggplot(cds_PHG50, aes(x = treatment, y = mean_area, fill = treatment, group=treatment))+
+  geom_col()
+
+col_PHG50 + facet_wrap(vars(day))
+
+#Necreosis Graphs 
+
+nec_PHG50 <-  ggplot(cds_PHG50, aes(x = treatment, y = mean_necrosis, fill = treatment, group=treatment))+
+  geom_col()
+
+nec_PHG50 + facet_wrap(vars(day))
+
+nec_PH207 <- ggplot(cds_PH207, aes(x = treatment, y = mean_necrosis, fill = treatment, group=treatment))+
+  geom_col()
+
+nec_PH207 + facet_wrap(vars(day))
+
+nec_NC358 <- ggplot(cds_NC358, aes(x = treatment, y = mean_necrosis, fill = treatment, group=treatment))+
+  geom_col()
+
+nec_NC358 + facet_wrap(vars(day))
+
+nec_ky21 <- ggplot(cds_ky21, aes(x = treatment, y = mean_necrosis, fill = treatment, group=treatment))+
+  geom_col()
+
+nec_ky21 + facet_wrap(vars(day))
+
+nec_ki11 <- ggplot(cds_ki11, aes(x = treatment, y = mean_necrosis, fill = treatment, group=treatment))+
+  geom_col()
+
+nec_ki11 + facet_wrap(vars(day))
+
+nec_B84 <- ggplot(cds_B84, aes(x = treatment, y = mean_necrosis, fill = treatment, group=treatment))+
+  geom_col()
+
+nec_B84 + facet_wrap(vars(day))
+
+nec_Mo17 <- ggplot(cds_Mo17, aes(x = treatment, y = mean_necrosis, fill = treatment, group=treatment))+
+  geom_col()
+
+nec_Mo17 + facet_wrap(vars(day))
+
+nec_B73 <- ggplot(cds_B73, aes(x = treatment, y = mean_necrosis, fill = treatment, group=treatment))+
+  geom_col()
+
+nec_B73 + facet_wrap(vars(day))
+
+nec_B73 <- ggplot(cds_B73, aes(x = treatment, y = mean_necrosis, fill = treatment, group=treatment))+
+  geom_col()
+
+nec_B73 + facet_wrap(vars(day))
+
+nec_phj <- ggplot(cds_phj, aes(x = treatment, y = mean_necrosis, fill = treatment, group=treatment))+
+  geom_col()
+
+nec_phj + facet_wrap(vars(day))
+
+nec_OH33 <- ggplot(cds_OH33, aes(x = treatment, y = mean_necrosis, fill = treatment, group=treatment))+
+  geom_col()
+
+nec_OH33 + facet_wrap(vars(day))
+
+nec_OH43 <- ggplot(cds_OH43, aes(x = treatment, y = mean_necrosis, fill = treatment, group=treatment))+
+  geom_col()
+
+nec_OH43+ facet_wrap(vars(day))
+
+nec_tx303 <- ggplot(cds_tx303, aes(x = treatment, y = mean_necrosis, fill = treatment, group=treatment))+
+  geom_col()
+
+nec_tx303+ facet_wrap(vars(day))
+ 
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.

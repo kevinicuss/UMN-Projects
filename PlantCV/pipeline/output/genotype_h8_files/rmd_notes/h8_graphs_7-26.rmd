@@ -1,0 +1,689 @@
+---
+title: "R Notebook"
+output: html_notebook
+---
+
+
+```{r setup, include=FALSE}
+# load Libraries
+library(ggpubr)
+library("tidyverse")
+library("hrbrthemes")
+library("viridis")
+library("ggplot2")
+library("ggThemeAssist")
+library("broom")
+library("ggfortify")
+library("ggforce")
+library("magrittr")
+library("car")
+library("ggfortify")
+```
+
+```{r}
+corn_data <-read.delim("/Users/propst/Desktop/project_folder/heat_stress/H8_folder/concat_file_full_h8.txt")
+summary <- summary(corn_data)
+```
+
+```{r}
+# remove potential double counted width data, and look at only plants that have gone through treatment.
+corn_data <- corn_data%>%
+  filter(width < 2500,
+         height < 3000,
+         genotype != "PH207",
+         genotype != "KY21")%>%
+  select(1:16)
+
+#QC data
+corn_data.lm <- lm(data = corn_data, formula = height ~ treatment+genotype)
+
+autoplot(corn_data.lm)
+anova(corn_data.lm)
+
+
+
+cds <- corn_data%>%
+  group_by(treatment)%>%
+  summarise(mean_height = mean(height),
+            mean_width = mean(width))
+
+test_stats <- summarise(cds, treat_min_control = diff(mean_height))
+test_stats
+str(corn_data)
+summary(corn_data)
+summary(cds)
+view(corn_data)
+```
+
+```{r, eval=TRUE}
+#here is all data separated by treatment and day
+ggplot(corn_data, aes(x = height, fill = treatment))+
+  geom_histogram(bins = 30, color = 'black') +
+  facet_wrap(vars(genotype))
+
+#graphing only treated plants
+corn_9_data <- corn_data%>%
+  filter( treatment == '9')
+
+ggplot(corn_9_data, aes(x = height, fill = '9'))+
+  geom_histogram(bins = 50, color = 'black')
+# Appears slightly left skewed
+
+p <- ggplot(data = corn_9_data, aes(x = as.factor(day), y = mean(height), color = treatment))+
+  geom_smooth()+
+  ggtitle("Genotype Height on Days 6-13 Analyzed Heat ") +
+  xlab("Days Analyzed") +ylab("Height (pixels)")
+  #geom_jitter(size = 0.5)
+  
+p + facet_wrap(vars(genotype)) + 
+  theme(plot.subtitle = element_text(family = "sans"),
+  plot.caption = element_text(family = "sans"),
+  axis.title = element_text(family = "sans",
+  size = 1), plot.title = element_text(family = "sans")) + 
+  theme(axis.title = element_text(size = 13,
+  face = "bold", vjust = 1))
+
+p
+```
+
+```{r, eval=TRUE}
+# graphing only controls 
+corn_control_data <- corn_data%>%
+  filter( treatment == 'control')
+
+ggplot(corn_control_data, aes(x = height, fill = 'control'))+
+  geom_histogram(bins = 50, color = 'blue')
+# Normally distributed
+
+q <- ggplot(data = corn_control_data, aes(x = as.factor(day), y = height))+
+  geom_line(alpha=1/100)+
+  ggtitle("Genotype Height on Days 6-13 Analyzed by Control ") +
+  xlab("Days Analyzed") +ylab("Height (pixels)")+
+  geom_smooth(se = TRUE)
+
+q + facet_wrap(vars(genotype)) + 
+  theme(plot.subtitle = element_text(family = "sans"),
+        plot.caption = element_text(family = "sans"),
+        axis.title = element_text(family = "sans",
+                                  size = 4), plot.title = element_text(family = "sans")) + 
+  theme(axis.title = element_text(size = 13,
+                                  face = "bold", vjust = 1))
+```
+
+```{r, eval=TRUE}
+# graphing only controls 
+corn_control_data <- corn_data_split%>%
+  filter( treatment == 'control')
+
+ggplot(corn_control_data, aes(x = height, fill = 'control'))+
+  geom_histogram(bins = 50, color = 'blue')
+# Normally distributed
+
+q <- ggplot(data = corn_control_data, aes(x = as.numeric(day), y =height))+
+  geom_point()+
+  geom_smooth(method = lm,fill=corn_control_data$genotype, se = TRUE)+
+  ggtitle("Genotype Height on Days 9-13 Analyzed by Treatment ") +
+  xlab("Days Analyzed") +ylab("Height (pixels)")
+  #geom_jitter(size = 0.1)
+q
+
+corn_day_geno <- corn_data%>%
+  group_by(genotype,day,treatment)%>%
+  summarise(mean_height_day = mean(height),
+            sd  = sd(height))%>%
+ungroup()
+            
+corn_day_geno <- corn_day_geno %>%
+  group_by(day)%>%
+  mutate(total_mean_day = mean(mean_height_day))%>%
+  ungroup()
+corn_day_geno
+
+
+
+
+corn_day_geno$treatment <- gsub('["9"]', "heat", corn_day_geno$treatment)
+
+corn_day_geno  
+  
+l <- ggplot(data = corn_day_geno, aes(x = as.numeric(day), y = mean_height_day, group=treatment, color=treatment))+
+  #geom_line()+
+  geom_smooth(se = TRUE)+
+  #geom_line(aes(y = total_mean_day, color = 'mean')) +
+  geom_point()+
+   ggtitle("Height on Days 6-13 Analyzed by Treatment ") +
+  xlab("Days Analyzed") +ylab("Height (pixels)")
+  
+  
+head(corn_day_geno)
+l + facet_wrap(vars(genotype))
+
+```
+
+```{r, eval=TRUE}
+#Summarizing treated data
+corn_9_data%>%
+  summarise(mean_height = mean(height),
+            median_height = median(height),
+            max_height = max(height),
+            min_height = min(height),
+            range_length = max_height - min_height,
+            length_q3    = quantile(height, probs = c(.75)),
+            length_q1    = quantile(height, probs = c(.25)),
+            length_iqr   = (length_q3 - length_q1))
+  
+
+#Summarizing control data
+corn_control_data%>%
+  summarise(mean_height = mean(height),
+            median_height = median(height),
+            max_height = max(height),
+            min_height = min(height),
+            range_lenth = max_height - min_height,
+            length_q3    = quantile(height, probs = c(.75)),
+            length_q1    = quantile(height, probs = c(.25)),
+            length_iqr   = (length_q3 - length_q1))
+
+# Measuring the variance, standard deviation, and coefficient of variation
+corn_9_data%>%
+  mutate(mean_height = mean(height),
+            squareddev_height = (height - mean_height)^2)%>%
+  summarise(n_9_data = n(),
+            SSx_height = sum(squareddev_height),
+            var_height = sum(squareddev_height)/(n_9_data - 1),
+            sd_height = sqrt(var_height),
+            coefvar_height = 100 * sd_height / unique(mean_height))%>%
+  round(digits = 2)
+
+##Control plants
+corn_control_data%>%
+  mutate(mean_height = mean(height),
+         squareddev_height = (height - mean_height)^2)%>%
+  summarise(n_9_data = n(),
+            SSx_height = sum(squareddev_height),
+            var_height = sum(squareddev_height)/(n_9_data - 1),
+            sd_height = sqrt(var_height),
+            coefvar_height = 100 * sd_height / unique(mean_height))%>%
+  round(digits = 2)
+```
+```{r}
+corn_data_split<-corn_data_split%>%
+  group_by(day,treatment,genotype)
+boot_full_corn <- replicate(n = 10000, simplify = FALSE,
+                               expr = slice_sample(corn_data_split, prop =  1, replace = TRUE) %>%    # same code as above
+                                 summarise(.groups = "keep", boot_mean_height = mean(height),
+                                           boot_sd_height = sd(height)))%>%           # calculate proportion with mean()
+  bind_rows()
+
+head(boot_full_corn)
+boot_full_corn%>%
+  group_by(treatment, day)%>%
+  diff(boot_full_corn$boot_mean_height, control, heat )
+  
+head(boot_full_corn)
+median(boot_full_corn)
+boot_full_corn_6 <- boot_full_corn%>%
+  filter(as.numeric(day) == 6)
+
+boot_full_corn_7 <- boot_full_corn%>%
+  filter(as.numeric(day) == 7)
+
+boot_full_corn_8 <- boot_full_corn%>%
+  filter(as.numeric(day) == 8)
+
+boot_full_corn_9 <- boot_full_corn%>%
+  filter(as.numeric(day) == 9)
+
+boot_full_corn_10 <- boot_full_corn%>%
+  filter(as.numeric(day) == 10)
+
+boot_full_corn_11 <- boot_full_corn%>%
+  filter(as.numeric(day) == 11)
+
+boot_full_corn_12 <- boot_full_corn%>%
+  filter(as.numeric(day) == 12)
+
+boot_full_corn_13 <- boot_full_corn%>%
+  filter(as.numeric(day) == 13)
+
+```
+
+```{r}
+B73_full_corn_6 <- boot_full_corn%>%
+  group_by(treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 6)%>%
+  summarise(mean_height = mean(boot_mean_height))
+
+B73_full_corn_6
+
+B73_full_corn_7 <- boot_full_corn%>%
+  group_by(treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 7)%>%
+  summarise(mean_height = mean(boot_mean_height))
+
+B73_full_corn_7
+
+B73_full_corn_8 <- boot_full_corn%>%
+  group_by(treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 8)%>%
+  summarise(mean_height = mean(boot_mean_height))
+
+B73_full_corn_8
+
+B73_full_corn_9 <- boot_full_corn%>%
+  group_by(treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 9)%>%
+  summarise(mean_height = mean(boot_mean_height))
+
+B73_full_corn_9
+
+B73_full_corn_10 <- boot_full_corn%>%
+  group_by(treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 10)%>%
+  summarise(mean_height = mean(boot_mean_height))
+
+B73_full_corn_10
+
+B73_full_corn_11 <- boot_full_corn%>%
+  group_by(treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 11)%>%
+  summarise(mean_height = mean(boot_mean_height))
+
+B73_full_corn_11
+
+B73_full_corn_12 <- boot_full_corn%>%
+  group_by(treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 12)%>%
+  summarise(mean_height = mean(boot_mean_height))
+
+B73_full_corn_12
+
+B73_full_corn_13 <- boot_full_corn%>%
+  group_by(treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 13)%>%
+  summarise(mean_height = mean(boot_mean_height))
+
+B73_full_corn_13
+
+head(corn_data_split)
+
+mean_sd_treatment <- corn_data_split%>%
+  group_by(treatment)%>%
+  summarise(mean_sd = sd(corn_data_split$height))
+mean_sd_treatment
+```
+
+```{r}
+treated_boot_corn <- boot_full_corn%>%
+  filter(day >6)
+
+
+# Estimate of treated and control plants
+boot_treated_mean <- treated_boot_corn%>%
+  ungroup()%>%
+  group_by(treatment)%>%
+  summarise(treated_mean_height = mean(boot_mean_height),
+            sd_mean_height = sd(boot_mean_height))
+boot_treated_mean
+
+treated_boot_all <- ggplot(treated_boot_corn, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(bins = 15 , show.legend = TRUE, color = "black")  
+  #geom_vline(xintercept = boot_treated_mean$treated_mean_height, color="blue", linetype="dashed", size=1) +
+  #annotate("text", y = 10000, x =790,label = "estimate ")
+  #facet_grid(vars(treatment))
+  
+
+treated_boot_all
+
+
+
+treated_boot_6 <- ggplot(boot_full_corn_6, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 15)
+
+treated_boot_6 + ggtitle("Day 7 Distribution Mean Height of Plants") +
+  ylab("Count") + xlab("Height (pixels)")
+
+treated_boot_7 <- ggplot(boot_full_corn_7, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 15)
+
+treated_boot_7 + ggtitle("Day 7 Distribution Mean Height of Plants") +
+  ylab("Count") + xlab("Height (pixels)")
+
+treated_boot_8 <- ggplot(boot_full_corn_8, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 15)
+
+treated_boot_8 + ggtitle("Day 8 Distribution Mean Height of Plants") +
+  ylab("Count") + xlab("Height (pixels)")
+
+treated_boot_9 <- ggplot(boot_full_corn_9, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 15)
+
+treated_boot_9 + ggtitle("Day 9 Distribution Mean Height of Plants") +
+  ylab("Count") + xlab("Height (pixels)")
+
+treated_boot_10 <- ggplot(boot_full_corn_10, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 15)
+
+treated_boot_10 + ggtitle("Day 10 Distribution Mean Height of Plants") +
+  ylab("Count") + xlab("Height (pixels)")
+
+treated_boot_11 <- ggplot(boot_full_corn_11, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 15)
+
+treated_boot_11 + ggtitle("Day 11 Distribution Mean Height of Plants") +
+  ylab("Count") + xlab("Height (pixels)")
+
+treated_boot_12 <- ggplot(boot_full_corn_12, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 15)
+
+treated_boot_12 + ggtitle("Day 12 Distribution Mean Height of Plants") +
+  ylab("Count") + xlab("Height (pixels)")
+
+treated_boot_13 <- ggplot(boot_full_corn_13, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 15)
+
+treated_boot_13 + ggtitle("Day 13 Distribution Mean Height of Plants") +
+  ylab("Count") + xlab("Height (pixels)")
+
+#standard error of plants that were treated and controls
+summarise(boot_full_corn, standard.error = sd(boot_mean_height))
+
+treated_boot_all +facet_wrap(vars(day))+
+  labs(title = "B73")
+```
+
+```{r}
+# sep by treatment to find indiv sd and CI of each treatment
+boot_control_corn <- boot_full_corn%>%
+  filter(treatment == "control")
+
+head(boot_control_corn)
+
+boot_treat_corn <- boot_full_corn%>%
+  filter(treatment == "9")
+
+head(boot_treat_corn)
+
+boot_full_corn<- boot_full_corn%>%
+  ungroup()
+
+boot_full_corn <- boot_full_corn%>%
+  group_by(treatment,day)
+
+head(boot_full_corn)
+
+#Sample estimate
+sample_estimate_treated <-  boot_full_corn  %>%
+  summarise(mean_height = mean(boot_mean_height))### Summarize the data (let's summarize the mean )
+sample_estimate_treated
+
+
+# Measuring the Confidence intervals per treatment
+boot_full_CI <- boot_full_corn %>% 
+  summarise(CI         = c("lower 95", 'upper 95'),
+            mean_height = quantile(boot_mean_height ,probs = c(.025,.975)))  # boundaries separating the middle 95% from the rest of our bootstrap replicates. 
+
+boot_control_CI <- boot_control_corn %>% 
+  summarise(CI         = c("lower 95", 'upper 95'), # add a column to note which CIs we're calcualting
+            mean_height = quantile(boot_mean_height ,probs = c(.025,.975)))  # boundaries separating the middle 95% from the rest of our bootstrap replicates. 
+boot_control_CI
+
+boot_treated_CI <- boot_treat_corn %>% 
+  summarise(CI         = c("lower 95", 'upper 95'), # add a column to note which CIs we're calcualting
+            mean_height = quantile(boot_mean_height ,probs = c(.025,.975)))  # boundaries separating the middle 95% from the rest of our bootstrap replicates. 
+boot_treated_CI
+
+boot_full_CI
+```
+
+```{r}
+# mean, sd, and CI of each day per treatment
+head(boot_full_corn)
+corn.uncertainty <- boot_full_corn %>% 
+  group_by(treatment, day)%>%
+  summarise(se = sd(boot_mean_height),
+            lower_95_ci = quantile(boot_mean_height, prob = 0.025),
+            upper_95_ci = quantile(boot_mean_height, prob = 0.975))
+corn.uncertainty
+```
+
+```{r}
+#Perform permutation, but must reload data to make sure there are no reused grouping from prior work.
+corn_data <-read.delim("/Users/propst/Desktop/project_folder/heat_stress/H8_folder/concat_file_full_h8.txt")
+summary(corn_data)
+str(unique(corn_data_split$genotype))
+
+corn_data_split <- corn_data %>%
+  filter(width < 3000)%>%
+  select(1:14)
+
+corn_data_split%>%
+  group_by(day,treatment)
+
+head(corn_data_split)
+# first permutation of observed data. This is just an example simulation of data
+# Permutations randomly sort the treated and control data to determine if there is a significant difference between  control
+# treated maize plants.
+one.perm <- dplyr::select(corn_data_split,treatment,day, genotype,height)%>%
+  mutate(perm_treatment = sample(treatment, size = n(), replace = FALSE),
+         diff_label = treatment == perm_treatment)
+
+one.perm 
+
+# difference between the mean heights of the heights of maize between heat treated and control plants in our observed data.
+perm.diff <- one.perm %>%
+  group_by(treatment, day) %>%
+  summarise(mean_height = mean(height))%>%
+  summarise(diff_height = diff(mean_height))
+pull(perm.diff)
+perm.diff
+
+perm.diff_9 <- perm.diff%>%
+  filter(treatment == 9)%>%
+  mutate("day" = 7:13)
+
+
+perm.diff_9
+ggplot(perm.diff_9, aes(x =day, y = diff_height))+geom_point() +
+  geom_smooth()
+
+perm.diff_control <- perm.diff%>%
+  filter(treatment == "control")%>%
+  mutate( "day" = 7:13)
+
+ggplot(perm.diff_control, aes(x = day, y = diff_height)) + 
+  geom_point() + geom_smooth()
+```
+
+```{r}
+perm_reps <- 10000
+corn_data_split
+many.perms <- replicate(n = perm_reps, simplify = FALSE,
+                        expr  = corn_data_split %>% 
+                          dplyr::select(treatment,day,genotype,height)%>%
+                                 mutate(perm_treatment = sample(treatment, size = n(), replace = FALSE),
+                                        diff_label = treatment != perm_treatment))%>%
+                          #group_by(treatment, day, genotype) %>%
+                          #summarise(mean_height = mean(height))%>%
+                          #pivot_wider(names_from = perm_treatment, values_from = mean_height)%>%
+                          #rename(alternative = `9`)%>%
+                          #mutate(diff_height = alternative - control)) %>%
+  bind_rows()
+
+head(many.perms)
+
+many.perm_heat <- many.perms%>%
+  filter(treatment == "9")
+
+many.perm_control <- many.perms%>%
+  filter(treatment == "control")
+
+#Compare the observed test statistic to the sampling distribution of this statistic from the null model.
+many.perms_mean <- many.perms%>%
+  group_by( perm_treatment,genotype, day)%>%
+  summarise(mean_height = mean(height),
+            sd_height = sd(height),
+            diff_height = diff(height))%>%
+            #diff_height = diff(mean_height))%>%
+  ungroup()
+tail(many.perms_mean)
+many_perm_control <- many.perm_control%>%
+  group_by(day, genotype, treatment)%>%
+  summarise(mean_height_heat = mean(height),
+            sd_heat_height = sd(height))
+
+mean_day <- many.perms_mean%>%
+  group_by(mean_height,genotype, day, perm_treatment)%>%
+  summarise(mean_diff_height = mean(diff_height))
+
+ mean_day 
+ 
+ ggplot(mean_day, aes(x = as.numeric(day), y = mean_diff_height, color = perm_treatment, fill= perm_treatment))+
+   geom_point()
+
+bind_perm_means <- rbind(many_perm_heat, many_perm_control)
+head(bind_perm_means)
+
+bind_perm_means <- bind_perm_means%>%
+  group_by(day)%>%
+  mutate(total_mean_day = mean(mean_height_heat))%>%
+  ungroup()
+head(bind_perm_means)
+
+perm_line_graph <- ggplot(data = bind_perm_means, aes(x = as.numeric(day), y = mean_height_heat, color=perm_treatment))+
+  #geom_line()+
+  geom_smooth(se = TRUE)+
+   ggtitle("Height on Days 6-13 Analyzed by Treatment ") +
+  xlab("Days Analyzed") +ylab("Height (pixels)")+
+  geom_line(aes(y = total_mean_day, color = 'mean'),linetype = "dashed")
+  
+  
+perm_line_graph
+
+many.perms_day <- many.perms%>%
+  group_by(day)
+perm_line_genotype <- ggplot(data = many.perms, aes(x = as.numeric(day), y = height, color=perm_treatment))+
+  #geom_line()+
+  geom_smooth(se = TRUE)+
+   ggtitle("Height on Days 6-13 Analyzed by Treatment ") +
+  xlab("Days Analyzed") +ylab("Height (pixels)")
+  #geom_line(aes(y = total_mean_day, color = 'mean'),linetype = "dashed")
+perm_line_genotype
+#perm_line_genotype + facet_wrap(vars(genotype))
+
+#ggplot(many.perms, aes(x = diff_height)) +
+  #geom_histogram(bins = 32, color = "white")+
+  #labs(title = "Permuted sampling distribution")#+
+  #geom_vline(xintercept = pull(mean_diff), color = "red", lty = 2)+
+  #annotate( x = pull(mean_diff), y = 1000, hjust = -.1, geom = "label", label = "observed", color = "red", alpha = .4)
+
+```
+
+```{r}
+perm_geno_corn_6 <- many.perms%>%
+  group_by(perm_treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 6)%>%
+  summarise(mean_height = mean(height))
+
+perm_geno_corn_6
+
+perm_geno_corn_7 <- many.perms%>%
+  group_by(perm_treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 7)%>%
+  summarise(mean_height = mean(height))
+
+perm_geno_corn_8 <- many.perms%>%
+  group_by(perm_treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 8)%>%
+  summarise(mean_height = mean(height))
+
+perm_geno_corn_9 <- many.perms%>%
+  group_by(perm_treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 9)%>%
+  summarise(mean_height = mean(height))
+
+perm_geno_corn_10 <- many.perms%>%
+  group_by(perm_treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 10)%>%
+  summarise(mean_height = mean(height))
+
+perm_geno_corn_11 <- many.perms%>%
+  group_by(perm_treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 11)%>%
+  summarise(mean_height = mean(height))
+
+perm_geno_corn_12 <- many.perms%>%
+  group_by(perm_treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 12)%>%
+  summarise(mean_height = mean(height))
+
+perm_geno_corn_13 <- many.perms%>%
+  group_by(perm_treatment)%>%
+  filter(genotype == "B73")%>%
+  filter(as.numeric(day) == 13)%>%
+  summarise(mean_height = mean(height))
+perm_geno_corn_13
+
+treated_perm_all <- ggplot(perm_geno_corn_6, aes(x = height, fill = treatment))+
+  geom_histogram(bins = 100,binwidth = 10)
+
+treated_perm_all
+
+treated_perm_7 <- ggplot(perm_full_corn_7, aes(x = perm_mean_height, fill = treatment))+
+  geom_histogram(bins = 100, binwidth = 1)
+
+treated_perm_7
+
+treated_boot_8 <- ggplot(boot_full_corn_8, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 1)
+
+treated_boot_8
+
+treated_boot_9 <- ggplot(boot_full_corn_9, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 1)
+
+treated_boot_9
+
+treated_boot_10 <- ggplot(boot_full_corn_10, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 1)
+
+treated_boot_10
+
+treated_boot_11 <- ggplot(boot_full_corn_11, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 1)
+
+treated_boot_11
+
+treated_boot_12 <- ggplot(boot_full_corn_12, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 1)
+
+treated_boot_12
+
+treated_boot_13 <- ggplot(boot_full_corn_13, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 1)
+```
+
+
+
+
+1
+
+
+
+
+
