@@ -1,0 +1,69 @@
+---
+title: "hyperspec_statistics_10_10"
+author: "Kevin"
+date: "2022-10-10"
+output: html_document
+---
+
+```{r, echo = FALSE}
+library(tidyverse)
+library(lightr)
+library(plotly)
+library(cowplot)
+library(reshape2)
+library(stringr)
+library(lightr)
+```
+
+```{r, echo=FALSE}
+norm_kev =read.csv("/Users/propst/Documents/GitHub/Kevin/PlantCV/rgb_hs_output/H8_hyperspec_data/norm_h8_data.csv")
+
+head(norm_kev)
+```
+
+
+```{r, echo=FALSE}
+
+norm_kev<- norm_kev%>%
+  group_by(Treatment,Day, Genotype)
+#summarize non-normalized data
+stat<-norm_kev%>%
+  summarise(mean_reflectance = mean(Reflectance),
+            median_reflectance = median(Reflectance),
+            quantile_reflectance = quantile(Reflectance),
+            var_reflectance = var(Reflectance),
+            sd_reflectance = sd( Reflectance))
+
+#summarise normalized reflectance
+norm_stat<-norm_kev%>%
+  summarise(mean_norm_reflectance = mean(Normalized_Reflectance),
+            median_norm_reflectance = median(Normalized_Reflectance),
+            quantile_norm_reflectance = quantile(Normalized_Reflectance),
+            var_norm_reflectance = var(Normalized_Reflectance),
+            sd_norm_reflectance = sd( Normalized_Reflectance))
+```
+
+```{r}
+#seperate different genotypes
+B73 <- stat%>%
+  filter(Genotype=="B73")
+
+B73_norm<- norm_stat%>%
+  filter(Genotype == "B73")
+
+ggplot(B73, aes(x = Genotype, y = mean_reflectance, fill = Treatment))+
+         geom_col()+
+  facet_grid(vars(Treatment, Day))
+
+head(B73)
+```
+
+```{r}
+#Try full data
+head(norm_stat)
+ggplot(B73, aes(x = Genotype, y = mean_reflectance, fill = Treatment))+
+         geom_col()+
+  facet_wrap(vars(Treatment, Day))
+       )
+```
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
