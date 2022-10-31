@@ -61,9 +61,21 @@ head(B73)
 ```{r}
 #Try full data
 head(norm_stat)
-ggplot(B73, aes(x = Genotype, y = mean_reflectance, fill = Treatment))+
+day_13 <- norm_stat%>%
+  filter(Day == "13")
+
+day_9 <- norm_stat%>%
+  filter(Day == "9")
+
+head(day_13)
+ggplot(day_13, aes(x = Genotype, y = mean_norm_reflectance, fill = Treatment))+
          geom_col()+
   facet_wrap(vars(Treatment, Day))
-       )
+       
+
+ggplot(day_9, aes(x = Genotype, y = mean_norm_reflectance, fill = Treatment))+
+         geom_col()+
+  facet_wrap(vars(Treatment, Day))
+       
 ```
 Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
