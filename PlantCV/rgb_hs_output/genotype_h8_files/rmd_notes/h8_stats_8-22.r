@@ -11,7 +11,7 @@ library("magrittr")
 library("car")
 
 # read in data
-corn_data <-read.delim("/Users/propst/Desktop/project_folder/heat_stress/H8_folder/concat_file_full_h8.txt")
+corn_data <-read.delim("/Users/propst/Desktop/h8-h13_full.txt")
 summary(corn_data)
 str(corn_data)
 
@@ -20,17 +20,16 @@ corn_data <- corn_data%>%
   filter(#width < 2500,
          height < 3000,
          genotype != "PH207",
-         genotype != "KY21")%>%
+         genotype != "KY21",
+         genotype != "B84")%>%
   select(1:16)
 head(corn_data)
 
-corn_data%>%
-  filter(width > 2000)
 #group
 corn_data <- data.frame(corn_data)
 corn_data <-corn_data%>%
   ungroup()%>%
-  group_by(treatment)
+  group_by(treatment, day)
   
 #change day variable to character
 
@@ -52,14 +51,14 @@ p <- corn_data %>%
   ggtitle("Genotype Height on Days 10 - 14 Analyzed by Treatment ") +
   xlab("Days Analyzed") +ylab("Height (pixels)")+
   geom_jitter(size = 0.2)
-p + facet_wrap(vars(genotype, treatment)) + theme(plot.subtitle = element_text(family = "sans"),
+p + facet_wrap(vars(treatment)) + theme(plot.subtitle = element_text(family = "sans"),
     plot.caption = element_text(family = "sans"),
     axis.title = element_text(family = "sans",
         size = 4), plot.title = element_text(family = "sans")) + theme(axis.title = element_text(size = 13,
     face = "bold", vjust = 1))
 
 
-
+p
 
 corn_data <-corn_data%>%
   ungroup()%>%
@@ -84,7 +83,7 @@ lollipop_graph <- lollipop_graph %>%
   mutate(diff_height =(control - heat))
 
 
-lolli <- ggplot(lollipop_graph, aes(x = day, y = diff_height )) + 
+lolli <- ggplot(lollipop_graph, aes(x = day, y = height )) + 
     geom_point( size=2, color="red", fill=alpha("orange", 0.3), alpha=0.7, shape=21, stroke=2) +
     geom_segment(aes(x=day, xend= day, y=diff_height, yend=y))
            
@@ -470,6 +469,8 @@ many.perms_genotype <- replicate(n = perm_reps, simplify = FALSE,
                           mutate(nonpref_minus_pref = `9` -  control)) %>%
                           
   bind_rows()
+
+
 head(many.perms_genotype)
 many.perms <- replicate(n = perm_reps, simplify = FALSE,
                         expr  = corn_data_f %>% 

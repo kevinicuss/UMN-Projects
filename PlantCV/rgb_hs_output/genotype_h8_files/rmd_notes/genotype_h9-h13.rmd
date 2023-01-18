@@ -1,0 +1,366 @@
+---
+title: "permutation_h8.rmd"
+author: "Kevin"
+date: "2022-08-24"
+output: html_document
+---
+
+```{r}
+#Library Downloads
+library("tidyverse")
+library("hrbrthemes")
+library("viridis")
+library("ggplot2")
+library("ggThemeAssist")
+library("broom")
+library("ggfortify")
+library("ggforce")
+library("magrittr")
+library("car")
+```
+
+This is the latest data from early in the Summer.
+
+```{r}
+#Data upload
+corn_data <-read.delim("/Users/propst/Desktop/concat_data_h8-h13/full/full_data.txt")
+corn_data <-read.delim("/Users/propst/Desktop/concat_data_h8-h13/full/h8-h13_data.txt")
+
+corn_data['treatment'][corn_data["treatment"]=="9"] <- "heat"
+corn_data['genotype'][corn_data["genotype"]=="ki11"] <- "Ki11"
+corn_data['genotype'][corn_data["genotype"]=="OH43"] <- "oh43"
+
+
+
+corn_data <- as.data.frame(corn_data)
+corn_data <- corn_data%>%
+  group_by(genotype, treatment)
+  count(corn_data)
+
+
+
+
+#filter data to get rid of bad data that too big or missing a lot of data
+
+corn_data <- corn_data%>%
+  filter(width < 3000,
+         height < 3000,
+         genotype != "PH207",
+         genotype != "KY21")%>%
+  select(1:13)
+
+#graph of distribution of samples
+count <- count(corn_data)
+
+distribution_graph <- ggplot(count, aes(x = treatment, y = n, fill = treatment ))+
+  geom_col()+ facet_wrap(vars(genotype))
+
+distribution_graph
+#Split data 
+
+pre_treatment <- corn_data%>%       #first 2 photo days
+  filter(day < 8)
+
+post_treatment <- corn_data %>%          #days 9 - 13
+  filter(day > 8)
+  
+heat_treatment <- corn_data%>%           #Heat Treated
+  filter(treatment == "heat")
+
+drougt_treatment <- corn_data%>%
+  filter(treatment == "drought")
+
+heat_drought_treatment <- corn_data%>%
+  filter(treatment == "heat-drought")
+
+control <- corn_data%>%             #control data
+  filter(treatment == "control")
+```
+
+
+```{r}
+# Try to look at each individual genotype SE
+corn_data%>%
+  group_by(genotype)
+
+# Perform bootstrap of maize to find sample distribution
+boot_corn_genotype <- replicate(n = 10, simplify = FALSE,
+                       expr = corn_data%>%
+                         dplyr::select(genotype, treatment, height, width, percent.necrosis)%>%
+                         slice_sample( prop =  1, replace = TRUE) %>% 
+                         group_by(genotype, treatment)%>% # same code as above
+                         summarise(.groups = "keep", boot_mean_height = mean(height),
+                                                     boot_mean_width = mean(width),
+                                                     boot_mean_percent.necrosis = mean(percent.necrosis),
+                                   boot_sd_height = sd(height)))%>%           # calculate proportion with mean()
+  bind_rows() 
+boot_corn_genotype
+
+#Lets try again with pre-germ and post-germ separated
+pre_treatment%>%
+  group_by(genotype,treatment)
+
+# Perform bootstrap of maize to find sample distribution
+boot_corn_germ <- replicate(n = 10, simplify = FALSE,
+                       expr = pre_treatment%>%
+                         dplyr::select(genotype, treatment, height,width, percent.necrosis)%>%
+                         slice_sample( prop =  1, replace = TRUE) %>% 
+                         group_by(genotype,treatment)%>% # same code as above
+                         summarise(.groups = "keep", boot_mean_height = mean(height),
+                                                     boot_mean_width = mean(width),
+                                                     boot_mean_percent.necrosis = mean(percent.necrosis),
+                                                     boot_sd_height = sd(height)))%>%           # calculate proportion with mean()
+  bind_rows()
+boot_corn_germ
+
+#post germination bootstrap
+post_germ%>%
+  group_by(genotype, treatment)
+
+boot_corn_post_germ <- replicate(n = 10, simplify = FALSE,
+                       expr = post_germ%>%
+                         dplyr::select(genotype, treatment, height,width, percent.necrosis)%>%
+                         slice_sample( prop =  1, replace = TRUE) %>% 
+                         group_by(genotype,treatment)%>% # same code as above
+                         summarise(.groups = "keep", boot_mean_height = mean(height),
+                                                     boot_mean_width = mean(width),
+                                                     boot_mean_percent.necrosis = mean(percent.necrosis),
+                                                     boot_sd_height = sd(height)))%>%           # calculate proportion with mean()
+  bind_rows() 
+boot_corn_post_germ
+
+#Heat treated corn
+treatment%>%
+  group_by(genotype)
+
+boot_corn_treatment <- replicate(n = 10, simplify = FALSE,
+                       expr = treatment%>%
+                         dplyr::select(genotype, treatment, height,width, percent.necrosis)%>%
+                         slice_sample( prop =  1, replace = TRUE) %>% 
+                         group_by(genotype,treatment)%>% # same code as above
+                         summarise(.groups = "keep", boot_mean_height = mean(height),
+                                                     boot_mean_width = mean(width),
+                                                     boot_mean_percent.necrosis = mean(percent.necrosis),
+                                                     boot_sd_height = sd(height)))%>%           # calculate proportion with mean()
+  bind_rows() 
+boot_corn_treatment
+
+#control corn
+control%>%
+  group_by(genotype)
+
+boot_corn_control <- replicate(n = 10, simplify = FALSE,
+                       expr = control%>%
+                         dplyr::select(genotype, treatment, height,width, percent.necrosis)%>%
+                         slice_sample( prop =  1, replace = TRUE) %>% 
+                         group_by(genotype,treatment)%>% # same code as above
+                         summarise(.groups = "keep", boot_mean_height = mean(height),
+                                                     boot_mean_width = mean(width),
+                                                     boot_mean_percent.necrosis = mean(percent.necrosis),
+                                                     boot_sd_height = sd(height)))%>%           # calculate proportion with mean()
+  bind_rows() 
+boot_corn_control
+```
+
+```{r}
+#Full treatment by genotype
+ ggplot(boot_corn_genotype, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 25, color = "white",bins = 25)+ facet_grid(vars(treatment)) + theme(panel.grid.major = element_line(linetype = "dotted"),
+    panel.grid.minor = element_line(size = 0.3),
+    axis.title = element_text(size = 15,
+        face = "bold"), plot.title = element_text(size = 15,
+        face = "bold"), panel.background = element_rect(fill = "gray86"),
+    plot.background = element_rect(fill = "white")) +labs(title = "10 Replications of Mean Plant Height ",
+    x = "Mean Height(Pixels) ", y = "Count", fill = "Treatment") + theme(legend.title = element_text(size = 12),
+    legend.key = element_rect(fill = "gray89",
+        colour = "aliceblue", linetype = "solid"),
+    legend.background = element_rect(fill = "aliceblue",
+        colour = "aliceblue", linetype = "dashed")) + facet_wrap(vars(genotype))
+
+#Pre-treatment plants
+ggplot(boot_corn_germ, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 25, color = "white",bins = 25) + theme(panel.grid.major = element_line(linetype = "dotted"),
+    panel.grid.minor = element_line(size = 0.3),
+    axis.title = element_text(size = 15,
+        face = "bold"), plot.title = element_text(size = 15,
+        face = "bold"), panel.background = element_rect(fill = "gray86"),
+    plot.background = element_rect(fill = "white")) +labs(title = "10 Replications of Mean Plant Height ",
+    x = "Mean Height(Pixels) ", y = "Count", fill = "Treatment") + theme(legend.title = element_text(size = 12),
+    legend.key = element_rect(fill = "gray89",
+        colour = "aliceblue", linetype = "solid"),
+    legend.background = element_rect(fill = "aliceblue",
+        colour = "aliceblue", linetype = "dashed")) + facet_wrap(vars(genotype))
+
+#Post germ plants
+ggplot(boot_corn_post_germ, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 25, color = "white",bins = 25) + theme(panel.grid.major = element_line(linetype = "dotted"),
+    panel.grid.minor = element_line(size = 0.3),
+    axis.title = element_text(size = 15,
+        face = "bold"), plot.title = element_text(size = 15,
+        face = "bold"), panel.background = element_rect(fill = "gray86"),
+    plot.background = element_rect(fill = "white")) +labs(title = "10 Replications of Mean Plant Height ",
+    x = "Mean Height(Pixels) ", y = "Count", fill = "Treatment") + theme(legend.title = element_text(size = 12),
+    legend.key = element_rect(fill = "gray89",
+        colour = "aliceblue", linetype = "solid"),
+    legend.background = element_rect(fill = "aliceblue",
+        colour = "aliceblue", linetype = "dashed")) + facet_wrap(vars(genotype))
+
+#Post germ plants
+ggplot(boot_corn_post_germ, aes(x = boot_mean_height, fill = treatment))+
+  geom_histogram(binwidth = 20, color = "white",bins = 25) + theme(panel.grid.major = element_line(linetype = "dotted"),
+    panel.grid.minor = element_line(size = 0.3),
+    axis.title = element_text(size = 15,
+        face = "bold"), plot.title = element_text(size = 15,
+        face = "bold"), panel.background = element_rect(fill = "gray86"),
+    plot.background = element_rect(fill = "white")) +labs(title = "10 Replications of Mean Plant Height ",
+    x = "Mean Height(Pixels) ", y = "Count", fill = "Treatment") + theme(legend.title = element_text(size = 12),
+    legend.key = element_rect(fill = "gray89",
+        colour = "aliceblue", linetype = "solid"),
+    legend.background = element_rect(fill = "aliceblue",
+        colour = "aliceblue", linetype = "dashed")) + facet_wrap(vars(genotype))
+```
+
+```{r}
+
+#Make one permuation per genotype full data
+one.perm_genotype <- dplyr::select(corn_data,genotype,treatment,height, width, percent.necrosis)%>%
+  mutate(perm_treatment = sample(treatment, size = n(), replace = FALSE))
+
+one.perm_genotype
+
+
+perm.diff_genotype <- one.perm_genotype %>%
+  group_by(genotype, treatment)%>%
+  summarise(mean_height = mean(height))%>%
+  mutate(genotype = unique(genotype))%>%
+  mutate(boot_corn_control)%>%
+  mutate(diff_height = (mean_height) - boot_corn_control)%>%
+  ungroup()
+
+perm.diff_genotype
+
+# Try to look at each individual genotype null data
+corn_data%>%
+  group_by(genotype)
+
+# Perform bootstrap of maize to find sample distribution
+perm_corn_genotype <- replicate(n = 10, simplify = FALSE,
+                       expr = corn_data%>%
+                         dplyr::select(genotype, treatment, height, width, percent.necrosis)%>%
+                         slice_sample( prop =  1, replace = FALSE) %>% 
+                         group_by(genotype, treatment)%>% # same code as above
+                         summarise(.groups = "keep", boot_mean_height = mean(height),
+                                                     boot_mean_width = mean(width),
+                                                     boot_mean_percent.necrosis = mean(percent.necrosis),
+                                   boot_sd_height = sd(height)))%>%           # calculate proportion with mean()
+  bind_rows() 
+perm_corn_genotype
+
+#Lets try again with pre-germ and post-germ separated
+pre_treatment%>%
+  group_by(genotype,treatment)
+
+# Perform bootstrap of maize to find sample distribution
+perm_corn_germ <- replicate(n = 10, simplify = FALSE,
+                       expr = pre_treatment%>%
+                         dplyr::select(genotype, treatment, height,width, percent.necrosis)%>%
+                         slice_sample( prop =  1, replace = FALSE) %>% 
+                         group_by(genotype,treatment)%>% # same code as above
+                         summarise(.groups = "keep", boot_mean_height = mean(height),
+                                                     boot_mean_width = mean(width),
+                                                     boot_mean_percent.necrosis = mean(percent.necrosis),
+                                                     boot_sd_height = sd(height)))%>%           # calculate proportion with mean()
+  bind_rows()
+perm_corn_germ
+
+#post germination bootstrap
+post_germ%>%
+  group_by(genotype, treatment)
+
+perm_corn_post_germ <- replicate(n = 10, simplify = FALSE,
+                       expr = post_germ%>%
+                         dplyr::select(genotype, treatment, height,width, percent.necrosis)%>%
+                         slice_sample( prop =  1, replace = FALSE) %>% 
+                         group_by(genotype,treatment)%>% # same code as above
+                         summarise(.groups = "keep", boot_mean_height = mean(height),
+                                                     boot_mean_width = mean(width),
+                                                     boot_mean_percent.necrosis = mean(percent.necrosis),
+                                                     boot_sd_height = sd(height)))%>%           # calculate proportion with mean()
+  bind_rows() 
+boot_corn_post_germ
+
+#Heat treated corn
+treatment%>%
+  group_by(genotype)
+
+perm_corn_treatment <- replicate(n = 10, simplify = FALSE,
+                       expr = treatment%>%
+                         dplyr::select(genotype, treatment, height,width, percent.necrosis)%>%
+                         slice_sample( prop =  1, replace = FALSE) %>% 
+                         group_by(genotype,treatment)%>% # same code as above
+                         summarise(.groups = "keep", boot_mean_height = mean(height),
+                                                     boot_mean_width = mean(width),
+                                                     boot_mean_percent.necrosis = mean(percent.necrosis),
+                                                     boot_sd_height = sd(height)))%>%           # calculate proportion with mean()
+  bind_rows() 
+boot_corn_treatment
+
+#control corn
+control%>%
+  group_by(genotype)
+
+perm_corn_control <- replicate(n = 10, simplify = FALSE,
+                       expr = control%>%
+                         dplyr::select(genotype, treatment, height,width, percent.necrosis)%>%
+                         slice_sample( prop =  1, replace = FALSE) %>% 
+                         group_by(genotype,treatment)%>% # same code as above
+                         summarise(.groups = "keep", boot_mean_height = mean(height),
+                                                     boot_mean_width = mean(width),
+                                                     boot_mean_percent.necrosis = mean(percent.necrosis),
+                                                     boot_sd_height = sd(height)))%>%           # calculate proportion with mean()
+  bind_rows() 
+boot_corn_control
+```
+```{r}
+one.perm_genotype
+perm.diff <- one.perm_genotype %>%
+  group_by(perm_treatment) %>%
+  summarise(mean_height = mean(height))%>%
+  summarise(diff_height = diff(mean_height))
+
+  perm.diff
+```
+
+```{r}
+#plotting Difference in height
+perm.diff_genotype <- perm.diff_genotype%>%
+  filter(treatment != 'control')%>%
+  mutate(diff_height = mean_height - perm.diff)
+
+perm.diff_genotype
+
+ggplot(perm.diff, aes(x = genotype, y = diff_height, fill = diff_height))+
+  geom_col()+
+  scale_fill_gradient(aesthetics = "fill", low = "blue", high = "red")+
+  ggtitle("Difference in Height by Genotype")
+  
+
+
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
