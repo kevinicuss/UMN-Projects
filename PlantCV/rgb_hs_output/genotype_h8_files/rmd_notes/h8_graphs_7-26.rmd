@@ -21,7 +21,8 @@ library("ggfortify")
 ```
 
 ```{r}
-corn_data <-read.delim("/Users/propst/Desktop/project_folder/heat_stress/H8_folder/concat_file_full_h8.txt")
+corn_data <-read.csv("~/Desktop/data_clean_Mahalanobis.csv")
+
 summary <- summary(corn_data)
 ```
 
@@ -31,8 +32,8 @@ corn_data <- corn_data%>%
   filter(width < 2500,
          height < 3000,
          genotype != "PH207",
-         genotype != "KY21")%>%
-  select(1:16)
+         genotype != "KY21")
+  
 
 #QC data
 corn_data.lm <- lm(data = corn_data, formula = height ~ treatment+genotype)
@@ -96,7 +97,7 @@ ggplot(corn_control_data, aes(x = height, fill = 'control'))+
 # Normally distributed
 
 q <- ggplot(data = corn_control_data, aes(x = as.factor(day), y = height))+
-  geom_line(alpha=1/100)+
+  geom_point()+
   ggtitle("Genotype Height on Days 6-13 Analyzed by Control ") +
   xlab("Days Analyzed") +ylab("Height (pixels)")+
   geom_smooth(se = TRUE)
@@ -112,7 +113,7 @@ q + facet_wrap(vars(genotype)) +
 
 ```{r, eval=TRUE}
 # graphing only controls 
-corn_control_data <- corn_data_split%>%
+corn_control_data <- corn_data%>%
   filter( treatment == 'control')
 
 ggplot(corn_control_data, aes(x = height, fill = 'control'))+
@@ -207,10 +208,11 @@ corn_control_data%>%
   round(digits = 2)
 ```
 ```{r}
-corn_data_split<-corn_data_split%>%
+corn_data<-corn_data%>%
   group_by(day,treatment,genotype)
-boot_full_corn <- replicate(n = 10000, simplify = FALSE,
-                               expr = slice_sample(corn_data_split, prop =  1, replace = TRUE) %>%    # same code as above
+boot_full_corn <- replicate(n = 100, simplify = FALSE,
+                               expr = slice_sample(corn_data, prop =  1, replace = TRUE) %>%
+                               dplyr::select(treatment,day,genotype,height, plot, experiment)%>%# same code as above
                                  summarise(.groups = "keep", boot_mean_height = mean(height),
                                            boot_sd_height = sd(height)))%>%           # calculate proportion with mean()
   bind_rows()
@@ -504,10 +506,10 @@ ggplot(perm.diff_control, aes(x = day, y = diff_height)) +
 ```
 
 ```{r}
-perm_reps <- 10000
+perm_reps <- 10
 corn_data_split
 many.perms <- replicate(n = perm_reps, simplify = FALSE,
-                        expr  = corn_data_split %>% 
+                        expr  = corn_data %>% 
                           dplyr::select(treatment,day,genotype,height)%>%
                                  mutate(perm_treatment = sample(treatment, size = n(), replace = FALSE),
                                         diff_label = treatment != perm_treatment))%>%
