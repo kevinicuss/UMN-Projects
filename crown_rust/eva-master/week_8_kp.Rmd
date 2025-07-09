@@ -1,0 +1,157 @@
+---
+title: "week_8_assignment"
+author: "Kevin"
+date: "10/30/2021"
+output: html_document
+---
+#### Part 1 - making wide tables longer
+1. Get the dataset 'pew.csv' from the week8 repository on GitHub. This dataset contains information about income and religious affiliation in the U.S.  
+- Read in the dataset as an object named 'pew' and look at the makeup of the dataset  
+- Turn this table into a table with 3 columns: one for religion, one for income, and one for the count of people with the respective combination of income and religion. Name the income column: ***income_level*** and the count column: ***number_of_people***  
+2. Now, instead of taking the data from all columns, retain only the data from columns ***below10k***, ***from20to30k*** and ***from50to75k*** such that your final dataframe contains only these 3 income levels. Sort the final dataframe according to ***religion*** and then ***income_level***  
+3. Create an informative visual from this dataset. Look at the data any way you find interesting. Include a few sentences explaining what you are showing and why it is interesting and why people would care to learn from it. Make sure to use the design principles and modifiers we learned in class to make legend, axis, colors, shapes, etc. useful.
+
+#### Part 2 - making long tables wider
+1. Get the dataset 'persons.csv' from the week8 repository on GitHub. This file contains information about the sex, weight, and height of 200 individuals.  
+- Read in the dataset as an object named 'persons' and look at the makeup of the dataset.  
+- Turn this table into a table so that you have one column for subject, one for sex, one for weight, and one for height.  
+2. Create an informative visual from this dataset using a different ***geom*** than you used in your previous plot. Look at the data any way you find interesting. Include a few sentences explaining what you are showing and why it is interesting and why people would care to learn from it. Make sure to use the design principles and modifiers we learned in class to make legend, axis, colors, shapes, etc. useful.  
+3. Using the ***diamonds*** dataset, create a table displaying the mean price for each combination of ***cut*** and ***clarity***.  
+4. Rearrange this diamonds table into a wide format so that there is a column of mean prices for each cut level (Fair, Good, Very Good, etc.)  
+5. Take the sepal lengths from the ***iris** dataset and put them into a wide table so that there is one data column per species. You might be tempted to do this with the following code, which however doesn't work properly, explain what is happening and why we don't want it this way. Can you figure out how to produce the desired output?
+
+
+1. Get the dataset 'pew.csv' from the week8 repository on GitHub. This dataset contains information about income and religious affiliation in the U.S.
+- Turn this table into a table with 3 columns: one for religion, one for income, and one for the count of people with the respective combination of income and religion. Name the income column: ***income_level*** and the count column: ***number_of_people***  
+```{r}
+library(RColorBrewer)
+library(colorspace)
+library(tidyverse)
+pew <- read.csv("/Users/propst/Downloads/course_content-master 3/week8/pew.csv")
+head(pew)
+```
+
+```{r}
+pew <- data.frame(pew)
+income <- pew%>%
+  pivot_longer(cols = below10k:no_answer,
+               names_to = "income_level")
+arrange(income, value)
+
+income%>%
+  rename(number_of_people = value)
+
+```
+
+2. Now, instead of taking the data from all columns, retain only the data from columns ***below10k***, ***from20to30k*** and ***from50to75k*** such that your final dataframe contains only these 3 income levels. Sort the final dataframe according to ***religion*** and then ***income_level**
+
+```{r}
+lower_income <- pew%>%
+  select(c(1:2,4,7))%>%
+  pivot_longer(cols = below10k:from50to75k,
+               names_to = "income_level")
+lower_income <- arrange(lower_income, religion, value)
+
+lower_income<-lower_income%>%
+  rename(number_of_people = value)
+
+lower_income
+```
+3. Create an informative visual from this dataset. Look at the data any way you find interesting. Include a few sentences explaining what you are showing and why it is interesting and why people would care to learn from it. Make sure to use the design principles and modifiers we learned in class to make legend, axis, colors, shapes, etc. useful.
+```{r}
+lower_income<- lower_income%>%
+  group_by(religion, income_level)
+
+
+df <- ggplot(data = lower_income) +
+             aes( x = religion, y= number_of_people, colour = income_level, fill = income_level,
+                  
+                ) +
+  geom_col(position = "stack" )+ 
+  theme(axis.text.x = element_text(angle = 90, hjust = 1))
+df
+#df + facet_wrap(vars(income_level)) + theme(axis.text.x = element_text(angle = 90, hjust = 1))
+```
+
+1. Get the dataset 'persons.csv' from the week8 repository on GitHub. This file contains information about the sex, weight, and height of 200 individuals.  
+- Read in the dataset as an object named 'persons' and look at the makeup of the dataset.  
+- Turn this table into a table so that you have one column for subject, one for sex, one for weight, and one for height.  
+
+2. Create an informative visual from this dataset using a different ***geom*** than you used in your previous plot. Look at the data any way you find interesting. Include a few sentences explaining what you are showing and why it is interesting and why people would care to learn from it. Make sure to use the design principles and modifiers we learned in class to make legend, axis, colors, shapes, etc. useful.
+```{r}
+persons <- read.csv("/Users/propst/Downloads/course_content-master 3/week8/persons.csv")
+head(persons)
+nrow(persons)/3
+
+new_person <- persons%>% 
+  pivot_wider(names_from = indicator, values_from = value)
+
+new_person$weight <- as.numeric(new_person$weight)
+new_person$height <- as.numeric(new_person$height)
+
+head(new_person)
+```
+
+```{r}
+graph <- ggplot(data = new_person)+
+  aes(x = height , y = weight, color = sex, shape = sex) +
+  geom_point() 
+  #scale_x_discrete(name = "Weight(lbs)")+
+  #scale_y_discrete(name = "Height(cm)")
+graph+theme(axis.text.x = element_text(angle =0, hjust = 1))
+
+
+```
+I created a scatterlplot that looks at the height and weight of men and women. It
+interesting to look at because it give a good representation of how height, weight, and poosibly sex 
+are correlated. It is also interesting because it can show possible mis-inputs or outliers in the data
+suchas the woman who is 57cm and 167kg.
+
+
+
+3. Using the ***diamonds*** dataset, create a table displaying the mean price for each combination of ***cut*** and ***clarity***.
+```{r}
+head(diamonds)
+cut_diamonds <- diamonds %>%
+  select(cut, clarity, price)
+head(cut_diamonds)
+
+  
+```
+
+```{r}
+cut_diamonds <- cut_diamonds%>%
+  group_by(cut,clarity)%>%
+  arrange(cut, clarity)%>%
+  summarise(mean_price = mean(price))
+  
+  
+
+
+cut_diamonds
+```
+
+4. Rearrange this diamonds table into a wide format so that there is a column of mean prices for each cut level (Fair, Good, Very Good, etc.) 
+```{r}
+cut_diamonds <- cut_diamonds%>%
+  pivot_wider(names_from = cut, values_from = mean_price)
+cut_diamonds
+  
+  
+```
+
+5. Take the sepal lengths from the ***iris** dataset and put them into a wide table so that there is one data column per species. You might be tempted to do this with the following code, which however doesn't work properly, explain what is happening and why we don't want it this way. Can you figure out how to produce the desired output?
+
+```{r}
+iris
+nrow(iris)
+data_wide <- iris%>%
+  mutate(Subjects = c(1:50, 1:50, 1:50))%>%
+  select(,Subjects, Species, Sepal.Length)%>%
+  pivot_wider(names_from = Species, values_from = Sepal.Length)
+  
+
+
+data_wide
+```
+There are duplicates being made when I try to pivot_wider. Each line needs to be unique. to acieve this we create a new column called Subjects which will give each sample a designated number therefore making the sample unique similar to how we designated clarity and cut together to get unique mean cost.

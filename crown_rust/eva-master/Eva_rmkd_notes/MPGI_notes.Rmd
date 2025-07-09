@@ -1,0 +1,1972 @@
+---
+title: "MPGI Coding | `r format(Sys.time(), '%m.%d.%Y')`"
+author: |
+    Eva Henningsen and Cory Hirsch
+    University of Minnesota | Department of Plant Pathology
+abstract: |
+    The following notes detail how the network files were created. Visualization was done in Cytoscape.
+output:
+  html_document:
+    code_folding: hide
+    toc: yes
+    toc_float: True
+    toc_depth: 4
+    fig_retina: 2
+    number_sections: False
+    highlight: pygments
+    theme: cosmo
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo=TRUE, warning=FALSE, message=FALSE, collapse=TRUE)
+```
+
+<style type="text/css">
+
+body{ /* Normal  */
+   font-size: 14px;
+}
+td {  /* Table  */
+   font-size: 8px;
+}
+h1 { /* Header 1 */
+ font-size: 28px;
+ color: DarkBlue;
+}
+h2 { /* Header 2 */
+ font-size: 20px;
+ color: DarkBlue;
+}
+h3 { /* Header 3 */
+ font-size: 16px;
+ color: DarkBlue;
+}
+code.r{ /* Code block */
+  font-size: 12px;
+}
+pre { /* Code block */
+  font-size: 12px
+}
+</style>
+
+-----
+
+# Figure 4 work
+
+## Goterm Enrichment analysis {.tabset}
+
+### 1: Create non-redundant list of genes in each cluster 
+
+```{perl, eval = FALSE}
+#!usr/bin/perl -w
+
+#generating list of gene names from network file
+
+use strict;
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --in <input file> --out <Output file> --help <help on usage of script>\n\n";
+
+my ($in, $out, $help);
+
+Getopt::Long::GetOptions('in=s' => \$in,
+                         'out=s' => \$out,
+                         'h|help' => \$help
+                         );
+
+if (defined($help)) {
+    die $usage;
+}
+if (!defined($in)) {
+    die $usage;
+}
+if (!defined($out)) {
+    die "\nOutput file $out already exists\n\n";
+}
+
+open (my $in_fh, '<', $in) || die "\nCan't open $in\n\n";
+open (my $out_fh, '>', $out) || die "\nCan't open $out\n\n";
+
+my %list;
+while (my $line = <$in_fh>) {
+	chomp $line;
+
+	my ($id1, $id2, $score, $gos1, $gos2, $interest, $interest2) = split("\t", $line);
+	$list{$id1} = 1;
+	$list{$id2} = 1;
+
+} 
+
+my @list1 = keys%list;
+print keys%list;
+foreach my $line (@list1) {
+	
+	print $out_fh "$line\n";
+}
+
+
+close $in_fh;
+close $out_fh;
+
+
+exit;
+```
+
+Bash run:  
+
+```{bash, eval = FALSE}
+perl genename_list_from_network.pl --in Bd21_slim_goterms_BDIBD213.1G0110600.txt  --out Bd21_BDIBD213.1G0110600_list.txt 
+perl genename_list_from_network.pl --in Bd21_slim_goterms_BDIBD213.1G0357000.txt  --out Bd21_BDIBD213.1G0357000_list.txt 
+perl genename_list_from_network.pl --in Bd21_slim_goterms_BDIBD213.1G1026800.txt  --out Bd21_BDIBD213.1G1026800_list.txt 
+perl genename_list_from_network.pl --in Bd21_slim_goterms_BDIBD213.2G0590100.txt  --out Bd21_BDIBD213.2G0590100_list.txt 
+perl genename_list_from_network.pl --in Bd21_slim_goterms_BDIBD213.2G0641600.txt  --out Bd21_BDIBD213.2G0641600_list.txt
+perl genename_list_from_network.pl --in Bd21_slim_goterms_BDIBD213.3G0030500.txt  --out Bd21_BDIBD213.3G0030500_list.txt
+perl genename_list_from_network.pl --in Bd21_slim_goterms_BDIBD213.4G0315600.txt  --out Bd21_BDIBD213.4G0315600_list.txt
+perl genename_list_from_network.pl --in Sr9b_slim_goterms_TRAESCS2A01G231900.txt  --out Sr9b_TRAESCS2A01G231900_list.txt 
+perl genename_list_from_network.pl --in Sr9b_slim_goterms_TRAESCS2B01G253500.txt  --out Sr9b_TRAESCS2B01G253500_list.txt 
+perl genename_list_from_network.pl --in Sr9b_slim_goterms_TRAESCS2D01G236800.txt  --out Sr9b_TRAESCS2D01G236800_list.txt 
+perl genename_list_from_network.pl --in Sr9b_slim_goterms_TRAESCS3D01G246000.txt  --out Sr9b_TRAESCS3D01G246000_list.txt 
+perl genename_list_from_network.pl --in Sr9b_slim_goterms_TRAESCS4B01G106300.txt  --out Sr9b_TRAESCS4B01G106300_list.txt 
+perl genename_list_from_network.pl --in Sr9b_slim_goterms_TRAESCS4B01G346900.txt  --out Sr9b_TRAESCS4B01G346900_list.txt 
+perl genename_list_from_network.pl --in Sr9b_slim_goterms_TRAESCS4D01G341800.txt  --out Sr9b_TRAESCS4D01G341800_list.txt 
+perl genename_list_from_network.pl --in Sr9b_slim_goterms_TRAESCS5A01G515600.txt  --out Sr9b_TRAESCS5A01G515600_list.txt 
+perl genename_list_from_network.pl --in Sr9b_slim_goterms_TRAESCS5D01G404600.txt  --out Sr9b_TRAESCS5D01G404600_list.txt 
+perl genename_list_from_network.pl --in Sr9b_slim_goterms_TRAESCS6A01G083200.txt  --out Sr9b_TRAESCS6A01G083200_list.txt 
+perl genename_list_from_network.pl --in Sr9b_slim_goterms_TRAESCS6B01G113900.txt  --out Sr9b_TRAESCS6B01G113900_list.txt 
+perl genename_list_from_network.pl --in Sr9b_slim_goterms_TRAESCS6D01G077000.txt  --out Sr9b_TRAESCS6D01G077000_list.txt 
+perl genename_list_from_network.pl --in W2691_slim_goterms_TRAESCS2A01G231900.txt --out W2691_TRAESCS2A01G231900_list.txt 
+perl genename_list_from_network.pl --in W2691_slim_goterms_TRAESCS2B01G253500.txt --out W2691_TRAESCS2B01G253500_list.txt 
+perl genename_list_from_network.pl --in W2691_slim_goterms_TRAESCS2D01G236800.txt --out W2691_TRAESCS2D01G236800_list.txt 
+perl genename_list_from_network.pl --in W2691_slim_goterms_TRAESCS3D01G246000.txt --out W2691_TRAESCS3D01G246000_list.txt 
+perl genename_list_from_network.pl --in W2691_slim_goterms_TRAESCS4B01G106300.txt --out W2691_TRAESCS4B01G106300_list.txt 
+perl genename_list_from_network.pl --in W2691_slim_goterms_TRAESCS4B01G346900.txt --out W2691_TRAESCS4B01G346900_list.txt 
+perl genename_list_from_network.pl --in W2691_slim_goterms_TRAESCS4D01G341800.txt --out W2691_TRAESCS4D01G341800_list.txt 
+perl genename_list_from_network.pl --in W2691_slim_goterms_TRAESCS5A01G515600.txt --out W2691_TRAESCS5A01G515600_list.txt 
+perl genename_list_from_network.pl --in W2691_slim_goterms_TRAESCS5D01G404600.txt --out W2691_TRAESCS5D01G404600_list.txt 
+perl genename_list_from_network.pl --in W2691_slim_goterms_TRAESCS6A01G083200.txt --out W2691_TRAESCS6A01G083200_list.txt 
+perl genename_list_from_network.pl --in W2691_slim_goterms_TRAESCS6B01G113900.txt --out W2691_TRAESCS6B01G113900_list.txt 
+perl genename_list_from_network.pl --in W2691_slim_goterms_TRAESCS6D01G077000.txt --out W2691_TRAESCS6D01G077000_list.txt 
+
+```
+
+QC:  
+
+If the previous code worked, the output file should contain only unique lines. If the count of unique lines and the normal line count do not match, something is wrong.
+
+```{bash, eval = FALSE}
+sort Bd21_BDIBD213.2G0641600_list.txt | uniq | wc -l
+# Result: 322
+wc -l Bd21_BDIBD213.2G0641600_list.txt 
+# Result: 322 Bd21_BDIBD213.2G0641600_list.txt
+```
+
+### 2: Attach goslim terms to gene list
+
+```{perl, eval = FALSE}
+#! /usr/bin/perl -w
+
+# goterm_adding_to_network_file.pl
+
+# This script will take a gene list and find the corresponding go term  and print to output as a new column
+
+# Cory Hirsch / Eva Henningsen
+# June 12, 2019
+
+use strict;
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --in <input gene list> --go_term <file with gene/goslim term information>  --out <Output file> --help <help on usage of script>\n\n";
+
+my ($in, $go_term, $out, $help);
+
+Getopt::Long::GetOptions('in=s' => \$in,
+                         'go_term=s' => \$go_term,
+                         'out=s' => \$out,
+                         'h|help' => \$help
+                         );
+
+if (defined($help)) {
+    die $usage;
+}
+if (!defined($in) || !defined($go_term) ) {
+    die $usage;
+}
+if (-e $out) {
+    die "\nOutput file $out already exists\n\n";
+}
+
+# Open go term file and store the information in a hash
+# Hash: key (geneid) ; value (goterm)
+open (my $go_term_fh, '<', $go_term) || die "\nCan't open $go_term\n\n";
+
+my %info;
+# Loop through file line by line to store information
+while (my $line = <$go_term_fh>) {
+	chomp $line;
+
+	my ($lowercase, $go) = split("\t", $line);
+	my $geneid = uc $lowercase;
+	# Not all rows of file are unique gene names
+	# We need to combine goterms if necessary
+	
+	if (exists $info{$geneid} ) {
+		my $original_go = $info{$geneid};
+		my $new_go = $original_go . ',' . $go;
+		$info{$geneid} = $new_go;
+	}
+
+	if (!exists $info{$geneid} ) {
+		$info{$geneid} = $go;
+	}
+}
+close $go_term_fh;
+
+
+# Open network file and search previous hash for go term for node 2 (column 2 of file)
+open (my $in_fh, '<', $in) || die "\nCan't open $in\n\n";
+open (my $out_fh, '>', $out) || die "\nCan't open $out\n\n";
+
+my $header = <$in_fh>;
+chomp $header;
+print $out_fh "$header\tgoslim\n";
+
+while (my $line = <$in_fh>) {
+	chomp $line;
+	my $id  = uc $line;
+	my $term = $info{$id};
+
+	print $out_fh "$id\t$term\n";
+}
+close $in_fh;
+close $out_fh;
+
+exit;
+```
+
+
+Bash run:  
+
+```{bash, eval = FALSE}
+perl goslim_add_fig2.pl --in Bd21_BDIBD213.1G0110600_list.txt --go_term BD.gene.slim.go --out Bd21_BDIBD213.1G0110600_enrichment.txt 
+perl goslim_add_fig2.pl --in Bd21_BDIBD213.1G0357000_list.txt --go_term BD.gene.slim.go --out Bd21_BDIBD213.1G0357000_enrichment.txt 
+perl goslim_add_fig2.pl --in Bd21_BDIBD213.1G1026800_list.txt --go_term BD.gene.slim.go --out Bd21_BDIBD213.1G1026800_enrichment.txt 
+perl goslim_add_fig2.pl --in Bd21_BDIBD213.2G0590100_list.txt --go_term BD.gene.slim.go --out Bd21_BDIBD213.2G0590100_enrichment.txt 
+perl goslim_add_fig2.pl --in Bd21_BDIBD213.2G0641600_list.txt --go_term BD.gene.slim.go --out Bd21_BDIBD213.2G0641600_enrichment.txt 
+perl goslim_add_fig2.pl --in Bd21_BDIBD213.3G0030500_list.txt --go_term BD.gene.slim.go --out Bd21_BDIBD213.3G0030500_enrichment.txt 
+perl goslim_add_fig2.pl --in Bd21_BDIBD213.4G0315600_list.txt --go_term BD.gene.slim.go --out Bd21_BDIBD213.4G0315600_enrichment.txt 
+perl goslim_add_fig2.pl --in Sr9b_TRAESCS2A01G231900_list.txt --go_term wheat_slim.go --out Sr9b_TRAESCS2A01G231900_enrichment.txt 
+perl goslim_add_fig2.pl --in Sr9b_TRAESCS2B01G253500_list.txt --go_term wheat_slim.go --out Sr9b_TRAESCS2B01G253500_enrichment.txt 
+perl goslim_add_fig2.pl --in Sr9b_TRAESCS2D01G236800_list.txt --go_term wheat_slim.go --out Sr9b_TRAESCS2D01G236800_enrichment.txt 
+perl goslim_add_fig2.pl --in Sr9b_TRAESCS3D01G246000_list.txt --go_term wheat_slim.go --out Sr9b_TRAESCS3D01G246000_enrichment.txt 
+perl goslim_add_fig2.pl --in Sr9b_TRAESCS4B01G106300_list.txt --go_term wheat_slim.go --out Sr9b_TRAESCS4B01G106300_enrichment.txt 
+perl goslim_add_fig2.pl --in Sr9b_TRAESCS4B01G346900_list.txt --go_term wheat_slim.go --out Sr9b_TRAESCS4B01G346900_enrichment.txt 
+perl goslim_add_fig2.pl --in Sr9b_TRAESCS4D01G341800_list.txt --go_term wheat_slim.go --out Sr9b_TRAESCS4D01G341800_enrichment.txt 
+perl goslim_add_fig2.pl --in Sr9b_TRAESCS5A01G515600_list.txt --go_term wheat_slim.go --out Sr9b_TRAESCS5A01G515600_enrichment.txt 
+perl goslim_add_fig2.pl --in Sr9b_TRAESCS5D01G404600_list.txt --go_term wheat_slim.go --out Sr9b_TRAESCS5D01G404600_enrichment.txt 
+perl goslim_add_fig2.pl --in Sr9b_TRAESCS6A01G083200_list.txt --go_term wheat_slim.go --out Sr9b_TRAESCS6A01G083200_enrichment.txt 
+perl goslim_add_fig2.pl --in Sr9b_TRAESCS6B01G113900_list.txt --go_term wheat_slim.go --out Sr9b_TRAESCS6B01G113900_enrichment.txt 
+perl goslim_add_fig2.pl --in Sr9b_TRAESCS6D01G077000_list.txt --go_term wheat_slim.go --out Sr9b_TRAESCS6D01G077000_enrichment.txt 
+perl goslim_add_fig2.pl --in W2691_TRAESCS2A01G231900_list.txt --go_term wheat_slim.go --out W2691_TRAESCS2A01G231900_enrichment.txt 
+perl goslim_add_fig2.pl --in W2691_TRAESCS2B01G253500_list.txt --go_term wheat_slim.go --out W2691_TRAESCS2B01G253500_enrichment.txt 
+perl goslim_add_fig2.pl --in W2691_TRAESCS2D01G236800_list.txt --go_term wheat_slim.go --out W2691_TRAESCS2D01G236800_enrichment.txt 
+perl goslim_add_fig2.pl --in W2691_TRAESCS3D01G246000_list.txt --go_term wheat_slim.go --out W2691_TRAESCS3D01G246000_enrichment.txt 
+perl goslim_add_fig2.pl --in W2691_TRAESCS4B01G106300_list.txt --go_term wheat_slim.go --out W2691_TRAESCS4B01G106300_enrichment.txt 
+perl goslim_add_fig2.pl --in W2691_TRAESCS4B01G346900_list.txt --go_term wheat_slim.go --out W2691_TRAESCS4B01G346900_enrichment.txt 
+perl goslim_add_fig2.pl --in W2691_TRAESCS4D01G341800_list.txt --go_term wheat_slim.go --out W2691_TRAESCS4D01G341800_enrichment.txt 
+perl goslim_add_fig2.pl --in W2691_TRAESCS5A01G515600_list.txt --go_term wheat_slim.go --out W2691_TRAESCS5A01G515600_enrichment.txt 
+perl goslim_add_fig2.pl --in W2691_TRAESCS5D01G404600_list.txt --go_term wheat_slim.go --out W2691_TRAESCS5D01G404600_enrichment.txt 
+perl goslim_add_fig2.pl --in W2691_TRAESCS6A01G083200_list.txt --go_term wheat_slim.go --out W2691_TRAESCS6A01G083200_enrichment.txt 
+perl goslim_add_fig2.pl --in W2691_TRAESCS6B01G113900_list.txt --go_term wheat_slim.go --out W2691_TRAESCS6B01G113900_enrichment.txt 
+perl goslim_add_fig2.pl --in W2691_TRAESCS6D01G077000_list.txt --go_term wheat_slim.go --out W2691_TRAESCS6D01G077000_enrichment.txt 
+
+```
+
+QC:  
+
+grep a gene from the output file, and then grep the same gene in the .go mapping file. The go terms should match.
+
+```{bash, eval = FALSE}
+grep 'BDIBD213.4G0097500' Bd21_BDIBD213.2G0641600_enrichment.txt
+# Result: BDIBD213.4G0097500	GO:0006139,GO:0009058,GO:0005739,GO:0003677
+grep 'BDIBD213.4G0097500' BD.gene.slim.go
+# Result: BDIBD213.4G0097500	GO:0006139
+# BDIBD213.4G0097500	GO:0009058
+# BDIBD213.4G0097500	GO:0005739
+# BDIBD213.4G0097500	GO:0003677
+```
+
+### 3: Expand goslim terms 
+
+```{perl, eval = FALSE}
+#!usr/bin/perl -w
+
+#separating go terms out from one column to rows
+
+use strict;
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --in <input file> --out <Output file> --help <help on usage of script>\n\n";
+
+my ($in, $out, $help);
+
+Getopt::Long::GetOptions('in=s' => \$in,
+                         'out=s' => \$out,
+                         'h|help' => \$help
+                         );
+
+if (defined($help)) {
+    die $usage;
+}
+if (!defined($in)) {
+    die $usage;
+}
+if (-e $out) {
+    die "\nOutput file $out already exists\n\n";
+}
+
+open (my $in_fh, '<', $in) || die "\nCan't open $in\n\n";
+open (my $out_fh, '>', $out) || die "\nCan't open $out\n\n";
+
+my $header = <$in_fh>;
+chomp $header;
+print $out_fh "$header\n";
+
+while (my $line = <$in_fh>) {
+	chomp $line;
+
+	my($id1, $gos1) = split("\t", $line);
+
+	my @gos3 = split(",", $gos1);
+
+	foreach my $goterm (@gos3) {
+
+		print $out_fh "$id1\t$goterm\n";
+
+	}
+
+}
+
+close $in_fh;
+close $out_fh;
+exit;
+```
+
+Bash run:  
+
+```{bash, eval = FALSE}
+perl goterm_separation.pl --in Bd21_BDIBD213.1G0110600_enrichment.txt --out Bd21_BDIBD213.1G0110600_expanded.txt 
+perl goterm_separation.pl --in Bd21_BDIBD213.1G0357000_enrichment.txt --out Bd21_BDIBD213.1G0357000_expanded.txt 
+perl goterm_separation.pl --in Bd21_BDIBD213.1G1026800_enrichment.txt --out Bd21_BDIBD213.1G1026800_expanded.txt 
+perl goterm_separation.pl --in Bd21_BDIBD213.2G0590100_enrichment.txt --out Bd21_BDIBD213.2G0590100_expanded.txt 
+perl goterm_separation.pl --in Bd21_BDIBD213.2G0641600_enrichment.txt --out Bd21_BDIBD213.2G0641600_expanded.txt 
+perl goterm_separation.pl --in Bd21_BDIBD213.3G0030500_enrichment.txt --out Bd21_BDIBD213.3G0030500_expanded.txt 
+perl goterm_separation.pl --in Bd21_BDIBD213.4G0315600_enrichment.txt --out Bd21_BDIBD213.4G0315600_expanded.txt 
+perl goterm_separation.pl --in Sr9b_TRAESCS2A01G231900_enrichment.txt --out Sr9b_TRAESCS2A01G231900_expanded.txt 
+perl goterm_separation.pl --in Sr9b_TRAESCS2B01G253500_enrichment.txt --out Sr9b_TRAESCS2B01G253500_expanded.txt 
+perl goterm_separation.pl --in Sr9b_TRAESCS2D01G236800_enrichment.txt --out Sr9b_TRAESCS2D01G236800_expanded.txt 
+perl goterm_separation.pl --in Sr9b_TRAESCS3D01G246000_enrichment.txt --out Sr9b_TRAESCS3D01G246000_expanded.txt 
+perl goterm_separation.pl --in Sr9b_TRAESCS4B01G106300_enrichment.txt --out Sr9b_TRAESCS4B01G106300_expanded.txt 
+perl goterm_separation.pl --in Sr9b_TRAESCS4B01G346900_enrichment.txt --out Sr9b_TRAESCS4B01G346900_expanded.txt 
+perl goterm_separation.pl --in Sr9b_TRAESCS4D01G341800_enrichment.txt --out Sr9b_TRAESCS4D01G341800_expanded.txt 
+perl goterm_separation.pl --in Sr9b_TRAESCS5A01G515600_enrichment.txt --out Sr9b_TRAESCS5A01G515600_expanded.txt 
+perl goterm_separation.pl --in Sr9b_TRAESCS5D01G404600_enrichment.txt --out Sr9b_TRAESCS5D01G404600_expanded.txt 
+perl goterm_separation.pl --in Sr9b_TRAESCS6A01G083200_enrichment.txt --out Sr9b_TRAESCS6A01G083200_expanded.txt 
+perl goterm_separation.pl --in Sr9b_TRAESCS6B01G113900_enrichment.txt --out Sr9b_TRAESCS6B01G113900_expanded.txt 
+perl goterm_separation.pl --in Sr9b_TRAESCS6D01G077000_enrichment.txt --out Sr9b_TRAESCS6D01G077000_expanded.txt 
+perl goterm_separation.pl --in W2691_TRAESCS2A01G231900_enrichment.txt --out W2691_TRAESCS2A01G231900_expanded.txt 
+perl goterm_separation.pl --in W2691_TRAESCS2B01G253500_enrichment.txt --out W2691_TRAESCS2B01G253500_expanded.txt 
+perl goterm_separation.pl --in W2691_TRAESCS2D01G236800_enrichment.txt --out W2691_TRAESCS2D01G236800_expanded.txt 
+perl goterm_separation.pl --in W2691_TRAESCS3D01G246000_enrichment.txt --out W2691_TRAESCS3D01G246000_expanded.txt 
+perl goterm_separation.pl --in W2691_TRAESCS4B01G106300_enrichment.txt --out W2691_TRAESCS4B01G106300_expanded.txt 
+perl goterm_separation.pl --in W2691_TRAESCS4B01G346900_enrichment.txt --out W2691_TRAESCS4B01G346900_expanded.txt 
+perl goterm_separation.pl --in W2691_TRAESCS4D01G341800_enrichment.txt --out W2691_TRAESCS4D01G341800_expanded.txt 
+perl goterm_separation.pl --in W2691_TRAESCS5A01G515600_enrichment.txt --out W2691_TRAESCS5A01G515600_expanded.txt 
+perl goterm_separation.pl --in W2691_TRAESCS5D01G404600_enrichment.txt --out W2691_TRAESCS5D01G404600_expanded.txt 
+perl goterm_separation.pl --in W2691_TRAESCS6A01G083200_enrichment.txt --out W2691_TRAESCS6A01G083200_expanded.txt 
+perl goterm_separation.pl --in W2691_TRAESCS6B01G113900_enrichment.txt --out W2691_TRAESCS6B01G113900_expanded.txt 
+perl goterm_separation.pl --in W2691_TRAESCS6D01G077000_enrichment.txt --out W2691_TRAESCS6D01G077000_expanded.txt
+```
+
+QC:  
+
+Grep a gene from the expanded and unexpanded lists; there should be the same # of go terms and they should all match
+
+```{bash, eval = FALSE}
+grep 'BDIBD213.4G0097500' Bd21_BDIBD213.2G0641600_expanded.txt
+# Results: BDIBD213.4G0097500	GO:0006139
+# BDIBD213.4G0097500	GO:0009058
+# BDIBD213.4G0097500	GO:0005739
+# BDIBD213.4G0097500	GO:0003677
+grep 'BDIBD213.4G0097500' Bd21_BDIBD213.2G0641600_enrichment.txt
+# Result: BDIBD213.4G0097500	GO:0006139,GO:0009058,GO:0005739,GO:0003677
+```
+
+### Step 4: Enrichment test
+Enrichment test itself is done using R code located at:
+~/GitHub/cory/MPGI/figure4/Genelist_creation/Go_enrichment_tests/Enrichment_R_input
+
+QC:  
+
+If you don't trust the results, one could grep a particular go term in an input file and compare to the count value in the ouput.
+
+
+### Step 5: Parsing enrichment output
+
+```{perl, eval = FALSE}
+#! /usr/bin/perl -w
+
+# goterm_adding_to_network_file.pl
+
+# This script will take enrichment output information and reduce it to what is necessary for plotting in R
+
+# Cory Hirsch / Eva Henningsen
+# June 12, 2019
+
+use strict;
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --in <input enrichment file> --out <Output file> --help <help on usage of script>\n\n";
+
+my ($in, $out, $help);
+
+Getopt::Long::GetOptions('in=s' => \$in,
+                         'out=s' => \$out,
+                         'h|help' => \$help
+                         );
+
+if (defined($help)) {
+    die $usage;
+}
+if (!defined($in)) {
+    die $usage;
+}
+if (-e $out) {
+    die "\nOutput file $out already exists\n\n";
+}
+
+open (my $in_fh, '<', $in) || die "\nCan't open $in\n\n";
+open (my $out_fh, '>', $out) || die "\nCan't open $out\n\n";
+
+my $header = <$in_fh>;
+
+print $out_fh "Description\tAdj_pvalue\tGene_Ratio\tDomain\n";
+
+while (my $line = <$in_fh>) {
+	chomp $line;
+	my ($goterm, $ontology, $ID, $description, $generatio, $bgratio, $pvalue, $p_adjust, $qvalue, $geneID, $count) = split("\t", $line);
+
+	print $out_fh "$description\t$p_adjust\t$generatio\t$ontology\n";
+
+}
+
+close $in_fh;
+close $out_fh;
+
+exit;
+```
+
+Bash run:  
+
+```{bash, eval = FALSE}
+#Bd21
+perl enrichment_parsing_eva.pl --in BDIBD213.1G0110600_goslim_enrichment.txt --out BDIBD213.1G0110600_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in BDIBD213.1G1026800_goslim_enrichment.txt --out BDIBD213.1G1026800_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in BDIBD213.2G0590100_goslim_enrichment.txt --out BDIBD213.2G0590100_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in BDIBD213.2G0641600_goslim_enrichment.txt --out BDIBD213.2G0641600_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in BDIBD213.3G0030500_goslim_enrichment.txt --out BDIBD213.3G0030500_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in BDIBD213.4G0315600_goslim_enrichment.txt --out BDIBD213.4G0315600_goslim_enrichment_parsed.txt
+
+#Sr9b
+perl enrichment_parsing_eva.pl --in Sr9b_TRAESCS2A01G231900_goslim_enrichment.txt --out Sr9b_TRAESCS2A01G231900_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in Sr9b_TRAESCS2B01G253500_goslim_enrichment.txt --out Sr9b_TRAESCS2B01G253500_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in Sr9b_TRAESCS2D01G236800_goslim_enrichment.txt --out Sr9b_TRAESCS2D01G236800_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in Sr9b_TRAESCS3D01G246000_goslim_enrichment.txt --out Sr9b_TRAESCS3D01G246000_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in Sr9b_TRAESCS4B01G106300_goslim_enrichment.txt --out Sr9b_TRAESCS4B01G106300_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in Sr9b_TRAESCS4B01G346900_goslim_enrichment.txt --out Sr9b_TRAESCS4B01G346900_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in Sr9b_TRAESCS4D01G341800_goslim_enrichment.txt --out Sr9b_TRAESCS4D01G341800_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in Sr9b_TRAESCS5A01G515600_goslim_enrichment.txt --out Sr9b_TRAESCS5A01G515600_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in Sr9b_TRAESCS5D01G404600_goslim_enrichment.txt --out Sr9b_TRAESCS5D01G404600_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in Sr9b_TRAESCS6A01G083200_goslim_enrichment.txt --out Sr9b_TRAESCS6A01G083200_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in Sr9b_TRAESCS6B01G113900_goslim_enrichment.txt --out Sr9b_TRAESCS6B01G113900_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in Sr9b_TRAESCS6D01G077000_goslim_enrichment.txt --out Sr9b_TRAESCS6D01G077000_goslim_enrichment_parsed.txt
+
+#W2691
+perl enrichment_parsing_eva.pl --in W2691_TRAESCS2A01G231900_goslim_enrichment.txt --out W2691_TRAESCS2A01G231900_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in W2691_TRAESCS2B01G253500_goslim_enrichment.txt --out W2691_TRAESCS2B01G253500_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in W2691_TRAESCS2D01G236800_goslim_enrichment.txt --out W2691_TRAESCS2D01G236800_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in W2691_TRAESCS3D01G246000_goslim_enrichment.txt --out W2691_TRAESCS3D01G246000_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in W2691_TRAESCS4B01G106300_goslim_enrichment.txt --out W2691_TRAESCS4B01G106300_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in W2691_TRAESCS4B01G346900_goslim_enrichment.txt --out W2691_TRAESCS4B01G346900_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in W2691_TRAESCS4D01G341800_goslim_enrichment.txt --out W2691_TRAESCS4D01G341800_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in W2691_TRAESCS5A01G515600_goslim_enrichment.txt --out W2691_TRAESCS5A01G515600_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in W2691_TRAESCS5D01G404600_goslim_enrichment.txt --out W2691_TRAESCS5D01G404600_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in W2691_TRAESCS6A01G083200_goslim_enrichment.txt --out W2691_TRAESCS6A01G083200_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in W2691_TRAESCS6B01G113900_goslim_enrichment.txt --out W2691_TRAESCS6B01G113900_goslim_enrichment_parsed.txt
+perl enrichment_parsing_eva.pl --in W2691_TRAESCS6D01G077000_goslim_enrichment.txt --out W2691_TRAESCS6D01G077000_goslim_enrichment_parsed.txt
+```
+
+QC:  
+
+If there are the correct columns, the code worked.
+
+```{bash, eval = FALSE}
+head BDIBD213.2G0641600_goslim_enrichment_parsed.txt
+```
+
+
+### Step 6: Go enrichment visualization
+
+Parsed outputs were visualized using an R script located at: /Users/evahenningsen/Documents/GitHub/cory/MPGI/figure4/Genelist_creation/Go_enrichment_tests/Enrichment_R_output/Parsed_output/ggplot_script_fig4_exploration_better.R
+
+## Network expression exploration {.tabset}
+
+### Step 1: Create big documents with average FPKM values
+
+Works for both wheat and brachy as long as Sr9b and W2691 are put in separate files
+
+```{perl, eval = FALSE}
+#! /usr/bin/perl -w
+
+# goterm_adding_to_network_file.pl
+
+# This script will take the brachy gene expression data and average over reps
+
+# Cory Hirsch / Eva Henningsen
+# July 18, 2019
+
+use strict;
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --expression <brachy expression file> --out <Output file> --help <help on usage of script>\n\n";
+
+my ($expression, $out, $help);
+
+Getopt::Long::GetOptions('expression=s' => \$expression,
+                         'out=s' => \$out,
+                         'h|help' => \$help
+                         );
+
+if (defined($help)) {
+    die $usage;
+}
+if (!defined($expression) ) {
+    die $usage;
+}
+if (-e $out) {
+    die "\nOutput file $out already exists\n\n";
+}
+
+# Open go term file and store the information in a hash
+# Hash: key (geneid) ; value (goterm)
+open (my $expression_fh, '<', $expression) || die "\nCan't open $expression\n\n";
+open (my $out_fh, '>', $out) || die "\nCan't open $out\n\n";
+
+my $first_line = <$expression_fh>;
+
+my $header = "geneid\t2dpi_mock\t4dpi_mock\t6dpi_mock\t2dpi_inoc\t4dpi_inoc\t6dpi_inoc";
+print $out_fh "$header\n";
+
+# Loop through file line by line to store information
+while (my $line = <$expression_fh>) {
+	chomp $line;
+
+	my ($geneid, $day2mock1, $day2mock2, $day2mock3, $day4mock1, $day4mock2, $day4mock3, $day6mock1, $day6mock2, $day6mock3, $day2inoc1, $day2inoc2, $day2inoc3, $day4inoc1, $day4inoc2, $day4inoc3, $day6inoc1, $day6inoc2, $day6inoc3) = split("\t", $line);
+	
+	my $day2mock_avg = (($day2mock1 + $day2mock2 + $day2mock3)/3);
+	my $day4mock_avg = (($day4mock1 + $day4mock2 + $day4mock3)/3);
+	my $day6mock_avg = (($day6mock1 + $day6mock2 + $day6mock3)/3);
+	my $day2inoc_avg = (($day2inoc1 + $day2inoc2 + $day2inoc3)/3);
+	my $day4inoc_avg = (($day4inoc1 + $day4inoc2 + $day4inoc3)/3);
+	my $day6inoc_avg = (($day6inoc1 + $day6inoc2 + $day6inoc3)/3);
+
+	my $day2mock_avg1 = sprintf("%.4f", $day2mock_avg);
+	my $day4mock_avg1 = sprintf("%.4f", $day4mock_avg);
+	my $day6mock_avg1 = sprintf("%.4f", $day6mock_avg);
+	my $day2inoc_avg1 = sprintf("%.4f", $day2inoc_avg);
+	my $day4inoc_avg1 = sprintf("%.4f", $day4inoc_avg);
+	my $day6inoc_avg1 = sprintf("%.4f", $day6inoc_avg);
+
+	print $out_fh "$geneid\t$day2mock_avg1\t$day4mock_avg1\t$day6mock_avg1\t$day2inoc_avg1\t$day4inoc_avg1\t$day6inoc_avg1\n";
+}
+
+close $expression_fh;
+close $out_fh;
+
+exit;
+```
+
+Bash run:  
+
+```{bash, eval = FALSE}
+perl all_brachy_wheat_rep_averaging.pl -expression Bd21V3_Meesh_All.txt --out Bd21V3_Meesh_All_averaged.txt
+perl all_brachy_wheat_rep_averaging.pl --expression Sr9b_all.txt --out Sr9b_all_averaged.txt
+perl all_brachy_wheat_rep_averaging.pl --expression W2691_all_genes.txt --out W2691_all_genes_averaged.txt 
+```
+
+QC:  
+
+Grep a gene in the original file, pick a time point and treatment, and manually average. Then compare to the average in the averaged file.
+
+```{bash, eval = FALSE}
+grep 'BDIBD213.1G0000700' Bd21V3_Meesh_All.txt
+# First set: 0.440474	0.255481	0.312441
+# Manual math: average = 0.336132
+grep 'BDIBD213.1G0000700' Bd21V3_Meesh_All_averaged.txt
+# First average: 0.3361
+```
+
+### Step 2: Extract FPKM average values from big expression files
+
+```{perl, eval = FALSE}
+#! /usr/bin/perl -w
+
+# This script will add averaged expression data to a list of gene ids
+# Cory Hirsch / Eva Henningsen
+# June 12, 2019
+
+use strict;
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --in <input network file> --big_expression <file contatining genes of interest>  --out <Output file> --help <help on usage of script>\n\n";
+
+my ($in, $big_expression, $out, $help);
+
+Getopt::Long::GetOptions('in=s' => \$in,
+                         'big_expression=s' => \$big_expression,
+                         'out=s' => \$out,
+                         'h|help' => \$help
+                         );
+
+if (defined($help)) {
+    die $usage;
+}
+if (!defined($in) || !defined($big_expression) ) {
+    die $usage;
+}
+if (-e $out) {
+    die "\nOutput file $out already exists\n\n";
+}
+
+
+# Open interest file and store genes in hash
+open (my $big_expression_fh, '<', $big_expression) || die "\nCan't open $big_expression\n\n";
+my $header = <$big_expression_fh>;
+chomp $header;
+
+my %expression;
+while (my $line = <$big_expression_fh>) {
+	chomp $line;
+
+	my ($geneid, $rest) = split("\t", $line, 2);
+	print "$rest\n";
+	$expression{$geneid} = $rest;
+}
+
+close $big_expression_fh;
+
+# Open network file and search previous hash for go term for node 2 (column 2 of file)
+open (my $in_fh, '<', $in) || die "\nCan't open $in\n\n";
+open (my $out_fh, '>', $out) || die "\nCan't open $out\n\n";
+
+print $out_fh "$header\n";
+
+while (my $line = <$in_fh>) {
+	chomp $line;
+
+	my $term = $expression{$line};
+
+	print $out_fh "$line\t$term\n";
+}
+close $in_fh;
+close $out_fh;
+
+exit;
+```
+
+Bash run:  
+
+```{bash, eval = FALSE}
+#Bd21
+perl add_expression_genelists.pl --in Bd21_BDIBD213.1G0110600_list.txt --big_expression Bd21V3_Meesh_All_averaged.txt --out Bd21_BDIBD213.1G0110600_network_expression.txt
+perl add_expression_genelists.pl --in Bd21_BDIBD213.1G0357000_list.txt --big_expression Bd21V3_Meesh_All_averaged.txt --out Bd21_BDIBD213.1G0357000_network_expression.txt
+perl add_expression_genelists.pl --in Bd21_BDIBD213.1G1026800_list.txt --big_expression Bd21V3_Meesh_All_averaged.txt --out Bd21_BDIBD213.1G1026800_network_expression.txt
+perl add_expression_genelists.pl --in Bd21_BDIBD213.2G0590100_list.txt --big_expression Bd21V3_Meesh_All_averaged.txt --out Bd21_BDIBD213.2G0590100_network_expression.txt
+perl add_expression_genelists.pl --in Bd21_BDIBD213.2G0641600_list.txt --big_expression Bd21V3_Meesh_All_averaged.txt --out Bd21_BDIBD213.2G0641600_network_expression.txt
+perl add_expression_genelists.pl --in Bd21_BDIBD213.3G0030500_list.txt --big_expression Bd21V3_Meesh_All_averaged.txt --out Bd21_BDIBD213.3G0030500_network_expression.txt
+perl add_expression_genelists.pl --in Bd21_BDIBD213.4G0315600_list.txt --big_expression Bd21V3_Meesh_All_averaged.txt --out Bd21_BDIBD213.4G0315600_network_expression.txt
+
+#Sr9b
+perl add_expression_genelists.pl --in Sr9b_TRAESCS2A01G231900_list.txt --big_expression Sr9b_all_averaged.txt --out Sr9b_TRAESCS2A01G231900_network_expression.txt
+perl add_expression_genelists.pl --in Sr9b_TRAESCS2B01G253500_list.txt --big_expression Sr9b_all_averaged.txt --out Sr9b_TRAESCS2B01G253500_network_expression.txt
+perl add_expression_genelists.pl --in Sr9b_TRAESCS2D01G236800_list.txt --big_expression Sr9b_all_averaged.txt --out Sr9b_TRAESCS2D01G236800_network_expression.txt
+perl add_expression_genelists.pl --in Sr9b_TRAESCS3D01G246000_list.txt --big_expression Sr9b_all_averaged.txt --out Sr9b_TRAESCS3D01G246000_network_expression.txt
+perl add_expression_genelists.pl --in Sr9b_TRAESCS4B01G106300_list.txt --big_expression Sr9b_all_averaged.txt --out Sr9b_TRAESCS4B01G106300_network_expression.txt
+perl add_expression_genelists.pl --in Sr9b_TRAESCS4B01G346900_list.txt --big_expression Sr9b_all_averaged.txt --out Sr9b_TRAESCS4B01G346900_network_expression.txt
+perl add_expression_genelists.pl --in Sr9b_TRAESCS4D01G341800_list.txt --big_expression Sr9b_all_averaged.txt --out Sr9b_TRAESCS4D01G341800_network_expression.txt
+perl add_expression_genelists.pl --in Sr9b_TRAESCS5A01G515600_list.txt --big_expression Sr9b_all_averaged.txt --out Sr9b_TRAESCS5A01G515600_network_expression.txt
+perl add_expression_genelists.pl --in Sr9b_TRAESCS5D01G404600_list.txt --big_expression Sr9b_all_averaged.txt --out Sr9b_TRAESCS5D01G404600_network_expression.txt
+perl add_expression_genelists.pl --in Sr9b_TRAESCS6A01G083200_list.txt --big_expression Sr9b_all_averaged.txt --out Sr9b_TRAESCS6A01G083200_network_expression.txt
+perl add_expression_genelists.pl --in Sr9b_TRAESCS6B01G113900_list.txt --big_expression Sr9b_all_averaged.txt --out Sr9b_TRAESCS6B01G113900_network_expression.txt
+perl add_expression_genelists.pl --in Sr9b_TRAESCS6D01G077000_list.txt --big_expression Sr9b_all_averaged.txt --out Sr9b_TRAESCS6D01G077000_network_expression.txt
+
+#W2691
+perl add_expression_genelists.pl --in W2691_TRAESCS2A01G231900_list.txt --big_expression W2691_all_genes_averaged.txt --out W2691_TRAESCS2A01G231900_network_expression.txt
+perl add_expression_genelists.pl --in W2691_TRAESCS2B01G253500_list.txt --big_expression W2691_all_genes_averaged.txt --out W2691_TRAESCS2B01G253500_network_expression.txt
+perl add_expression_genelists.pl --in W2691_TRAESCS2D01G236800_list.txt --big_expression W2691_all_genes_averaged.txt --out W2691_TRAESCS2D01G236800_network_expression.txt
+perl add_expression_genelists.pl --in W2691_TRAESCS3D01G246000_list.txt --big_expression W2691_all_genes_averaged.txt --out W2691_TRAESCS3D01G246000_network_expression.txt
+perl add_expression_genelists.pl --in W2691_TRAESCS4B01G106300_list.txt --big_expression W2691_all_genes_averaged.txt --out W2691_TRAESCS4B01G106300_network_expression.txt
+perl add_expression_genelists.pl --in W2691_TRAESCS4B01G346900_list.txt --big_expression W2691_all_genes_averaged.txt --out W2691_TRAESCS4B01G346900_network_expression.txt
+perl add_expression_genelists.pl --in W2691_TRAESCS4D01G341800_list.txt --big_expression W2691_all_genes_averaged.txt --out W2691_TRAESCS4D01G341800_network_expression.txt
+perl add_expression_genelists.pl --in W2691_TRAESCS5A01G515600_list.txt --big_expression W2691_all_genes_averaged.txt --out W2691_TRAESCS5A01G515600_network_expression.txt
+perl add_expression_genelists.pl --in W2691_TRAESCS5D01G404600_list.txt --big_expression W2691_all_genes_averaged.txt --out W2691_TRAESCS5D01G404600_network_expression.txt
+perl add_expression_genelists.pl --in W2691_TRAESCS6A01G083200_list.txt --big_expression W2691_all_genes_averaged.txt --out W2691_TRAESCS6A01G083200_network_expression.txt
+perl add_expression_genelists.pl --in W2691_TRAESCS6B01G113900_list.txt --big_expression W2691_all_genes_averaged.txt --out W2691_TRAESCS6B01G113900_network_expression.txt
+perl add_expression_genelists.pl --in W2691_TRAESCS6D01G077000_list.txt --big_expression W2691_all_genes_averaged.txt --out W2691_TRAESCS6D01G077000_network_expression.txt
+```
+
+QC:  
+
+If this code works, the grep of a particular gene should return the same results from the output file and the file containing all of the gene expression averages.
+
+```{bash, eval = FALSE}
+grep 'BDIBD213.5G0339500' Bd21_BDIBD213.2G0641600_network_expression.txt
+# result: BDIBD213.5G0339500	7.674	7.1773	8.1881	8.6252	10.4477	11.6081
+grep 'BDIBD213.5G0339500' Bd21V3_Meesh_All_averaged.txt
+# result: BDIBD213.5G0339500	7.6740	7.1773	8.1881	8.6252	10.4477	11.6081
+```
+
+# Creating Table S4 {.tabset}
+
+## 1. Taking dpi expression data and combining by gene 
+
+```{perl, eval = FALSE}
+#usr/bin/perl -w
+
+use warnings;
+use strict;
+
+##making supplemental table of geneid, FPKM, go term, etc.
+
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --in2 <input 2dpi file> --in4 <input 4dpi file> --in6 <input 6dpi file>  --out <Output file> --help <help on usage of script>\n\n";
+
+my ($in2, $in4, $in6, $out, $help);
+
+Getopt::Long::GetOptions('in2=s' => \$in2,
+                         'in4=s' => \$in4,
+                         'in6=s' => \$in6,
+                         'out=s' => \$out,
+                         'h|help' => \$help
+                         );
+
+if (defined($help)) {
+    die $usage;
+}
+if (!defined($in2) || !defined($in4) || !defined($in6) ) {
+    die $usage;
+}
+if (-e $out) {
+    die "\nOutput file $out already exists\n\n";
+}
+
+open (my $in2_fh, '<', $in2) || die "\nCan't open $in2\n\n";
+
+my %info;
+
+while (my $line = <$in2_fh>) {
+	chomp $line;
+
+	my ($geneid, $col2, $col3, $col4, $col5, $col6, $col7, $FPKM_mock, $FPKM_inoc, $col10, $col11, $col12, $col13, $col14, $goterm) = split("\t", $line);
+	$info{$geneid}{'day2'}{'Mock'} = $FPKM_mock;
+	$info{$geneid}{'day2'}{'Inoc'} = $FPKM_inoc;
+
+}
+close $in2_fh;
+
+open (my $in4_fh, '<', $in4) || die "\nCan't open $in4\n\n";
+
+while (my $line = <$in4_fh>) {
+	chomp $line;
+
+	my ($geneid, $col2, $col3, $col4, $col5, $col6, $col7, $FPKM_mock, $FPKM_inoc, $col10, $col11, $col12, $col13, $col14, $goterm) = split("\t", $line);
+	$info{$geneid}{'day4'}{'Mock'} = $FPKM_mock;
+	$info{$geneid}{'day4'}{'Inoc'} = $FPKM_inoc;
+}
+close $in4_fh;
+
+open (my $in6_fh, '<', $in6) || die "\nCan't open $in6\n\n";
+
+while (my $line = <$in6_fh>) {
+	chomp $line;
+
+	my ($geneid, $col2, $col3, $col4, $col5, $col6, $col7, $FPKM_mock, $FPKM_inoc, $col10, $col11, $col12, $col13, $col14, $goterm) = split("\t", $line);
+	$info{$geneid}{'day6'}{'Mock'} = $FPKM_mock;
+	$info{$geneid}{'day6'}{'Inoc'} = $FPKM_inoc;
+}
+close $in6_fh;
+
+open (my $out_fh, '>', $out) || die "\nCan't open $out\n\n";
+print $out_fh "geneid\tFPKM2dpi_mock\tFPKM2dpi_inoc\tFPKM4dpi_mock\tFPKM4dpi_inoc\tFPKM6dpi_mock\tFPKM6dpi_inoc\n";
+
+foreach my $geneid (keys %info) {
+	print "$geneid\n";
+	my $dpi2mock = $info{$geneid}{'day2'}{'Mock'};
+	my $dpi2inoc = $info{$geneid}{'day2'}{'Inoc'};
+	my $dpi4mock = $info{$geneid}{'day4'}{'Mock'};
+	my $dpi4inoc = $info{$geneid}{'day4'}{'Inoc'};
+	my $dpi6mock = $info{$geneid}{'day6'}{'Mock'};
+	my $dpi6inoc = $info{$geneid}{'day6'}{'Inoc'};
+
+print $out_fh "$geneid\t$dpi2mock\t$dpi2inoc\t$dpi4mock\t$dpi4inoc\t$dpi6mock\t$dpi6inoc\n";
+
+}
+
+
+close $out_fh;
+
+exit;
+```
+
+```{bash, eval = FALSE}
+perl S3_creation.pl --in2 bd21_2dpi.txt --in4 bd21_4dpi.txt --in6 bd21_6dpi.txt --out Bd21_s3.txt
+perl S3_creation.pl --in2 Sr9b_2dpi.txt --in4 Sr9b_4dpi.txt --in6 Sr9b_6dpi.txt --out Sr9b_s3.txt
+perl S3_creation.pl --in2 W2691_2dpi.txt --in4 W2691_4dpi.txt --in6 W2691_6dpi.txt --out W2691_s3.txt
+```
+
+Output files:  
+Bd21_s3.txt  
+Sr9b_s3.txt  
+W2691_s3.txt  
+
+## 2. Adding go slim terms to Table S4:
+
+```{perl, eval = FALSE}
+#! /usr/bin/perl -w
+
+# goterm_adding_to_network_file.pl
+
+# This script will take a network file (node1, node2, weights) and find the corresponding go term for node 2 and print to output as a new column
+
+# Cory Hirsch / Eva Henningsen
+# June 12, 2019
+
+use strict;
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --in <input network file> --go_term <file with gene/go term information> --out <Output file> --help <help on usage of script>\n\n";
+
+my ($in, $go_term, $out, $help);
+
+Getopt::Long::GetOptions('in=s' => \$in,
+                         'go_term=s' => \$go_term,
+                         'out=s' => \$out,
+                         'h|help' => \$help
+                         );
+
+if (defined($help)) {
+    die $usage;
+}
+if (!defined($in) || !defined($go_term) ) {
+    die $usage;
+}
+if (-e $out) {
+    die "\nOutput file $out already exists\n\n";
+}
+
+# Open go term file and store the information in a hash
+# Hash: key (geneid) ; value (goterm)
+open (my $go_term_fh, '<', $go_term) || die "\nCan't open $go_term\n\n";
+
+my %info;
+# Loop through file line by line to store information
+while (my $line = <$go_term_fh>) {
+	chomp $line;
+
+	my ($lowercase, $go) = split("\t", $line);
+	my $geneid = uc $lowercase;
+	
+	# Not all rows of file are unique gene names
+	# We need to combine goterms if necessary
+	if (exists $info{$geneid} ) {
+		my $original_go = $info{$geneid};
+		my $new_go = $original_go . ',' . $go;
+		$info{$geneid} = $new_go;
+	}
+
+	if (!exists $info{$geneid} ) {
+		$info{$geneid} = $go;
+	}
+}
+close $go_term_fh;
+
+
+# Open network file and search previous hash for go term for node 2 (column 2 of file)
+open (my $in_fh, '<', $in) || die "\nCan't open $in\n\n";
+open (my $out_fh, '>', $out) || die "\nCan't open $out\n\n";
+
+my $header = <$in_fh>;
+chomp $header;
+print $out_fh "$header\tGoterms\n";
+
+while (my $line = <$in_fh>) {
+	chomp $line;
+
+	my ($gene, $col2, $col3, $col4, $col5, $col6, $col7) = split("\t", $line);
+	my $uppercase = uc $gene;
+	my $term = $info{$uppercase};
+
+	print $out_fh "$line\t$term\n";
+}
+close $in_fh;
+close $out_fh;
+
+exit;
+```
+
+```{bash, eval = FALSE}
+perl goterm_adding_to_S3.pl --in Bd21_s3.txt --go_term BD.gene.slim.go --out Bd21_s3_goterms.txt
+perl goterm_adding_to_S3.pl --in W2691_s3.txt --go_term wheat_slim.go --out W2691_s3_goterms.txt
+perl goterm_adding_to_S3.pl --in Sr9b_s3.txt --go_term wheat_slim.go --out Sr9b_s3_goterms.txt
+```
+
+Output files:  
+Bd21_s3_goterms.txt  
+W2691_s3_goterms.txt  
+Sr9b_s3_goterms.txt  
+
+## 3. Adding cluster for each gene to Table S4:
+
+```{perl, eval = FALSE}
+#! /usr/bin/perl -w
+
+# goterm_adding_to_network_file.pl
+
+# This script will take a network file (node1, node2, weights) and find the corresponding go term for node 2 and print to output as a new column
+
+# Cory Hirsch / Eva Henningsen
+# June 12, 2019
+
+use strict;
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --in <input network file> --cluster <file with gene/go term information> --out <Output file> --help <help on usage of script>\n\n";
+
+my ($in, $cluster, $out, $help);
+
+Getopt::Long::GetOptions('in=s' => \$in,
+                         'cluster=s' => \$cluster,
+                         'out=s' => \$out,
+                         'h|help' => \$help
+                         );
+
+if (defined($help)) {
+    die $usage;
+}
+if (!defined($in) || !defined($cluster) ) {
+    die $usage;
+}
+if (-e $out) {
+    die "\nOutput file $out already exists\n\n";
+}
+
+# Open go term file and store the information in a hash
+# Hash: key (geneid) ; value (goterm)
+open (my $cluster_fh, '<', $cluster) || die "\nCan't open $cluster\n\n";
+
+my %info;
+# Loop through file line by line to store information
+while (my $line = <$cluster_fh>) {
+	chomp $line;
+
+	my ($lowercase, $cluster) = split("\t", $line);
+	my $geneid = uc $lowercase;
+	
+	# Not all rows of file are unique gene names
+	# We need to combine goterms if necessary
+	if (exists $info{$geneid} ) {
+		my $original_cluster = $info{$geneid};
+		my $new_cluster = $original_cluster . ',' . $cluster;
+		$info{$geneid} = $new_cluster;
+	}
+
+	if (!exists $info{$geneid} ) {
+		$info{$geneid} = $cluster;
+	}
+}
+close $cluster_fh;
+
+
+# Open network file and search previous hash for go term for node 2 (column 2 of file)
+open (my $in_fh, '<', $in) || die "\nCan't open $in\n\n";
+open (my $out_fh, '>', $out) || die "\nCan't open $out\n\n";
+
+my $header = <$in_fh>;
+chomp $header;
+print $out_fh "$header\tCluster\n";
+
+while (my $line = <$in_fh>) {
+	chomp $line;
+
+	my ($gene, $col2, $col3, $col4, $col5, $col6, $col7, $col8) = split("\t", $line);
+	my $uppercase = uc $gene;
+	my $cluster_number = $info{$uppercase};
+
+	print $out_fh "$line\t$cluster_number\n";
+}
+close $in_fh;
+close $out_fh;
+
+exit;
+```
+
+```{bash, eval = FALSE}
+perl cluster_adding_to_S3.pl --in Bd21_s3_goterms.txt --cluster BD21_Clusters_forCory.txt --out Bd21_s3_goterms_cluster.txt
+perl cluster_adding_to_S3.pl --in W2691_s3_goterms.txt --cluster W2691_Clusters_forCory.txt --out W2691_s3_goterms_cluster.txt
+perl cluster_adding_to_S3.pl --in Sr9b_s3_goterms.txt --cluster Sr9b_Clusters_forCory.txt --out Sr9b_s3_goterms_cluster.txt
+```
+
+Output files:  
+Bd21_s3_goterms_cluster.txt  
+W2691_s3_goterms_cluster.txt  
+Sr9b_s3_goterms_cluster.txt  
+
+## 4. Re-do orthology analysis
+
+### Representative transcript in barley
+perl script:  
+```{perl, eval = FALSE}
+#! /usr/bin/perl -w
+
+# wheat_rep_longest.pl
+
+# This script will take a wheat peptide fasta file and determine and retain only the longest peptide for each locus in the output file
+
+# Cory Hirsch
+# August 16 2017
+
+use strict;
+use Getopt::Long();
+use Bio::SeqIO;
+
+my $usage = "\nUsage: $0 --pep_in <peptide seq file> --rep_out <longest representative peptide output file> --help <help on usage of script>\n\n";
+
+my ($pep_in, $rep_out, $help);
+
+Getopt::Long::GetOptions('pep_in=s' => \$pep_in,
+             'rep_out=s' => \$rep_out,
+             'h|help' => \$help
+            );
+
+if (defined($help)) {
+    die $usage;
+}
+
+# Use Bioperl module to call in sequences
+my $inseq = Bio::SeqIO->new(
+                -file   => "<$pep_in",
+                -format => 'Fasta',
+               );
+
+my %longest;
+my $short_id;
+# Call in each sequence in the file 
+while (my $seq = $inseq->next_seq) {
+    # Get the sequence identifier, the sequence, the length of the sequence, and the description
+    my $id = $seq->display_id;
+    my $sequence = $seq->seq;
+    my $len = $seq->length();
+    my $desc = $seq->desc();
+    print "$id\t$desc\n";
+
+    # get rid of transcript id from sequence identifier
+    if ($id =~ /^HORV/) {
+        $id =~ /(HORV\w+)\.\d+/;
+        $short_id = $1;
+        print "$short_id\n";
+    }
+    
+    # Retain information for longest transcript in the hash
+    # gene -> chr, start, stop, length, sequence
+    if (exists $longest{$short_id}) {
+        my $hash_length = $longest{$short_id}{'LENGTH'};
+        if ($hash_length < $len) {
+            $longest{$short_id}{'LENGTH'} = $len;
+            $longest{$short_id}{'SEQ'} = $sequence;
+            $longest{$short_id}{'GENE'} = $id;
+        }
+    }
+    if (! (exists $longest{$short_id}) ) {
+        $longest{$short_id}{'LENGTH'} = $len;
+        $longest{$short_id}{'SEQ'} = $sequence;
+        $longest{$short_id}{'GENE'} = $id;
+    }
+}
+
+# Open Bioperl for longetst transcript output file
+my $seqout = Bio::SeqIO->new(
+                 -file   => ">$rep_out",
+                 -format => 'Fasta',
+                );
+
+foreach my $key (keys %longest) {
+    my $seq = Bio::Seq->new(
+                            -seq => $longest{$key}{'SEQ'},
+                            -id  => $longest{$key}{'GENE'},
+                            );
+    $seqout->write_seq($seq);
+}
+
+exit;
+```
+
+#### Bash script
+http://floresta.eead.csic.es/rsat/data/genomes/Hordeum_vulgare.IBSCv2.36/genome/   
+barley transcripts link
+```{bash, eval = FALSE}
+module load perl/modules.centos7.5.26.1
+perl /scratch.global/henni164/fastas/longest_transcript_barley.sh --pep_in Hordeum_vulgare.IBSCv2.36.pep.all.fa --rep_out Hordeum_vulgare.IBSC_v2.36.pep.primary_transcript_only.fa
+```
+I kept both the original and longest only files in my home folder
+### Making symlinks for other files
+```{bash, eval = FALSE}
+ln -s /home/hirschc3/shared/wheat_brachy/Athaliana_167_TAIR10.protein_primaryTranscriptOnly.fa /scratch.global/henni164/arabidopsis.fa
+ln -s /home/hirschc3/shared/wheat_brachy/BdistachyonBd21_3_460_v1.1.protein_primaryTranscriptOnly_shortIDs.fa /scratch.global/henni164/brachypodium.fa
+ln -s /home/hirschc3/shared/wheat_brachy/iwgsc_refseqv1.0_HighConf_PROTEIN_2017Mar13_primaryTranscriptOnly.fa /scratch.global/henni164/wheat.fa
+```
+
+### Running orthofinder
+qsub orthofinder.sh
+```{bash, eval = FALSE}
+#PBS -l walltime=96:00:00,nodes=1:ppn=24,mem=62gb
+#PBS -o /scratch.global/henni164
+#PBS -e /scratch.global/henni164
+#PBS -V
+#PBS -N orthofinder
+#PBS -r n
+#PBS -M henni164@umn.edu
+
+# qsub /scratch.global/henni164/orthofinder.sh
+
+# load modules
+module load python-epd/1.5.2
+module load mcl/10.201
+module load ncbi_blast+/2.6.0
+module load mafft/7.305
+module load fasttree/2.1.8
+
+export PATH=$PATH:/home/hirschc3/cdhirsch/software/fastme-2.1.5.1/src/
+export PATH=$PATH:/home/hirschc3/cdhirsch/.local/bin
+
+cd /scratch.global/cdhirsch/mpgi/orthofinder
+# Run orthofinder
+/home/maize/shared/software/OrthoFinder/orthofinder/orthofinder.py -f /scratch.global/henni164/fastas/ -t 24
+```
+
+### Finding out if new genes are in S gene orthogroups:
+
+```{bash, eval = FALSE}
+grep 'HORVU4Hr1G016810' Orthogroups.txt
+OG0001307: AT1G77120.1 BdiBd21-3.4G0315600 BdiBd21-3.4G0315800 BdiBd21-3.4G0315900 BdiBd21-3.F0000400 BdiBd21-3.F0000500 HORVU4Hr1G016770.2 HORVU4Hr1G016810.8 TraesCS1B01G389200.1 TraesCS1D01G376300.1 TraesCS4A01G202100.2 TraesCS4A01G202300.1 TraesCS4B01G106300.1 TraesCS4D01G103000.1
+grep 'HORVU6Hr1G014450' Orthogroups.txt 
+OG0010535: AT5G47120.1 BdiBd21-3.3G0030500 HORVU6Hr1G014450.1 TraesCS6A01G083200.1 TraesCS6B01G113900.1 TraesCS6D01G077000.1
+grep 'AT5G24530' Orthogroups.txt 
+OG0003612: AT5G24530.1 BdiBd21-3.1G1026800 HORVU0Hr1G005300.1 HORVU4Hr1G084810.2 TraesCS2A01G395000.1 TraesCS2D01G392800.1 TraesCS4B01G346900.1 TraesCS4D01G341800.1 TraesCS5A01G515600.2
+grep 'AT5G15410' Orthogroups.txt 
+OG0015038: AT5G15410.1 BdiBd21-3.1G0110600 HORVU5Hr1G096440.1 TraesCS5D01G404600.2
+grep 'AT4G03550' Orthogroups.txt 
+OG0001676: AT4G03550.1 AT4G04970.1 BdiBd21-3.2G0590100 BdiBd21-3.2G0641600 HORVU2Hr1G046930.1 HORVU2Hr1G109970.1 HORVU3Hr1G072540.2 HORVU5Hr1G062460.1 TraesCS2A01G493100.1 TraesCS2B01G521100.1 TraesCS3B01G327500.1 TraesCS3D01G246000.1 TraesCS3D01G292500.1
+grep 'AT1G02120' Orthogroups.txt 
+OG0009441: AT1G02120.1 BdiBd21-3.1G0357000 HORVU2Hr1G050790.8 TraesCS2A01G231900.3 TraesCS2B01G253500.2 TraesCS2D01G236800.1
+```
+
+## 5. Making list of genes with orthogroup
+I actually ran this on my personal machine because it is fast enough, however the script, output, and input are in MSI and this could be submitted in MSI as well.  
+
+```{perl, eval = FALSE}
+#! /usr/bin/perl -w
+
+# Interpret_orthofinder_results.pl
+
+# This script will take orthofinder .txt file output (orthogroups.txt) and change the format to have each gene on one line
+
+# Cory Hirsch + Eva Henningsen
+# Jan 24 2020
+
+use strict;
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --orthogroups <orthogroups.txt file> --orthogroup_output <long form orthogroup file> --help <help on usage of script>\n\n";
+
+my ($orthogroups, $orthogroup_output, $help);
+
+Getopt::Long::GetOptions('orthogroups=s' => \$orthogroups,
+             'orthogroup_output=s' => \$orthogroup_output,
+             'h|help' => \$help
+            );
+
+if (defined($help)) {
+    die $usage;
+}
+
+open (my $orthogroups_fh, '<', $orthogroups) || die "\nCan't open $orthogroups\n\n";
+open (my $orthogroup_output_fh, '>', $orthogroup_output) || die "\nCan't open $orthogroup_output\n\n";
+
+while (my $line = <$orthogroups_fh>) {
+	
+	my @data = split(' ', $line);
+
+	my $orthogroup = shift(@data);
+	
+	print $orthogroup;
+
+	foreach my $gene (@data) {
+
+	print $orthogroup_output_fh "$orthogroup\t$gene\n";
+	
+	}
+}
+
+close $orthogroups_fh;
+close $orthogroup_output_fh;
+
+exit;
+```
+
+
+## 6. Adding orthogroup to table s4
+```{bash, eval = FALSE}
+#! /usr/bin/perl -w
+
+# goterm_adding_to_network_file.pl
+
+# This script will take a network file (node1, node2, weights) and find the corresponding go term for node 2 and print to output as a new column
+
+# Cory Hirsch / Eva Henningsen
+# June 12, 2019
+
+use strict;
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --in <input network file> --orthogroup <file with gene/go term information> --out <Output file> --help <help on usage of script>\n\n";
+
+my ($in, $orthogroup, $out, $help);
+
+Getopt::Long::GetOptions('in=s' => \$in,
+                         'orthogroup=s' => \$orthogroup,
+                         'out=s' => \$out,
+                         'h|help' => \$help
+                         );
+
+if (defined($help)) {
+    die $usage;
+}
+if (!defined($in) || !defined($orthogroup) ) {
+    die $usage;
+}
+if (-e $out) {
+    die "\nOutput file $out already exists\n\n";
+}
+
+# Open go term file and store the information in a hash
+# Hash: key (geneid) ; value (goterm)
+open (my $orthogroup_fh, '<', $orthogroup) || die "\nCan't open $orthogroup\n\n";
+
+my %info;
+# Loop through file line by line to store information
+while (my $line = <$orthogroup_fh>) {
+	chomp $line;
+
+	my ($orthogroup, $lowercase) = split(' ', $line);
+	
+		$info{$lowercase} = $orthogroup;
+}
+close $orthogroup_fh;
+
+# Open network file and search previous hash for go term for node 2 (column 2 of file)
+open (my $in_fh, '<', $in) || die "\nCan't open $in\n\n";
+open (my $out_fh, '>', $out) || die "\nCan't open $out\n\n";
+
+my $header = <$in_fh>;
+chomp $header;
+print $out_fh "$header\tOrthogroup\n";
+
+while (my $line = <$in_fh>) {
+	chomp $line;
+
+	my ($gene, $col2, $col3, $col4, $col5, $col6, $col7, $col8, $col9) = split("\t", $line);
+
+	my $orthogroup_number = '';
+
+	$orthogroup_number = $info{$gene};
+	
+	print $out_fh "$line\t$orthogroup_number\n";
+}
+close $in_fh;
+close $out_fh;
+
+exit;
+```
+
+You will need to remove the - character from the gene names as well as remove the .# after the wheat names. I did this in excel by searching for "-" and replacing with nothing, and then by searching 0.* and replacing with 0. If you were to do .* you would remove the 2nd half of the brachy names.  
+
+```{bash, eval  = FALSE}
+perl orthogroup_adding_to_S3.pl --in Bd21_s3_goterms_cluster.txt --orthogroup orthogroup_longformat.txt --out Bd21_s3_goterms_cluster_orthogroups_updated.txt
+perl orthogroup_adding_to_S3.pl --in W2691_s3_goterms_cluster.txt --orthogroup orthogroup_longformat.txt --out W2691_s3_goterms_cluster_orthogroups_updated.txt
+perl orthogroup_adding_to_S3.pl --in Sr9b_s3_goterms_cluster.txt --orthogroup orthogroup_longformat.txt --out Sr9b_s3_goterms_cluster_orthogroups_updated.txt
+```
+
+Output files:  
+Bd21_s3_goterms_cluster_orthogroups_updated.txt  
+W2691_s3_goterms_cluster_orthogroups_updated.txt  
+Sr9b_s3_goterms_cluster_orthogroups_updated.txt  
+
+  
+Final construction of S4 was done in Excel.
+
+# Mapping GO terms to GO slim terms {.tabset}
+
+Using owltools
+Need to edit bash profile to allow for "owltools" to be used as a function
+
+Input file is a .gaf file, the formatting of which can be located on the geneontology website (example files can also be downloaded)
+
+## Wheat run 
+Path: /Users/evahenningsen/Documents/
+Input files:  
+wheat_fake_go_annotation.gaf (made from wheat-gene.go)  
+goslim_plant refers to a subset that was created by the geneontology people- you DO NOT have to have this file downloaded for Map2Slim to work  
+```{bash, eval = FALSE}
+./owltools go.obo --gaf wheat_fake_go_annotation.gaf --map2slim --subset goslim_plant --write-gaf wheat_slim.gaf
+```
+
+Output file:  
+wheat_slim.gaf  
+Output was relocated to /Volumes/Henn_extern/MPGI_paper/Networks/Sr9b_networks/ and /Volumes/Henn_extern/MPGI_paper/Networks/W2691_networks/ for further use.
+
+## Brachy run
+
+Input files:  
+BD_fake.gaf (made from BD.gene.go)  
+goslim_plant refers to a subset that was created by the geneontology people- NOT NECESSARY to have downloaded  
+```{bash, eval =  FALSE}
+./owltools go.obo --gaf BD_fake.gaf --map2slim --subset goslim_plant --write-gaf brachy_slim.gaf
+```
+
+Output file:  
+brachy_slim.gaf
+Output was relocated to /Volumes/Henn_extern/MPGI_paper/Networks/Bd21_networks/ for further use.
+
+AFTER THIS STEP YOU NEED TO ENSURE THAT ALL OF THE ENCODING IS UNIX, OTHERWISE THE FOLLOWING CODE WILL NOT WORK!
+
+# Adding slim GOterms to network files
+
+### Code:
+  
+```{perl, eval = FALSE}
+#! /usr/bin/perl -w
+
+# goterm_adding_to_network_file.pl
+
+# This script will take a network file (node1, node2, weights) and find the corresponding go term for node 2 and print to output as a new column
+
+# Cory Hirsch / Eva Henningsen
+# June 12, 2019
+
+use strict;
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --in <input network file> --go_term <file with gene/go term information> --interest <file contatining genes of interest>  --out <Output file> --help <help on usage of script>\n\n";
+
+my ($in, $go_term, $interest, $out, $help);
+
+Getopt::Long::GetOptions('in=s' => \$in,
+                         'go_term=s' => \$go_term,
+                         'interest=s' => \$interest,
+                         'out=s' => \$out,
+                         'h|help' => \$help
+                         );
+
+if (defined($help)) {
+    die $usage;
+}
+if (!defined($in) || !defined($go_term) || !defined($interest) ) {
+    die $usage;
+}
+if (-e $out) {
+    die "\nOutput file $out already exists\n\n";
+}
+
+# Open go term file and store the information in a hash
+# Hash: key (geneid) ; value (goterm)
+open (my $go_term_fh, '<', $go_term) || die "\nCan't open $go_term\n\n";
+
+my %info;
+# Loop through file line by line to store information
+while (my $line = <$go_term_fh>) {
+	chomp $line;
+
+	my ($lowercase, $go) = split("\t", $line);
+	my $geneid = uc $lowercase;
+	
+	# Not all rows of file are unique gene names
+	# We need to combine goterms if necessary
+	if (exists $info{$geneid} ) {
+		my $original_go = $info{$geneid};
+		my $new_go = $original_go . ',' . $go;
+		$info{$geneid} = $new_go;
+	}
+
+	if (!exists $info{$geneid} ) {
+		$info{$geneid} = $go;
+	}
+}
+close $go_term_fh;
+
+# Open interest file and store genes in hash
+open (my $interest_fh, '<', $interest) || die "\nCan't open $interest\n\n";
+
+my %info2;
+while (my $line = <$interest_fh>) {
+	chomp $line;
+
+	my @tmp = split("\t", $line);
+	my $geneid = $tmp[0];
+	$info2{$geneid} = 2;
+}
+close $interest_fh;
+
+# Open network file and search previous hash for go term for node 2 (column 2 of file)
+open (my $in_fh, '<', $in) || die "\nCan't open $in\n\n";
+open (my $out_fh, '>', $out) || die "\nCan't open $out\n\n";
+
+my $header = <$in_fh>;
+chomp $header;
+print $out_fh "$header\tgeneA_goterm\tgeneB_goterm\tgeneA_interesting_gene\tgeneB_interesting_gene\n";
+
+while (my $line = <$in_fh>) {
+	chomp $line;
+
+	my ($node1, $node2, $weight) = split("\t", $line);
+	my $term = $info{$node1};
+	my $term2 = $info{$node2};
+	my ($assignment, $assignment2);
+	
+	if (exists $info2{$node1}) {
+		$assignment = 'Y';
+	}
+	if (exists $info2{$node2}) {
+		$assignment2 = 'Y';
+	}
+
+	if (!exists $info2{$node1}) {
+		$assignment = 'N';
+	}
+	if (!exists $info2{$node2}) {
+		$assignment2 = 'N';
+	}
+
+	print $out_fh "$node1\t$node2\t$weight\t$term\t$term2\t$assignment\t$assignment2\n";
+}
+close $in_fh;
+close $out_fh;
+
+exit;
+```
+  
+### Sr9b run:  
+Path: /Volumes/Henn_extern/MPGI_paper/Networks/Sr9b_networks/  
+Input files:  
+goterm_adding_to_network_file.pl (perl script)  
+--in: Sr9b.txt (Sr9b network file)  
+--go_term: wheat_slim_for_perl.txt (modified from the wheat_slim.gaf file to only have 2 columns)  
+--interest: wheat_genes_of_interest.txt  
+
+```{bash, eval =  FALSE}
+perl goterm_adding_to_network_file.pl --in Sr9b.txt --go_term wheat_slim_for_perl.txt --interest wheat_genes_of_interest.txt --out Sr9b_slim_goterms.txt
+```
+
+Output file:  
+Sr9b_slim_goterms.txt  
+
+### W2691 run:
+Path: /Volumes/Henn_extern/MPGI_paper/Networks/W2691_networks/  
+Input files:
+goterm_adding_to_network_file.pl (perl script)  
+--in: W2691.txt (W2691 network file)  
+--go_term: wheat_slim_for_perl.txt (modified from wheat_slim.gaf to only have 2 columns)  
+--interest: wheat_genes_of_interest.txt  
+
+```{bash, eval = FALSE}
+perl goterm_adding_to_network_file.pl --in W2691.txt --go_term wheat_slim_for_perl.txt --interest wheat_genes_of_interest.txt --out W2691_slim_goterms.txt
+```
+
+Output file:  
+W2691_slim_goterms.txt  
+
+### Brachy run:
+Path: /Volumes/Henn_extern/MPGI_paper/Networks/Bd21_networks/  
+Input files:  
+goterm_adding_to_network_file.pl (perl script)  
+--in: Bd21_NGFF.txt (Brachy network file)  
+--go_term: brachy_slim_for_perl.txt (modified from brachy_slim.gaf to only have 2 columns)
+--interest: brachy_genes_of_interest.txt  
+
+```{bash, eval = FALSE}
+perl goterm_adding_to_network_file.pl --in Bd21_NGFF.txt --go_term brachy_slim_for_perl.txt --interest brachy_genes_of_interest.txt --out Bd21_slim_goterms.txt
+```
+
+Output file:  
+Bd21_slim_goterms.txt
+
+# Code for including only lines with edge score of => 3
+
+### Sr9b run
+Path: /Volumes/Henn_extern/MPGI_paper/Networks/Sr9b_networks/  
+Input file:  
+Sr9b_slim_goterms.txt  
+```{bash, eval = FALSE}
+awk '{ if ($3 >= 3) { print } }' Sr9b_slim_goterms.txt > Sr9b_slim_goterms_3cutoff.txt
+```
+Output file:  
+Sr9b_slim_goterms_3cutoff.txt  
+
+### W2691 run
+Path: /Volumes/Henn_extern/MPGI_paper/Networks/W2691_networks/  
+Input file:  
+W2691_slim_goterms.txt  
+
+```{bash, eval = FALSE}
+awk '{ if ($3 >= 3) { print } }' W2691_slim_goterms.txt  > W2691_slim_goterms_3cutoff.txt
+```
+Output file:  
+W2691_slim_goterms_3cutoff.txt  
+
+### Brachy run
+Path: /Volumes/Henn_extern/MPGI_paper/Networks/Bd21_networks/  
+Input file:  
+Bd21_slim_goterms.txt  
+```{bash, eval = FALSE}
+awk '{ if ($3 >= 3) { print } }' Bd21_slim_goterms.txt > Bd21_slim_goterms_3cutoff.txt
+```
+Output file:  
+Bd21_slim_goterms_3cutoff.txt  
+
+## Code for sorting out by gene of interest
+  
+``` {perl, eval = FALSE}
+#! /usr/bin/perl -w
+
+# filter_interested_network.pl
+
+# This script will take a network file (node1, node2, weights, goterms, interested genes) and an gene of interest list and print out interested gene nodes and all connected nodes to connections 
+
+# Cory Hirsch / Eva Henningsen
+# June 12, 2019
+
+use strict;
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --in <input network file> --interest <file contatining genes of interest>  --out <Output file> --help <help on usage of script>\n\n";
+
+my ($in, $interest, $out, $help);
+
+Getopt::Long::GetOptions('in=s' => \$in,
+                         'interest=s' => \$interest,
+                         'out=s' => \$out,
+                         'h|help' => \$help
+                         );
+
+if (defined($help)) {
+    die $usage;
+}
+if (!defined($in) || !defined($interest) ) {
+    die $usage;
+}
+if (-e $out) {
+    die "\nOutput file $out already exists\n\n";
+}
+
+open (my $interest_fh, "<", $interest) || die "Can't open $interest\n\n";
+#open (my $out_fh, ">", $out) || die "Can't open $out\n\n";
+
+while (my $line = <$interest_fh>) {
+	chomp $line;
+
+	open (my $in_fh, "<", $in) || die "Can't open $in\n\n";
+	
+	my $out2 = $out . '_' . $line . '.txt';
+	open (my $out2_fh, ">", $out2) || die "Can't open $out\n\n";
+	
+	my $header = <$in_fh>;
+	chomp $header;
+	print $out2_fh "$header\n";
+
+	my %match;
+	while (my $line2 = <$in_fh>) {
+		chomp $line2;
+
+		my ($gene_A, $gene_B, $score, $goterm, $interesting_gene) = split ("\t", $line2);
+		if ($gene_A eq $line || $gene_B eq $line) {
+			$match{$gene_A} = 1;
+			$match{$gene_B} = 1;
+		}
+	}
+	close;
+
+	#my $out2 = $out . '_' . $line . '.txt';
+	open (my $in_fh2, "<", $in) || die "Can't open $in\n\n";
+	#open (my $out2_fh, ">", $out2) || die "Can't open $out\n\n";
+	while (my $line3 = <$in_fh2>) {
+		chomp $line3;
+		my ($gene_A, $gene_B, $score, $goterm, $interesting_gene) = split ("\t", $line3);
+		if (exists $match{$gene_A} && exists $match{$gene_B} ) {
+			print $out2_fh "$line3\n";
+		}
+	}
+	close $in_fh2;
+	close $out2_fh;
+}
+
+exit;
+```
+
+### Sr9b run:
+Path: /Volumes/Henn_extern/MPGI_paper/Networks/Sr9b_networks/  
+Input files:  
+filter_interested_network.pl (perl script)  
+--in: Sr9b_slim_goterms_3cutoff.txt  
+--interest: wheat_genes_of_interest.txt  
+```{bash, eval = FALSE}
+perl filter_interested_network.pl --in Sr9b_slim_goterms_3cutoff.txt --interest wheat_genes_of_interest.txt --out Sr9b_slim_3cutoff
+```
+Output files:  
+Sr9b_slim_3cutoff_TRAESCS2A01G231900.txt  
+Sr9b_slim_3cutoff_TRAESCS2B01G253500.txt  
+Sr9b_slim_3cutoff_TRAESCS2D01G236800.txt  
+Sr9b_slim_3cutoff_TRAESCS3D01G246000.txt  
+Sr9b_slim_3cutoff_TRAESCS4B01G106300.txt  
+Sr9b_slim_3cutoff_TRAESCS4B01G346900.txt  
+Sr9b_slim_3cutoff_TRAESCS4D01G341800.txt  
+Sr9b_slim_3cutoff_TRAESCS5A01G515600.txt  
+Sr9b_slim_3cutoff_TRAESCS5D01G404600.txt  
+Sr9b_slim_3cutoff_TRAESCS6A01G083200.txt  
+Sr9b_slim_3cutoff_TRAESCS6B01G113900.txt  
+Sr9b_slim_3cutoff_TRAESCS6D01G077000.txt  
+
+
+### W2691 run:
+Path: /Volumes/Henn_extern/MPGI_paper/Networks/W2691_networks/  
+Input files:  
+filter_interested_network.pl (perl script)  
+--in: W2691_slim_goterms_3cutoff.txt  
+--interest: wheat_genes_of_interest.txt  
+```{bash, eval = FALSE}
+perl filter_interested_network.pl --in W2691_slim_goterms_3cutoff.txt  --interest wheat_genes_of_interest.txt --out W2691_slim_3cutoff
+```
+Output files:  
+W2691_slim_3cutoff_TRAESCS2A01G231900.txt  
+W2691_slim_3cutoff_TRAESCS2B01G253500.txt  
+W2691_slim_3cutoff_TRAESCS2D01G236800.txt  
+W2691_slim_3cutoff_TRAESCS3D01G246000.txt  
+W2691_slim_3cutoff_TRAESCS4B01G106300.txt  
+W2691_slim_3cutoff_TRAESCS4B01G346900.txt  
+W2691_slim_3cutoff_TRAESCS4D01G341800.txt  
+W2691_slim_3cutoff_TRAESCS5A01G515600.txt  
+W2691_slim_3cutoff_TRAESCS5D01G404600.txt  
+W2691_slim_3cutoff_TRAESCS6A01G083200.txt  
+W2691_slim_3cutoff_TRAESCS6B01G113900.txt  
+W2691_slim_3cutoff_TRAESCS6D01G077000.txt  
+
+
+### Bd21 run:
+Path: /Volumes/Henn_extern/MPGI_paper/Networks/Bd21_networks/  
+Input files:  
+filter_interested_network.pl (perl script)  
+--in: Bd21_slim_goterms_3cutoff.txt  
+--interest: brachy_genes_of_interest.txt  
+```{bash, eval = FALSE}
+perl filter_interested_network.pl --in Bd21_slim_goterms_3cutoff.txt --interest brachy_genes_of_interest.txt --out Bd21_slim_3cutoff
+```
+
+Output files:  
+Bd21_slim_3cutoff_BDIBD213.1G0110600.txt  
+Bd21_slim_3cutoff_BDIBD213.1G0357000.txt  
+Bd21_slim_3cutoff_BDIBD213.1G1026800.txt  
+Bd21_slim_3cutoff_BDIBD213.2G0590100.txt  
+Bd21_slim_3cutoff_BDIBD213.2G0641600.txt  
+Bd21_slim_3cutoff_BDIBD213.3G0030500.txt  
+Bd21_slim_3cutoff_BDIBD213.4G0315600.txt  
+
+
+
+# Figure 2 with Goslims
+
+## Code for goslim_add_fig2.pl:
+(Ignore the comments, they aren't correct)
+```{perl, eval = FALSE}
+#! /usr/bin/perl -w
+
+# goterm_adding_to_network_file.pl
+
+# This script will take a network file (node1, node2, weights) and find the corresponding go term for node 2 and print to output as a new column
+
+# Cory Hirsch / Eva Henningsen
+# June 12, 2019
+
+use strict;
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --in <input gene list> --go_term <file with gene/goslim term information>  --out <Output file> --help <help on usage of script>\n\n";
+
+my ($in, $go_term, $out, $help);
+
+Getopt::Long::GetOptions('in=s' => \$in,
+                         'go_term=s' => \$go_term,
+                         'out=s' => \$out,
+                         'h|help' => \$help
+                         );
+
+if (defined($help)) {
+    die $usage;
+}
+if (!defined($in) || !defined($go_term) ) {
+    die $usage;
+}
+if (-e $out) {
+    die "\nOutput file $out already exists\n\n";
+}
+
+# Open go term file and store the information in a hash
+# Hash: key (geneid) ; value (goterm)
+open (my $go_term_fh, '<', $go_term) || die "\nCan't open $go_term\n\n";
+
+my %info;
+# Loop through file line by line to store information
+while (my $line = <$go_term_fh>) {
+	chomp $line;
+
+	my ($lowercase, $go) = split("\t", $line);
+	my $geneid = uc $lowercase;
+	# Not all rows of file are unique gene names
+	# We need to combine goterms if necessary
+	
+	if (exists $info{$geneid} ) {
+		my $original_go = $info{$geneid};
+		my $new_go = $original_go . ',' . $go;
+		$info{$geneid} = $new_go;
+	}
+
+	if (!exists $info{$geneid} ) {
+		$info{$geneid} = $go;
+	}
+}
+close $go_term_fh;
+
+
+# Open network file and search previous hash for go term for node 2 (column 2 of file)
+open (my $in_fh, '<', $in) || die "\nCan't open $in\n\n";
+open (my $out_fh, '>', $out) || die "\nCan't open $out\n\n";
+
+my $header = <$in_fh>;
+chomp $header;
+print $out_fh "$header\tgoslim\n";
+
+while (my $line = <$in_fh>) {
+	chomp $line;
+	my $id  = uc $line;
+	my $term = $info{$id};
+
+	print $out_fh "$id\t$term\n";
+}
+close $in_fh;
+close $out_fh;
+
+exit;
+```
+
+Wheat and brachy
+```{bash, eval = FALSE}
+perl goslim_add_fig2.pl --in filtered_DE_sr9b_2dpi_0.05_1_down_names.txt --go_term wheat_slim.go --out filtered_DE_sr9b_2dpi_0.05_1_down_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_sr9b_2dpi_0.05_1_names.txt --go_term wheat_slim.go --out filtered_DE_sr9b_2dpi_0.05_1_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_sr9b_2dpi_0.05_1_up_names.txt --go_term wheat_slim.go --out filtered_DE_sr9b_2dpi_0.05_1_up_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_sr9b_4dpi_0.05_1_down_names.txt --go_term wheat_slim.go --out filtered_DE_sr9b_4dpi_0.05_1_down_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_sr9b_4dpi_0.05_1_names.txt --go_term wheat_slim.go --out filtered_DE_sr9b_4dpi_0.05_1_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_sr9b_4dpi_0.05_1_up_names.txt --go_term wheat_slim.go --out filtered_DE_sr9b_4dpi_0.05_1_up_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_sr9b_6dpi_0.05_1_down_names.txt --go_term wheat_slim.go --out filtered_DE_sr9b_6dpi_0.05_1_down_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_sr9b_6dpi_0.05_1_names.txt --go_term wheat_slim.go --out filtered_DE_sr9b_6dpi_0.05_1_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_sr9b_6dpi_0.05_1_up_names.txt --go_term wheat_slim.go --out filtered_DE_sr9b_6dpi_0.05_1_up_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_w2691_2dpi_0.05_1_down_names.txt --go_term wheat_slim.go --out filtered_DE_w2691_2dpi_0.05_1_down_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_w2691_2dpi_0.05_1_up_names.txt --go_term wheat_slim.go --out filtered_DE_w2691_2dpi_0.05_1_up_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_w2691_4dpi_0.05_1_down_names.txt --go_term wheat_slim.go --out filtered_DE_w2691_4dpi_0.05_1_down_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_w2691_4dpi_0.05_1_up_names.txt --go_term wheat_slim.go --out filtered_DE_w2691_4dpi_0.05_1_up_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_w2691_6dpi_0.05_1_down_names.txt --go_term wheat_slim.go --out filtered_DE_w2691_6dpi_0.05_1_down_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_w2691_6dpi_0.05_1_up_names.txt --go_term wheat_slim.go --out filtered_DE_w2691_6dpi_0.05_1_up_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_w2691_2dpi_0.05_1_names.txt --go_term wheat_slim.go --out filtered_DE_w2691_2dpi_0.05_1_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_w2691_4dpi_0.05_1_names.txt --go_term wheat_slim.go --out filtered_DE_w2691_4dpi_0.05_1_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_w2691_6dpi_0.05_1_names.txt --go_term wheat_slim.go --out filtered_DE_w2691_6dpi_0.05_1_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_bd21-3_2dpi_0.05_1_down_names.txt --go_term BD.gene.slim.go --out filtered_DE_bd21-3_2dpi_0.05_1_down_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_bd21-3_2dpi_0.05_1_names.txt --go_term BD.gene.slim.go --out filtered_DE_bd21-3_2dpi_0.05_1_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_bd21-3_2dpi_0.05_1_up_names.txt --go_term BD.gene.slim.go --out filtered_DE_bd21-3_2dpi_0.05_1_up_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_bd21-3_4dpi_0.05_1_down_names.txt --go_term BD.gene.slim.go --out filtered_DE_bd21-3_4dpi_0.05_1_down_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in  filtered_DE_bd21-3_4dpi_0.05_1_names.txt --go_term BD.gene.slim.go --out filtered_DE_bd21-3_4dpi_0.05_1_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_bd21-3_4dpi_0.05_1_up_names.txt --go_term BD.gene.slim.go --out filtered_DE_bd21-3_4dpi_0.05_1_up_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_bd21-3_6dpi_0.05_1_down_names.txt --go_term BD.gene.slim.go --out filtered_DE_bd21-3_6dpi_0.05_1_down_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_bd21-3_6dpi_0.05_1_names.txt --go_term BD.gene.slim.go --out filtered_DE_bd21-3_6dpi_0.05_1_names_GOSLIM.txt
+perl goslim_add_fig2.pl --in filtered_DE_bd21-3_6dpi_0.05_1_up_names.txt --go_term BD.gene.slim.go --out filtered_DE_bd21-3_6dpi_0.05_1_up_names_GOSLIM.txt
+```
+
+Output files:  
+
+filtered_DE_bd21-3_2dpi_0.05_1_down_names_GOSLIM.txt  
+filtered_DE_bd21-3_2dpi_0.05_1_names_GOSLIM.txt  
+filtered_DE_bd21-3_2dpi_0.05_1_up_names_GOSLIM.txt  
+filtered_DE_bd21-3_4dpi_0.05_1_down_names_GOSLIM.txt  
+filtered_DE_bd21-3_4dpi_0.05_1_names_GOSLIM.txt  
+filtered_DE_bd21-3_4dpi_0.05_1_up_names_GOSLIM.txt  
+filtered_DE_bd21-3_6dpi_0.05_1_down_names_GOSLIM.txt  
+filtered_DE_bd21-3_6dpi_0.05_1_names_GOSLIM.txt  
+filtered_DE_bd21-3_6dpi_0.05_1_up_names_GOSLIM.txt  
+filtered_DE_sr9b_2dpi_0.05_1_down_names_GOSLIM.txt  
+filtered_DE_sr9b_2dpi_0.05_1_names_GOSLIM.txt  
+filtered_DE_sr9b_2dpi_0.05_1_up_names_GOSLIM.txt  
+filtered_DE_sr9b_4dpi_0.05_1_down_names_GOSLIM.txt  
+filtered_DE_sr9b_4dpi_0.05_1_names_GOSLIM.txt  
+filtered_DE_sr9b_4dpi_0.05_1_up_names_GOSLIM.txt  
+filtered_DE_sr9b_6dpi_0.05_1_down_names_GOSLIM.txt  
+filtered_DE_sr9b_6dpi_0.05_1_names_GOSLIM.txt  
+filtered_DE_sr9b_6dpi_0.05_1_up_names_GOSLIM.txt  
+filtered_DE_w2691_2dpi_0.05_1_down_names_GOSLIM.txt  
+filtered_DE_w2691_2dpi_0.05_1_names_GOSLIM.txt  
+filtered_DE_w2691_2dpi_0.05_1_up_names_GOSLIM.txt  
+filtered_DE_w2691_4dpi_0.05_1_down_names_GOSLIM.txt  
+filtered_DE_w2691_4dpi_0.05_1_names_GOSLIM.txt  
+filtered_DE_w2691_4dpi_0.05_1_up_names_GOSLIM.txt  
+filtered_DE_w2691_6dpi_0.05_1_down_names_GOSLIM.txt  
+filtered_DE_w2691_6dpi_0.05_1_names_GOSLIM.txt  
+filtered_DE_w2691_6dpi_0.05_1_up_names_GOSLIM.txt  
+
+# Fixing goslim files
+
+##Perl code
+
+```{perl, eval = FALSE}
+#!usr/bin/perl -w
+
+#fixing my mess
+
+use strict;
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --in <input file> --out <Output file> --help <help on usage of script>\n\n";
+
+my ($in, $out, $help);
+
+Getopt::Long::GetOptions('in=s' => \$in,
+                         'out=s' => \$out,
+                         'h|help' => \$help
+                         );
+
+if (defined($help)) {
+    die $usage;
+}
+if (!defined($in)) {
+    die $usage;
+}
+if (-e $out) {
+    die "\nOutput file $out already exists\n\n";
+}
+
+open (my $in_fh, '<', $in) || die "\nCan't open $in\n\n";
+open (my $out_fh, '>', $out) || die "\nCan't open $out\n\n";
+
+while (my $line = <$in_fh>) {
+	chomp $line;
+
+	my($id, $gos) = split("\t", $line);
+	#if perl is able to split "$gos" by ",", then print ID and the first go, then print id and the next go, until the line is done
+	if (grep $gos, ",") {
+
+		my ($go1, $go2, $go3, $go4, $go5, $go6) = split(",", $gos);
+		print $out_fh "$id\t$go1\n$id\t$go2\n$id\t$go3\n$id\t$go4\n$id\t$go5\n$id\t$go6\n";
+	
+	} else { print $out_fh "$id\t$gos\n"
+		
+		}
+
+}
+
+close $in_fh;
+close $out_fh;
+
+exit;
+```
+
+```{bash, eval =  FALSE}
+perl fixing_output.pl --in filtered_DE_bd21-3_2dpi_0.05_1_down_names_GOSLIM.txt --out filtered_DE_bd21-3_2dpi_0.05_1_down_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_bd21-3_2dpi_0.05_1_names_GOSLIM.txt --out filtered_DE_bd21-3_2dpi_0.05_1_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_bd21-3_2dpi_0.05_1_up_names_GOSLIM.txt --out filtered_DE_bd21-3_2dpi_0.05_1_up_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_bd21-3_4dpi_0.05_1_down_names_GOSLIM.txt --out filtered_DE_bd21-3_4dpi_0.05_1_down_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_bd21-3_4dpi_0.05_1_names_GOSLIM.txt --out filtered_DE_bd21-3_4dpi_0.05_1_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_bd21-3_4dpi_0.05_1_up_names_GOSLIM.txt --out filtered_DE_bd21-3_4dpi_0.05_1_up_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_bd21-3_6dpi_0.05_1_down_names_GOSLIM.txt --out filtered_DE_bd21-3_6dpi_0.05_1_down_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_bd21-3_6dpi_0.05_1_names_GOSLIM.txt --out filtered_DE_bd21-3_6dpi_0.05_1_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_bd21-3_6dpi_0.05_1_up_names_GOSLIM.txt --out filtered_DE_bd21-3_6dpi_0.05_1_up_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_sr9b_2dpi_0.05_1_down_names_GOSLIM.txt --out filtered_DE_sr9b_2dpi_0.05_1_down_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_sr9b_2dpi_0.05_1_names_GOSLIM.txt --out filtered_DE_sr9b_2dpi_0.05_1_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_sr9b_2dpi_0.05_1_up_names_GOSLIM.txt --out filtered_DE_sr9b_2dpi_0.05_1_up_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_sr9b_4dpi_0.05_1_down_names_GOSLIM.txt --out filtered_DE_sr9b_4dpi_0.05_1_down_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_sr9b_4dpi_0.05_1_names_GOSLIM.txt --out filtered_DE_sr9b_4dpi_0.05_1_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_sr9b_4dpi_0.05_1_up_names_GOSLIM.txt --out filtered_DE_sr9b_4dpi_0.05_1_up_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_sr9b_6dpi_0.05_1_down_names_GOSLIM.txt --out filtered_DE_sr9b_6dpi_0.05_1_down_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_sr9b_6dpi_0.05_1_names_GOSLIM.txt --out filtered_DE_sr9b_6dpi_0.05_1_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_sr9b_6dpi_0.05_1_up_names_GOSLIM.txt --out filtered_DE_sr9b_6dpi_0.05_1_up_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_w2691_2dpi_0.05_1_down_names_GOSLIM.txt --out filtered_DE_w2691_2dpi_0.05_1_down_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_w2691_2dpi_0.05_1_names_GOSLIM.txt --out filtered_DE_w2691_2dpi_0.05_1_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_w2691_2dpi_0.05_1_up_names_GOSLIM.txt --out filtered_DE_w2691_2dpi_0.05_1_up_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_w2691_4dpi_0.05_1_down_names_GOSLIM.txt --out filtered_DE_w2691_4dpi_0.05_1_down_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_w2691_4dpi_0.05_1_names_GOSLIM.txt --out filtered_DE_w2691_4dpi_0.05_1_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_w2691_4dpi_0.05_1_up_names_GOSLIM.txt --out filtered_DE_w2691_4dpi_0.05_1_up_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_w2691_6dpi_0.05_1_down_names_GOSLIM.txt --out filtered_DE_w2691_6dpi_0.05_1_down_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_w2691_6dpi_0.05_1_names_GOSLIM.txt --out filtered_DE_w2691_6dpi_0.05_1_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_w2691_6dpi_0.05_1_up_names_GOSLIM.txt --out filtered_DE_w2691_6dpi_0.05_1_up_names_GOSLIM_fixed.txt
+perl fixing_output.pl --in filtered_DE_w2691_4dpi_0.05_1_names_GOSLIM.txt --out filtered_DE_w2691_4dpi_0.05_1_names_GOSLIM_fixed.txt
+```
+
+Output files:  
+
+filtered_DE_bd21-3_2dpi_0.05_1_down_names_GOSLIM_fixed.txt  
+filtered_DE_bd21-3_2dpi_0.05_1_names_GOSLIM_fixed.txt  
+filtered_DE_bd21-3_2dpi_0.05_1_up_names_GOSLIM_fixed.txt  
+filtered_DE_bd21-3_4dpi_0.05_1_down_names_GOSLIM_fixed.txt  
+filtered_DE_bd21-3_4dpi_0.05_1_names_GOSLIM_fixed.txt  
+filtered_DE_bd21-3_4dpi_0.05_1_up_names_GOSLIM_fixed.txt  
+filtered_DE_bd21-3_6dpi_0.05_1_down_names_GOSLIM_fixed.txt  
+filtered_DE_bd21-3_6dpi_0.05_1_names_GOSLIM_fixed.txt  
+filtered_DE_bd21-3_6dpi_0.05_1_up_names_GOSLIM_fixed.txt  
+filtered_DE_sr9b_2dpi_0.05_1_down_names_GOSLIM_fixed.txt  
+filtered_DE_sr9b_2dpi_0.05_1_names_GOSLIM_fixed.txt  
+filtered_DE_sr9b_2dpi_0.05_1_up_names_GOSLIM_fixed.txt  
+filtered_DE_sr9b_4dpi_0.05_1_down_names_GOSLIM_fixed.txt  
+filtered_DE_sr9b_4dpi_0.05_1_names_GOSLIM_fixed.txt  
+filtered_DE_sr9b_4dpi_0.05_1_up_names_GOSLIM_fixed.txt  
+filtered_DE_sr9b_6dpi_0.05_1_down_names_GOSLIM_fixed.txt  
+filtered_DE_sr9b_6dpi_0.05_1_names_GOSLIM_fixed.txt  
+filtered_DE_sr9b_6dpi_0.05_1_up_names_GOSLIM_fixed.txt  
+filtered_DE_w2691_2dpi_0.05_1_down_names_GOSLIM_fixed.txt  
+filtered_DE_w2691_2dpi_0.05_1_names_GOSLIM_fixed.txt  
+filtered_DE_w2691_2dpi_0.05_1_up_names_GOSLIM_fixed.txt  
+filtered_DE_w2691_4dpi_0.05_1_down_names_GOSLIM_fixed.txt  
+filtered_DE_w2691_6dpi_0.05_1_down_names_GOSLIM_fixed.txt  
+filtered_DE_w2691_6dpi_0.05_1_names_GOSLIM_fixed.txt  
+filtered_DE_w2691_6dpi_0.05_1_up_names_GOSLIM_fixed.txt  
+filtered_DE_w2691_4dpi_0.05_1_up_names_GOSLIM_fixed.txt  
+filtered_DE_w2691_4dpi_0.05_1_names_GOSLIM_fixed.txt  
+
+#total # of orthogroups
+```{bash get S3 values, eval = FALSE}
+# Get total # of orthogroups
+cut -f 1 orthogroups_long.txt | sort | uniq | wc -l 
+# 
+
+```

@@ -1,0 +1,278 @@
+---
+title: "training_data"
+author: "Kevin"
+date: "2024-10-09"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+
+library(ggplot2)
+library(hyperSpec)
+library(nnet)
+library(prospectr)
+library(mdatools)
+library(mvoutlier)
+library(purrr)
+library(tidyverse)
+library(lightr)
+library(plotly)
+library(cowplot)
+library(reshape2)
+library(stringr)
+library(lightr)
+library(caret) # for data preprocessing
+library(readr) # for data input/output
+library(RColorBrewer) # for color palettes
+library(zoo)# allows us to fill NA
+library(dplyr)
+library(tidyr)
+```
+
+
+```{r}
+
+# Read the raw AA data from a CSV file
+data <- read.csv("/Users/propst/combined_hyperspectral_dec.csv", header = TRUE)
+
+data <- data %>%
+  mutate(side = str_sub(side, 1, 1))
+
+data <- data %>%
+  {if (!"rep" %in% colnames(.)) mutate(., rep = 'a') else .}%>%
+  select(1:2, rep, everything())
+# Remove X from in front of wavelength
+colnames(data) <- sub("^X", "", colnames(data))
+
+# Change wavelength to numeric 
+data_july <- na.omit(data)
+head(data_july)
+
+# Individual seed
+data_individual <- data_july%>%
+ filter(as.numeric(seed_num) >0 & as.numeric(seed_num) < 49,
+        side == "v",
+        stage == "g")
+
+# Bulk data
+data_bulk <- data_july%>%
+  filter(as.numeric(seed_num) >48,
+         side == "v",
+         stage == "g")
+
+unique(data_individual$timepoint)
+data_individual
+```
+Different methods of normalization we could impliment. All work fine but we decided to use the min_max_normalize function.
+```{r}
+
+#spectral_data = data_long_individual.iloc[,:7:]  # Adjust the index if necessary
+
+# Normalize the spectral data across all wavelengths
+#min_val = spectral_data.min().min()  # Minimum value across all columns
+#max_val = spectral_data.max().max()  # Maximum value across all columns
+
+# Apply Min-Max normalization
+#normalized_spectral_data = (spectral_data - min_val) / (max_val - min_val)
+
+# Replace the original spectral data with normalized data
+#data.iloc[:, 7:] = normalized_spectral_data
+#
+# Transform the individual seed data to long format
+data_long_individual <-data_individual %>%
+  pivot_longer(cols = c(8:ncol(data)),, names_to = "Wavelength", values_to = "reflectance")
+
+# Transform the individual seed data to long format
+data_long_bulk <-data_bulk %>%
+  pivot_longer(cols = c(8:ncol(data)), names_to = "Wavelength", values_to = "reflectance")
+
+min_max_normalize <- function(x) {
+  return ((x - min(x)) / (max(x) - min(x)))
+}
+
+z_score_normalize <- function(x) {
+  return ((x - mean(x)) / sd(x))
+}
+
+log_transform <- function(x) {
+  return (log(x + 1))  # Adding 1 to avoid log(0)
+}
+
+robust_normalize <- function(x) {
+  return ((x - median(x)) / IQR(x))
+}
+
+max_abs_normalize <- function(x) {
+  return (x / max(abs(x)))
+}
+
+decimal_scaling_normalize <- function(x) {
+  return (x / 10^ceiling(log10(max(abs(x)))))
+}
+
+
+data_long_individual <- data_long_individual %>%
+  group_by(timepoint, rep) %>%
+  mutate(normalized_reflectance = min_max_normalize(reflectance))%>%
+         #z_score_reflectance = z_score_normalize(reflectance),
+         #log_reflectance = log_transform(reflectance),
+         #robust_reflectance = robust_normalize(reflectance),
+         #max_abs_reflectance = max_abs_normalize(reflectance),
+         #decimal_reflectance = decimal_scaling_normalize(reflectance)) %>%
+  ungroup()
+
+data_long_bulk <- data_long_bulk %>%
+  group_by(timepoint,rep) %>%
+  mutate(normalized_reflectance = min_max_normalize(reflectance))%>%
+         #z_score_reflectance = z_score_normalize(reflectance),
+         #log_reflectance = log_transform(reflectance),
+         #robust_reflectance = robust_normalize(reflectance),
+         #max_abs_reflectance = max_abs_normalize(reflectance),
+         #decimal_reflectance = decimal_scaling_normalize(reflectance)) %>%
+  ungroup()
+
+#data_long_individual <- data_long %>%
+#  dplyr::select(-reflectance)
+
+#data_long_bulk <- data_long_bulk %>%
+ # dplyr::select(-reflectance)
+
+
+```
+
+```{r}
+ggplot(data_long_individual, aes(x = as.numeric(Wavelength), y = normalized_reflectance,color = as.factor(timepoint))) +
+  #geom_line() +  # Connect points with lines
+  geom_point(alpha = 0.1) +  # Show points on the plot
+  labs(title = "Min-Max Reflectance Spectrum Bulk", x = "Wavelength (nm)", y = "Reflectance") +
+  theme_minimal()+ facet_wrap(vars(rep))
+
+ggplot(data_long_bulk, aes(x = as.numeric(Wavelength), y = normalized_reflectance,color = as.factor(timepoint))) +
+  #geom_line() +  # Connect points with lines
+  geom_point(alpha = 0.1) +  # Show points on the plot
+  labs(title = "Min-Max Reflectance Spectrum Bulk", x = "Wavelength (nm)", y = "Reflectance") +
+  theme_minimal()+ facet_wrap(vars(timepoint))
+
+```
+```{r}
+
+data_long_individual_norm <- data_long_individual%>%
+ group_by(side, stage, rep, timepoint, Wavelength, seed_num)%>%
+  select(-reflectance)
+
+  data_long_individual_norm$Wavelength <- as.numeric(data_long_individual_norm$Wavelength)
+
+data_wide <- data_long_individual_norm |>
+  pivot_wider(
+    names_from = Wavelength,
+    values_from = normalized_reflectance,
+    values_fn = list(normalized_reflectance = mean)  # Aggregate in case of duplicates
+  )
+duplicates <- data_long_individual_norm%>%
+  ungroup()%>%
+  dplyr::summarise(n = dplyr::n(), .by = c(side, stage, rep, date, timepoint, genotype, seed_num, Wavelength)) and %>%
+  dplyr::filter(n > 1L)
+
+print(duplicates)
+
+
+
+#ggsave(plot = data_long_individual, filename = "indiv_plots_conrad_dec.png", width = 8, height = 6, dpi = 300)
+#ggsave(plot = data_long_bulk, filename = "bulk_plots_conrad_dec.png", width = 8, height = 6, dpi = 300)
+
+write.csv(data_long_individual_norm, file = "/Users/propst/Desktop/kp_barley_project_folders/dec_individual_seed_df.csv", row.names = FALSE)
+
+
+write.csv(data_wide, file ="/Users/propst/Desktop/kp_barley_project_folders/dec_wide_seed_df.csv", row.names = FALSE)
+
+```
+
+
+
+```{r pressure, echo=FALSE}
+# Load necessary libraries used here
+# Read the raw AA data from a CSV file
+# 
+data_aa <- read.csv("/Users/propst/Desktop/kp_barley_project_folders/barley_output/feb_july_aa_updated_raw.csv", header = TRUE)
+
+aa_june <- data_aa%>%
+  filter(Lab.ID >= 0 )
+
+df <- aa_june %>%
+  separate(MN.ID, into = c("part1", "part2", "seed_num"), sep = "-", remove = TRUE, fill = "right") %>%
+  dplyr::select(-part1, -part2) # Remove intermediate parts after splitting
+
+df <- df %>%
+  mutate(Sample.ID = "conrad")%>%
+  na.omit()
+
+aa_df <- df %>%
+  rename(genotype = Sample.ID,
+         timepoint = Treatment..Hours.)%>%
+  filter(Tech..Rep == 1) %>%
+  na.omit()
+# Separate 'seed_num' column into numeric 'seed_num' and character 'rep'
+aa_df <- aa_df %>%
+  separate(seed_num, into = c("seed_num", "rep"), sep = "(?<=\\d)(?=\\D)", convert = TRUE)
+aa_df$rep <- tolower(aa_df$rep)
+
+aa_df <- aa_df %>%
+  mutate(timepoint = ifelse(timepoint == 16, 24, timepoint))
+
+aa_df <- aa_df[!duplicated(names(aa_df))]
+aa_df <- aa_df %>% dplyr::select(-Stdev, -Date.Extracted, -Lab.ID, -`Tech..Rep`)
+aa_df$rep[is.na(aa_df$rep)] <- "1"
+
+aa_df_1 <- aa_df%>%
+  filter(rep == 1)
+head(aa_df)
+```
+
+Combine the data with its paired alpha amylase value.
+individual seeds have individual values.
+bulk values share a value based on timepoint
+```{r}
+
+# Ensure that the key columns are the same type in both datasets
+aa_df$timepoint <- as.numeric(aa_df$timepoint)
+data_long_individual$timepoint <- as.numeric(data_long_individual$timepoint)
+aa_df$seed_num <- as.numeric(aa_df$seed_num)
+data_long_individual$seed_num <- as.numeric(data_long_individual$seed_num)
+
+# Then perform the merge
+single_seed_aa_combined <- merge(aa_df, data_long_individual,  
+                                 by = c("timepoint","seed_num", "genotype", "rep"))
+
+
+# Find rows in aa_df that do not have a match in data_long_individual
+non_matching_aa <- anti_join(aa_df, data_long_individual, by = c("timepoint", "seed_num", "genotype", "rep"))
+
+# Find rows in data_long_individual that do not have a match in aa_df
+non_matching_data <- anti_join(data_long_individual, aa_df, by = c("timepoint", "seed_num", "genotype", "rep"))
+
+non_matching_data_wide <- non_matching_data %>%
+  select(-reflectance) %>%
+  pivot_wider(names_from = Wavelength, values_from = normalized_reflectance)
+
+non_matching_data_wide_0 <- non_matching_data_wide%>%
+  filter(timepoint!=0)
+
+non_matching_aa_24 <- non_matching_aa%>%
+  filter(timepoint==24)
+
+non_matching_data_wide_24 <- non_matching_data_wide%>%
+  filter(timepoint==24)
+unique(non_matching_data_wide$rep)
+
+data_wide <- single_seed_aa_combined %>%
+  select(-reflectance) %>%
+  pivot_wider(names_from = Wavelength, values_from = normalized_reflectance)
+
+
+unique(data_wide$timepoint)
+unique(data_long_individual$timepoint)
+write.csv(df_norm_wide, file = "/Users/propst/Desktop/seed_normalized_aa_training_data.csv", row.names = FALSE)
+
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.

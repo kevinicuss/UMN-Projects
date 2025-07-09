@@ -1,0 +1,113 @@
+---
+title: "wk5_assignment_kp"
+author: "Kevin"
+date: "10/18/2021"
+output: html_document
+---
+Using tidyverse to do this: 1. Using the dplyr function filter(), pick all the rows in the iris dataset that pertain to species setosa, and store them in a new table called iris_setosa.
+2. Pick all the rows in the iris dataset where species virginica has a sepal length > 7.
+3. Are there any cases in the iris dataset for which the ratio of sepal length to sepal width exceeds the ratio of petal length to petal width? Use filter() to find out.
+4. Create a pared-down table which contains only data for species setosa and which only has the columns Sepal.Length and Sepal.Width. Store the result in a table called iris_pared.
+5. Using the function mutate(), create a new data column that holds the ratio of sepal length to sepal width. Store the resulting table in a variable called iris_ratio.
+6. Order the iris_ratio table by species name and by increasing values of sepal length-to-width ratio.
+7. Calculate the mean and standard deviation of the sepal lengths for each species. Do this by first creating a table grouped by species, which you call iris_grouped. Then run summarize() on that table.
+8. Use the function n() to count the number of observations for each species.
+9. For each species, calculate the percentage of cases with sepal length > 5.5.
+10. Take the iris_ratio data set you have created and plot sepal length-to-width ratios vs. sepal lengths (scatter plot).
+
+```{r}
+library(tidyverse)
+library(ggplot2)
+```
+
+1.)Using tidyverse to do this: 1. Using the dplyr function filter(), pick all the rows in the iris dataset that pertain to species setosa, and store them in a new table called iris_setosa.
+```{r,iris}
+iris <- iris
+summary(iris)
+str(iris)
+```
+
+```{r}
+iris_setosa <- filter(iris, Species == "setosa" )
+head(iris_setosa)
+```
+2. Pick all the rows in the iris dataset where species virginica has a sepal length > 7.
+```{r}
+iris_virginica <- filter(iris, Species == "virginica")
+virginica_sepal <- filter (iris_virginica, Sepal.Length > 7 )
+head(virginica_sepal)
+```
+
+3. Are there any cases in the iris dataset for which the ratio of sepal length to sepal width exceeds the ratio of petal length to petal width? Use filter() to find out.
+```{r}
+new_iris <- mutate(iris, 
+       sepal.lw = Sepal.Length / Sepal.Width,
+       petal.lw = Petal.Length / Petal.Width,
+       Sep.pet = sepal.lw / petal.lw)
+head(new_iris)
+
+ggplot(data = new_iris, aes(x = Species, y = Sep.pet)) + geom_point()
+# Yes, There is a plant found in the virginica species that has a sepal lw ratio greater than the petal lw ratio.
+```
+4. Create a pared-down table which contains only data for species setosa and which only has the columns Sepal.Length and Sepal.Width. Store the result in a table called iris_pared.
+```{r}
+df <- data.frame(iris)
+iris_pared <- df %>%
+  filter(Species == "setosa")%>%
+  subset(select = c(Species,Sepal.Length, Sepal.Width))
+head(iris_pared)
+```
+
+5. Using the function mutate(), create a new data column that holds the ratio of sepal length to sepal width. Store the resulting table in a variable called iris_ratio.
+```{r}
+iris_ratio <- mutate(iris,
+                     sepal.ratio = Sepal.Length / Sepal.Width)
+head(iris_ratio)
+```
+
+6. Order the iris_ratio table by species name and by increasing values of sepal length-to-width ratio.
+```{r}
+iris_ratio <- iris_ratio%>%
+  arrange(Species, sepal.ratio)
+head(iris_ratio)
+```
+
+7. Calculate the mean and standard deviation of the sepal lengths for each species. Do this by first creating a table grouped by species, which you call iris_grouped. Then run summarize() on that table.
+
+```{r}
+iris_grouped <- iris_ratio%>%
+  group_by(Species)%>%
+  summarise(mean(Sepal.Length))
+head(iris_grouped)
+```
+8. Use the function n() to count the number of observations for each species.
+
+```{r}
+iris_n <- iris%>%
+  group_by(Species)%>%
+  summarize(n= n())
+iris_n
+```
+
+9. For each species, calculate the percentage of cases with sepal length > 5.5.
+```{r}
+large_sepal_length <- iris_ratio%>%
+  filter(Sepal.Length > 5.5)%>%
+  group_by(Species)%>%
+  summarise(n=n())
+percentage <- large_sepal_length[2]/iris_n[2]
+percentage
+
+# setosa has 6 percent of sepal length over 5.5
+# versicola has 78 percent of sepal lengths over 5.5
+#virginica has 98 percent of sepal lengths over 5.5
+```
+
+10. Take the iris_ratio data set you have created and plot sepal length-to-width ratios vs. sepal lengths (scatter plot).
+
+```{r}
+ggplot(data = iris_ratio,
+       aes(x = sepal.ratio , y = Sepal.Length)) +
+  geom_point()
+
+```

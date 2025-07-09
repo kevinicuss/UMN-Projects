@@ -1,0 +1,762 @@
+---
+title: "kp_pca_notes.Rmd"
+author: "Kevin Propst"
+date: "8/30/2021"
+output: 
+  html_document: 
+    toc: yes
+    theme: readable
+---
+```{error = TRUE}
+```
+# Introduction 
+
+This is a representation of the steps I took in the collection and analysis of the PCA
+analysis. This is a work in progress aand will update with  better formatting as I go
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+#################################################################################
+# **Locations**
+
+This is a representation of how the shell scripts should look for  First I will add in pathways and websites where I found information, data, and scripts
+
+**Websites**
+1.) Github for Puccinia data: *https://github.umn.edu/cdhirschLab/eva*
+2.) NCBI location of the reads: *https://www.ncbi.nlm.nih.gov/sra/?term=SRR5976113*, *https://www.ncbi.nlm.nih.gov/sra/?term=SRR6242031*
+
+**Tutorials for packages**
+
+1.) Bwa - *(https://icb.med.cornell.edu/wiki/index.php/Elementolab/BWA_tutorial)/*
+
+2.) Trimmomatic - *(http://www.usadellab.org/cms/?page=trimmomatic)*, [actual guide]*(http://www.usadellab.org/cms/uploads/supplementary/Trimmomatic/TrimmomaticManual_V0.32.pdf)*
+
+3.) sratoolkit -*(https://ncbi.github.io/sra-tools/)*
+
+4.) fastqc - *(https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)*
+
+5.) How to set up a task array *https://www.msi.umn.edu/support/faq/how-do-i-use-job-array*
+6.) USE THIS LINK TO LOOK UP SHELL SCRIPT FORMAT FOR SUBMITTING JOBS TO MSI: *https://www.msi.umn.edu/content/job-submission-and-scheduling-slurm*
+
+**Pathways**
+1.) file path to Puccinia files: [MSI original] */scratch.global/cdhirsch/scratch.global/henni164/pca_analysis2/raw_reads*
+2.) file path to Puccinia files: [MSI NEW] */home/hirschc3/shared/puccinia_coronata_reads/*
+3.) File path to Pca_analysis: [Mac] */Users/propst/Documents/crown_rust.eva-master*
+#################################################################################
+
+# **MSI SCRIPTS**
+This is area will show how to access msi workspace, the scripts I used, and how I retrieved documents to my desktop
+
+## **MSI LOGIN:** 
+- *ssh props027@mangi.msi.umn.edu*
+
+## **Interactive sesssion**
+- *srun -N 1 --ntasks-per-node=4  --mem-per-cpu=1gb -t 1:00:00 -p interactive --pty bash*
+
+## **BASH SCRIPTS**
+
+#how to upload files to msi
+
+– To copy a file from MSI to your local machine:
+scp <internet_ID>@login.msi.umn.edu:/home/hirsch3/<internet_ID>/file_to_transfer . 
+
+– To copy a file from your local machine to MSI:
+scp file_to_transfer <internet_ID>@login.msi.umn.edu:/home/hirsch3/<internet_ID>/.
+
+
+**fast-dump for turning files into fastq**
+
+**SRR5976113**
+```{bash, fast-dump, eval = FALSE}
+#!/bin/bash
+#SBATCH --time=10:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=20g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCh -e 12DS80.err
+#SBATCH -o 12DS80.out
+
+module load sratoolkit/2.8.2
+
+fastq-dump --split-files -F -Q 33 SRR5976113
+nano ncbi_12DS80.sh.o5674015 
+```
+
+**SRR5976113**
+```{bash, fast-dump2, eval = FALSE}
+#!/bin/bash
+#SBATCH --time=10:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=20g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCh -e 12DS80.err
+#SBATCH -o 12DS80.out
+
+module load sratoolkit/2.8.2
+
+fastq-dump --split-files -F -Q 33 SRR5976113
+```
+
+**Shell script for running SRR5976113_1.fastq**
+```{bash, fastqc, eval = FALSE}
+#!/bin/bash -l
+
+#SBATCH --time=00:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=2g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCh -e SRR5976113_1.fastqc.out
+#SBATCH -o SRR5976113_1.fastqc.err
+
+module load fastqc/0.11.7
+cd /home/hirschc3/props027/read_qc/Lab6_QC
+fastqc -f fastq SRR6242031_1.fastq
+```
+
+**Shell script for running SRR6242031_1.fastq**
+```{bash, fastqc2, eval = FALSE}
+#!/bin/bash -l
+
+#SBATCH --time=00:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=2g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCh -e SRR6242031_1_fastqc.out
+#SBATCH -o SRR6242031_1_fastqc.err
+
+module load fastqc/0.11.7
+cd /home/hirschc3/props027/read_qc/Lab6_QC
+fastqc -f fastq SRR6242031_1.fastq
+```
+
+#SETTING UP TASK ARRAY AND RUNNING TRIMMOMATIC
+
+**Comparing the raw reads and the sample_big_list.txt to make sure they have the same number of samples**
+##Locations
+sample_big_list.txt: [mac] */Users/propst/Downloads/eva-master/Crown_rust/Pca_USDA_grant/sample_biglist_for_trimmomatic.txt*
+comparison list:[has trimmed list] */Users/propst/Documents/crown_rust/eva-master/Eva_rmkd_notes/pca_illumina_analysis.Rmd*
+
+```{bash, comparing_files, eval = FALSE}
+#print the read names in to a separate file to compare with sample_big_list_trimmomatic.txt
+$awk '{print $9}' list_scratch_reads.txt > scratch_reads_names.txt #separates column of read names
+
+#sample_biglist.txt
+$grep ".R1" list_comparison.txt >r1_reads.txt #separated the paired reads
+
+$python3.8 /Users/propst/Documents/crown_rust/scripts/comparing_files.py # used to compare 2 file read names.
+```
+
+```{bash, fastqc_array, eval = FALSE}
+# This will run a task array on the untrimmed reads of the reads
+## Still need to alter the pathways.
+#!/bin/bash -l        
+#PBS -l walltime=0:30:00,nodes=1:ppn=1,mem=2gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N fastqc 
+
+#qsub -t 1-326 -v LIST=sample_biglist.txt fastqc.pbs
+#203 = 261 and 262 
+#qsub -t 261-262 -v LIST=sample_biglist.txt fastqc.pbs
+
+module load fastqc/0.11.8
+cd /scratch.global/henni164/pca_illumina_analysis/
+  
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+fastqc -o /scratch.global/henni164/pca_illumina_analysis/fastqc --noextract -f fastq /home/figueroa/data_release/umgc/novaseq/190826_A00223_0196_AHK2FHDMXX/Figueroa_Project_006/${ISOLATE}.fastq.gz
+
+```
+
+##**TRIMMING READS**
+```{bash, Trimomatic, eval = FALSE}
+#This will trim the raw reads
+#!/bin/bash -l 
+
+#SBATCH --time = 8:00:00 walltime=8:00:00,nodes=1:ppn=4,mem=20gb 
+#SBATCH —ntasks= 4
+#SBATCH —-mem=20g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -o /scratch.global/props027/propst_trimmomatic_pca_o_file
+#SBATCH -e /scratch.global/props027/propst_trimmomatic_pca_e_file
+#SBATCH -N trimmomatic
+
+#qsub -t 1-163 -v LIST=sample_biglist_for_trimmomatic.txt trimmomatic_longer.pbs
+#qsub -t 131 -v LIST=sample_biglist_for_trimmomatic.txt trimmomatic_longer.pbs
+#Most reads: line 97
+#qsub -t 97 -v LIST=sample_biglist_for_trimmomatic.txt trimmomatic_longer.pbs
+
+module load trimmomatic/0.33
+cd /home/hirschc3/shared/puccinia_coronata_reads/
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+
+#not sure how to modify
+java -jar $TRIMMOMATIC/trimmomatic.jar PE -phred33 -threads 4 -trimlog /home/hirschc3/shared/puccinia_coronata_reads/missing_trimmed_reads/${ISOLATE}_trimlog.fastq.gz /scratch.global/props027/pca_analysis2/raw_reads/${ISOLATE}_R1_001.fastq.gz /scratch.global/props027/pca_analysis2/raw_reads/${ISOLATE}_R2_001.fastq.gz /scratch.global/props027/pca_analysis2/missing_trimmed_reads/${ISOLATE}_FP.fastq.gz /scratch.global/props027/pca_analysis2/missing_trimmed_reads/${ISOLATE}_FUP.fastq.gz /scratch.global/props027/pca_analysis2/missing_trimmed_reads/${ISOLATE}_RP.fastq.gz /scratch.global/props027/pca_analysis2/missing_trimmed_reads/${ISOLATE}_RUP.fastq.gz LEADING:10 TRAILING:10 SLIDINGWINDOW:4:15 ILLUMINACLIP:/panfs/roc/groups/0/hirschc3/props027/kp_pca_project_resources/adapter_file_fixed.txt:2:30:10:2:keepBothReads MINLEN:100
+
+```
+
+```{bash, Trimming_reads, eval = FALSE}
+#Trimming reference reads using trimmomatic
+
+#!/bin/bash -l        
+#SBATCH —time=12:30:00,nodes=1:ppn=4,mem=20gb 
+#SBATCH —-ntasks=4
+#SBATCH —-mem=20g
+#SBATCH -m ae
+#PBS -N trimmomatic_sd80
+
+module load trimmomatic/0.33
+
+java -jar $TRIMMOMATIC/trimmomatic.jar PE -phred33 -threads 4 -trimlog /scratch.global/props027/trim_log/SD80_trimlog.fastq.gz /scratch.global/props027/SRR5976113_1.fastq /scratch.global/props027/SRR5976113_2.fastq 
+/scratch.global/props027/trimmomatic/SD80_75_forward_paried.fastq.gz /scratch.global/props027/trimmomatic/SD80_75_forward_unparied.fastq.gz
+/scratch.global/props027/trimmomatic/SD80_75_reverse_paried.fastq.gz /scratch.global/props027/trimmomatic/SD80_75_reverse_unparied.fastq.gz LEADING:10 TRAILING:10 SLIDINGWINDOW:4:15 ILLUMINACLIP:/scratch.global/props027/adapter_file_fixed.txt:2:30:10:2:keepBothReads MINLEN:75
+
+```
+
+```{bash, Task_array, eval = FALSE}
+## Task Array for trimmed reads. Runs fastqc on trimmed reads to give us 163 fastqc files
+
+#!/bin/bash -l
+#SBATCH -N 1
+#SBATCH -n 16
+#SBATCH --time=24:00:00      
+#SBATCH -o /scratch.global/cdhirsch/scratch.global/props027/pca_analysis2/raw_reads.o
+#SBATCH -e /scratch.global/cdhirsch/scratch.global/props027/pca_analysis2/raw_reads.e
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=propst027@umn.edu
+#SBATCH --job-name=bwa.sh
+#SBATCH --mem=20G 
+#SBATCH --array=1-6
+
+module load bwa/0.7.17
+#location of LIST file
+
+#/scratch.global/cdhirsch/scratch.global/props027/pca_analysis2/raw_reads
+
+LINE=$(sed -n "$SLURM_ARRAY_TASK_ID"p ~/trim_samples.txt)
+
+bwa mem -t 16 /scratch.global/cdhirsch/scratch.global/henni164/pca_analysis2/raw_reads ~/trimmomatic/${LINE}_forward_paried.fastq.gz ~/trimmomatic/${LINE}_reverse_paried.fastq.gz > /home/hirschc3/props027/${LINE}_paired.sam
+```
+
+```{bash, indexing fna file, eval = FALSE}
+
+## Possibly the incorrect reads from site tried re-indexing below
+#!/bin/bash
+
+#SBATCH --time 8:00:00
+#SBATCH --ntasks=2
+#SBATCH --mem=12g
+#SBATCH --tmp=12g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e bwa.err
+#SBATCH -o bwa.o
+
+
+module load bwa
+module load samtools
+
+bwa index GCA_002873275.1_ASM287327v1_genomic.fna
+```
+
+```{bash, re-mapping with correct reference, eval = FALSE}
+##This is the remapping of reads using the correct reference genome
+
+#!/bin/bash
+#SBATCH -N 8
+#SBATCH -n 1
+#SBATCH --mem=20gb
+#SBATCH --time=18:00:00
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -o /scratch.global/props027/e_o_files/trim.out
+#SBATCH -e /scratch.global/props027/e_o_files/trim.err
+
+module load bwa/0.7.17
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /scratch.global/props027/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+
+bwa mem -t 16 /home/hirschc3/props027/GCA_002873125_genomic.fna /scratch.global/props027/trimmomatic/${ISOLATE}_forward_paired.fastq.gz /scratch.global/props027/trimmomatic/${ISOLATE}_reverse_paired.fastq.gz
+
+
+```
+
+```{bash, re-indexing reference, eval = FALSE}
+#Index of correct reference
+#!/bin/bash
+
+#SBATCH --time 8:00:00
+#SBATCH --ntasks=2
+#SBATCH --mem=12g
+#SBATCH --tmp=12g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e bwa.err
+#SBATCH -o bwa.o
+
+module load bwa
+module load samtools
+
+bwa index home/hirsch3/props027/GCA_002873125_genomic.fna
+```
+
+```{bash, sam to bam, eval = FALSE}
+#Turns Sam files into Bam files
+
+#!/bin/bash -l
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH --mem=20g
+#SBATCH --time=10:00:00
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -o /scratch.global/props027/e_o_files/trim.out
+#SBATCH -e /scratch.global/props027/e_o_files/trim.err
+
+module load samtools/1.9
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /scratch.global/props027/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+
+samtools view -bS /scratch.global/props027/sam_files/${ISOLATE}_aligned_SD80.sam > /scratch.global/props027/bam_files/${ISOLATE}_aligned_SD80.bam
+```
+
+```{bash, aligning reference, eval = FALSE}
+#Aligns reads 
+
+#!/bin/bash -l
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH --mem=20gb
+#SBATCH --time=10:00:00
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -o /scratch.global/props027/e_o_files/trim.out
+#SBATCH -e /scratch.global/props027/e_o_files/trim.err
+
+module load bwa/0.7.17
+
+bwa mem -t 16 /scratch.global/props027/GCA_002873275.1_ASM287327v1_genomic.fna /scratch.global/props027/trimmomatic/SRR5976113_1_forward_paired.fastq.gz /scratch.global/props027/trimmomatic/SRR5976113_1_reverse_paired.fastq.gz
+ > /scratch.global/props027/SD80_aligned_SD80.sam
+```
+
+```{bash, sort and index files, eval = FALSE}
+#provides sorted index of bam samples
+#need change name of tmp files each time you run sort cmd for this run it was /scratch.global/props027/bam_files/${ISOLATE}_sorted. If identical tmp file exists from previous fun error will occur and files will be truncated.
+
+#!/bin/bash
+#SBATCH --time=10:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=10g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e sort_index_ar.e
+#SBATCH -o sort_index_ar.o
+
+cd /scratch.global/props027
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /home/hirschc3/props027/txt_files/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+module load samtools/1.9
+
+samtools sort -T /scratch.global/props027/bam_files/${ISOLATE}_sorted /scratch.global/props027/bam_files/aligned_bam/${ISOLATE}_aligned_SD80.bam -o /scratch.global/props027/bam_files/sorted_bam/${ISOLATE$
+samtools index /scratch.global/props027/bam_files/sorted_bam/${ISOLATE}_sorted.bam /scratch.global/props027/bam_files/sorted_bam/${ISOLATE}_sorted.bai
+```
+
+```{bash, filtering reads 5/18, eval = FALSE}
+#!/bin/bash
+#SBATCH --time=10:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=20g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e filtering.e
+#SBATCH -o filtering.o
+
+module load samtools/1.9
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /home/hirschc3/props027/txt_files/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+
+samtools view -F 4 -q 30 -b -o /scratch.global/props027/bam_files/filtered_reads/${ISOLATE}_30MAPQ.bam /scratch.global/props027/bam_files/sorted_bam/${ISOLATE}_sorted.bam
+
+```
+
+##QC
+
+#Flagstat 
+counts the number of alignments for each FLAG type.
+Does a full pass through the input file to calculate and print statistics to stdout.
+Provides counts for each of 13 categories based primarily on bit flags in the FLAG field. Information on the meaning of the flags is given in the SAM specification document <https://samtools.github.io/hts-specs/SAMv1.pdf>.
+
+output example 
+
+46771943 + 0 in total (QC-passed reads + QC-failed reads)
+0 + 0 secondary
+714477 + 0 supplementary
+0 + 0 duplicates
+41090485 + 0 mapped (87.85% : N/A)
+46057466 + 0 paired in sequencing
+23028733 + 0 read1
+23028733 + 0 read2
+37930278 + 0 properly paired (82.35% : N/A)
+40043112 + 0 with itself and mate mapped
+332896 + 0 singletons (0.72% : N/A)
+1938584 + 0 with mate mapped to a different chr
+681321 + 0 with mate mapped to a different chr (mapQ>=5)
+40049902 + 0 in total (QC-passed reads + QC-failed reads)
+
+```{bash, flagstat.sh, eval = FALSE}
+#QC Analysis of sorted bam files should be done after sam conversion
+
+#!/bin/bash
+
+#SBATCH --time 8:00:00
+#SBATCH --ntasks=2
+#SBATCH --mem=12g
+#SBATCH --tmp=12g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e flagstat.e
+#SBATCH -o flagstat.o
+
+module load samtools/1.9
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /scratch.global/props027/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+
+samtools flagstat /scratch.global/props027/sorted_bam/${ISOLATE}_sorted.bam
+
+
+```
+
+#Manual qc 
+
+samtools view -c -q 0 : -q Filter reads with quality less than zero
+-c : Instead of printing the alignments, only count them and print the total number. All filter options, such as -f, -F, and -q, are taken into account.
+
+
+```{bash, manualqc.sh, eval = FALSE}
+## Addtional QC to be done after sam conversion
+
+#!/bin/bash
+
+#SBATCH --time 8:00:00
+#SBATCH --ntasks=2
+#SBATCH --mem=12g
+#SBATCH --tmp=12g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e /scratch.global/props027/e_o_files/manual.e
+#SBATCH -o /scratch.global/props027/e_o_files/manual.o
+
+
+module load samtools/1.9
+
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /scratch.global/props027/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+#All reads:
+echo "${ISOLATE} mapped paired reads -> TOTAL READS:" >>/scratch.global/props027/manual_qc/${ISOLATE}_mapping_metrics.txt
+    samtools view -c -q 0 /scratch.global/props027/sorted_bam/${ISOLATE}_sorted_SD80.bam >>/scratch.global/props027/manual_qc/${ISOLATE}_mapping_metrics.txt
+
+# Better than 60 MAPQ score
+echo "${ISOLATE} mapped paired reads -> >=60 quality filter:" >>/scratch.global/props027/manual_qc/${ISOLATE}_mapping_metrics.txt
+    samtools view -c -q 60 /scratch.global/props027/sorted_bam/${ISOLATE}_sorted.bam >>/scratch.global/props027/manual_qc/${ISOLATE}_mapping_metrics.txt
+# Reads that are not flags we don't want
+
+echo "${ISOLATE} mapped paired reads -> not unmapped or multimapped:" >>/scratch.global/props027/manual_qc/${ISOLATE}_mapping_metrics.txt
+  samtools view -F 4 -c -q 1 /scratch.global/props027/sorted_bam/${ISOLATE}_sorted.bam >>/scratch.global/props027/manual_qc/${ISOLATE}_mapping_metrics.txt
+
+echo "${ISOLATE} mapped paired reads -> good reads:" >>/scratch.global/props027/manual_qc/${ISOLATE}_mapping_metrics.txt
+  samtools view -F 4 -c -q 30 /scratch.global/props027/sorted_bam/${ISOLATE}_sorted.bam >>/scratch.global/props027/manual_qc/${ISOLATE}_mapping_metrics.txt
+
+
+```
+
+```{bash, read_group_bam.sh, eval = FALSE}
+
+
+#!/bin/bash
+#SBATCH --time=10:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=20g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCh -e read_group.e
+#SBATCH -o read_group.o
+
+module load bedtools/2.29.2
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /scratch.global/props027/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+java -jar /panfs/roc/msisoft/picard/2.18.16/picard.jar AddOrReplaceReadGroups I=/scratch.global/props027/filtered_reads/${ISOLATE}_30MAPQ.bam O=/scratch.global/props027/read_group_bam/${ISOLATE}_30MAPQ_RG.bam RGID=${ISOLATE} RGLB=lib1 RGPL=illumina RGPU=unit1 RGSM=${ISOLATE}
+
+
+```
+
+## Filter Reads 
+
+#samtools view
+You may specify one or more space-separated region specifications after the input filename to restrict output to only those alignments which overlap the specified region(s). Use of region specifications requires a coordinate-sorted and indexed input file (in BAM or CRAM format).
+
+-q
+Skip alignments with MAPQ smaller than INT [0].
+
+-F
+Do not output alignments with any bits set in FLAG present in the FLAG field. FLAG can be specified in hex by beginning with `0x'
+
+```{bash, filtering mapped reads, eval = FALSE}
+# Filteres reads based on quality greater than 30.
+
+#!/bin/bash
+#SBATCH --time=10:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=20g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e filtering.e
+#SBATCH -o filtering.o
+
+module load samtools/1.9
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /scratch.global/props027/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+
+samtools view -F 4 -q 30 -b -o /scratch.global/props027/filtered_reads/${ISOLATE}_30MAPQ.bam /scratch.global/props027/sorted_bam/${ISOLATE}_sorted.bam
+
+
+```
+
+#Collate 
+Shuffles and groups reads together by their names. A faster alternative to a full query name sort, collate ensures that reads of the same name are grouped together in contiguous groups, but doesn't make any guarantees about the order of read names between groups.
+
+#Fixmate
+fills in mate coordinates and insert size fields.
+
+#Sort
+Sort alignments by leftmost coordinates, or by read name when -n is used. The sorted output is written to standard output by default, or to the specified file (out.bam) when -o is used.
+
+#Markdup
+Mark duplicate alignments from a coordinate sorted file that has been run through samtools fixmate with the -m option. This program relies on the MC and ms tags that fixmate provides.
+
+
+```{bash,collate, fixmate, sort, markdup, eval=FALSE}
+
+# Currently not working collate step error! 
+
+#error example: 
+#samtools collate:Couldn't write to intermediate file "/tmp/collate3dff6d.0023.bam": No space left on device
+#[E::bgzf_flush] File write failed (wrong size)
+#[E::bgzf 
+
+#!/bin/bash
+#SBATCH --time=10:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=20g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e dedup.e
+#SBATCH -o dedup.o
+module load samtools/1.9
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /scratch.global/props027/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+samtools collate -o /scratch.global/props027/collated_bam/${ISOLATE}_30MAPQ_RG_collated.bam /scratch.global/props027/read_group_bam/${ISOLATE}_30MAPQ_RG.bam
+
+samtools fixmate -m -O bam /scratch.global/props027/collated_bam/${ISOLATE}_30MAPQ_RG_collated.bam /scratch.global/props027/fixmate_bam/${ISOLATE}_30MAPQ_RG_fixmate.bam
+
+samtools sort -o /scratch.global/props027/fixmate_sorted_bam/${ISOLATE}_30MAPQ_RG_fixmate_sorted.bam /scratch.global/props027/fixmate_bam/${ISOLATE}_30MAPQ_RG_fixmate.bam
+
+samtools markdup /scratch.global/props027/fixmate_sorted_bams/${ISOLATE}_30MAPQ_RG_fixmate_sorted.bam /scratch.global/props027/markdup_bam/${ISOLATE}_30MAPQ_RG_markdup.bam
+```
+```{bash, samstat.sh, eval = FALSE}
+#!/bin/bash
+
+#SBATCH --time 8:00:00
+#SBATCH --ntasks=2
+#SBATCH --mem=12g
+#SBATCH --tmp=12g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e samstat.e
+#SBATCH -o samstat.o
+
+module load samtools/1.9
+
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /scratch.global/props027/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+
+/home/hirschc3/shared/sourceforge.net/projects/samstat/files/samstat-1.5.1/src/samstat /scratch.global/props027/sorted_bam/${ISOLATE}_sorted.bam
+````
+```{bash, coverage.sh, eval = FALSE}
+#Provides coverage of reads compared to reference
+
+#!/bin/bash
+#SBATCH --time=10:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=20g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e coverage.e
+#SBATCH -o coverage.o
+
+module load bedtools/2.29.2
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /scratch.global/props027/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+bedtools genomecov -ibam /scratch.global/props027/fixmate_sorted_bam/${ISOLATE}_30MAPQ_RG_fixmate_sorted.bam > /scratch.global/props027/genome_coverage/${ISOLATE}_genomewide_coverage.txt
+
+```
+
+```{bash, per_base_coverage.sh, eval = FALSE}
+#Provides Per base coverage
+
+#!/bin/bash
+#SBATCH --time=10:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=20g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e pb_coverage.e
+#SBATCH -o pb_coverage.o
+
+module load bedtools/2.29.2
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /scratch.global/props027/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+bedtools genomecov -d -ibam /scratch.global/props027/fixmate_sorted_bam/${ISOLATE}_30MAPQ_RG_fixmate_sorted.bam > /scratch.global/props027/base_coverage/${ISOLATE}_perbase_coverage.txt
+```
+
+```{bash, variant calling reference}
+#!/bin/bash
+#SBATCH --time=10:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=20g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e variant_sd.e
+#SBATCH -o variant_sd.o
+
+module load samtools/1.9
+
+samtools faidx /home/hirschc3/props027/GCA_002873125_genomic.fna
+
+```
+
+##Created symlinks to different populations
+```{bash, sym links, eval = FALSE}
+#!/bin/bash
+#SBATCH --time 8:00:00
+#SBATCH --ntasks=2
+#SBATCH --mem=12g
+#SBATCH --tmp=12g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e samstat.e
+#SBATCH -o samstat.o
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /home/hirschc3/props027/txt_files/south_africa_pop.txt | cut -f 1)"
+
+
+ln -s /scratch.global/props027/bam_files/markdup_bam/${ISOLATE}_markdup.bam /scratch.global/props027/bam_files/sa_markdup/${ISOLATE}_markdup.bam
+ln -s /scratch.global/props027/bam_files/markdup_bam/${ISOLATE}_markdup.bai /scratch.global/props027/bam_files/sa_markdup/${ISOLATE}_markdup.bai
+
+# in addition they were split up into many more folders to test why Freebayes would not function
+
+#16-1
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /scratch.global/props027/txt_files/sa_16_1.txt | cut -f 1)"
+
+
+ln -s /scratch.global/props027/bam_files/sa_markdup/${ISOLATE}_markdup.bam /scratch.global/props027/bam_files/sa_markdup/sa16_2_bam/${ISOLATE}_markdup.bam
+ln -s /scratch.global/props027/bam_files/sa_markdup/${ISOLATE}_markdup.bai /scratch.global/props027/bam_files/sa_markdup/sa16_2_bam/${ISOLATE}_markdup.bai
+
+#16-2
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /scratch.global/props027/txt_files/sa_16_2.txt | cut -f 1)"
+
+
+ln -s /scratch.global/props027/bam_files/sa_markdup/${ISOLATE}_markdup.bam /scratch.global/props027/bam_files/sa_markdup/sa16_2_bam/${ISOLATE}_markdup.bam
+ln -s /scratch.global/props027/bam_files/sa_markdup/${ISOLATE}_markdup.bai /scratch.global/props027/bam_files/sa_markdup/sa16_2_bam/${ISOLATE}_markdup.bai
+
+```
+
+```{bash, variant calling reads}
+#!/bin/bash
+#SBATCH --time=10:30:00
+#SBATCH --ntasks=1
+#SBATCH --mem=20g
+#SBATCH --tmp=2g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e variant.e
+#SBATCH -o variant.o
+
+module load samtools/1.9
+
+samtools faidx /home/hirschc3/props027/GCA_002873125_genomic.fna
+
+```
+
+```{bash, genome wide coverage, eval = FALSE}
+#!/bin/bash
+#SBATCH --time 10:00:00
+#SBATCH --ntasks=1
+#SBATCH --mem=20g
+#SBATCH --tmp=6g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e  gc_northern.e
+#SBATCH -o gc_northern.o
+
+module load bedtools/2.29.2
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /home/hirschc3/props027/txt_files/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+
+bedtools genomecov -ibam /scratch.global/props027/bam_files/markdup_bam/${ISOLATE}_markdup.bam > /home/hirschc3/props027/genome_coverage/${ISOLATE}_genomewide_coverage.txt
+
+```
+
+
+```{bash, per base coverage, eval = FALSE}
+#!/bin/bash
+#SBATCH --time 8:00:00
+#SBATCH --ntasks=2
+#SBATCH --mem=12g
+#SBATCH --tmp=12g
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=props027@umn.edu
+#SBATCH -e per_base.e
+#SBATCH -o per_base.o
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /home/hirschc3/props027/txt_files/sample_biglist_for_trimmomatic.txt | cut -f 1)"
+
+
+module load bedtools/2.29.2
+
+
+bedtools genomecov -d /scratch.global/props027/bam_files/markdup_bam/${ISOLATE}_markdup.bam > /home/hirschc3/props027/genome_coverage/${ISOLATE}_perbase_coverage.txt
+
+```

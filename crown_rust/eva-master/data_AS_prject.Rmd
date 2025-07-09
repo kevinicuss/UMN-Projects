@@ -1,0 +1,39 @@
+---
+title: "applied_biostats"
+author: "Kevin"
+date: "2/9/2022"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(ggplot2)
+library(tidyverse)
+library(GGally)
+library(ggforce)
+library(ggpubr)
+library(ggrepel)
+library(ggsci)
+library(ggthemes)
+
+```
+
+
+```{r }
+corn_data <- read_tsv("/Users/propst/Documents/GitHub/Kevin/PlantCV/pipeline/output/h3_h7_physical_data.txt")
+head(corn_data)
+tibble(corn_data)
+```
+
+```{r, eval=TRUE}
+corn_data <- corn_data%>%
+  group_by(plot)
+
+corn_data <- corn_data %>%
+  summarise()
+corn_graph <- ggplot(corn_data, aes(x = height, y = width, color = experiment))+
+  geom_point() + 
+  geom_abline(show.legend = TRUE) +
+  facet_grid(vars(treatment))
+corn_graph
+```

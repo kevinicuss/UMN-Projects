@@ -1,0 +1,1099 @@
+---
+title: "MPGI Redo"
+author: "Eva Henningsen"
+date: "8/17/2020"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Get reads from NCBI
+
+```{bash get list, eval = FALSE}
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/SRR_numbers.txt))
+for f in ${LIST[@]}; do echo wget -r -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/${f} /scratch.global/henni164; done
+```
+
+
+```{bash get SRR, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=3:00:00,nodes=1:ppn=1,mem=10gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N get_SRR
+
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692653 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692650 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692655 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692652 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692657 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692654 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692651 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692656 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692649 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692648 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692633 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692634 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692631 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692632 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692637 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692630 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692635 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692636 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692629 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692614 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692609 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692628 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692615 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692610 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692613 /scratch.global/henni164
+wget -r https://sra-downloadb.be-md.ncbi.nlm.nih.gov/sos2/sra-pub-run-15/SRR7692616/SRR7692616.1 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692611 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692612 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692641 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692638 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692607 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692640 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692645 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692608 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692639 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692644 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692643 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692646 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692621 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692642 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692623 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692622 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692647 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692624 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692619 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692620 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692626 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692658 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692617 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692627 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692625 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692618 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692606 /scratch.global/henni164
+wget -r https://sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/SRR7692659 /scratch.global/henni164
+
+```
+
+# Unpack SRR
+
+```{bash unpack MPGI SRR, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=3:00:00,nodes=1:ppn=1,mem=10gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N unpack_SRR
+
+module load sratoolkit/2.8.2
+
+fastq-dump --split-files /home/hirschc3/henni164/sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/*
+
+```
+
+# Move fastq files to wheat and brachy folders
+
+```{bash make move list, eval = FALSE}
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/BD21_numbers.txt))
+for f in ${LIST[@]}; do echo "mv /home/hirschc3/henni164/sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/"${f}"_* /scratch.global/henni164/MPGI_brachy"; done
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/wheat_numbers.txt))
+for f in ${LIST[@]}; do echo "mv /home/hirschc3/henni164/sra-download.ncbi.nlm.nih.gov/traces/sra69/SRR/007512/"${f}"_* /scratch.global/henni164/MPGI_wheat"; done
+```
+
+```{bash move fastq, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=3:00:00,nodes=1:ppn=1,mem=10gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N move_fastq
+
+#move brachy
+mv /home/hirschc3/henni164/SRR7692643_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692646_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692621_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692642_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692623_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692622_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692647_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692624_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692619_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692620_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692626_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692658_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692617_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692627_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692625_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692618_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692606_* /scratch.global/henni164/MPGI_brachy
+mv /home/hirschc3/henni164/SRR7692659_* /scratch.global/henni164/MPGI_brachy
+
+# move wheat
+mv /home/hirschc3/henni164/SRR7692653_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692650_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692655_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692652_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692657_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692654_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692651_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692656_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692649_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692648_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692633_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692634_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692631_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692632_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692637_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692630_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692635_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692636_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692629_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692614_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692609_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692628_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692615_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692610_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692613_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692616_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692611_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692612_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692641_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692638_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692607_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692640_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692645_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692608_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692639_* /scratch.global/henni164/MPGI_wheat
+mv /home/hirschc3/henni164/SRR7692644_* /scratch.global/henni164/MPGI_wheat
+
+```
+
+# Fastq reads quickly
+## wheat
+```{bash fastq wheat reads, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=0:30:00,nodes=1:ppn=1,mem=2gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N fastqc 
+
+#qsub -t 1-36 -v LIST=wheat_numbers.txt fastqc_wheat.pbs
+
+
+module load fastqc/0.11.8
+cd /scratch.global/henni164/
+
+SRR="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+fastqc -o /scratch.global/henni164/MPGI_fastqc --noextract -f fastq /scratch.global/henni164/MPGI_wheat/${SRR}_1.fastq
+fastqc -o /scratch.global/henni164/MPGI_fastqc --noextract -f fastq /scratch.global/henni164/MPGI_wheat/${SRR}_2.fastq
+
+```
+
+## brachy
+```{bash fastq brachy reads, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=0:30:00,nodes=1:ppn=1,mem=2gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N fastqc 
+
+#qsub -t 1-18 -v LIST=BD21_numbers.txt fastqc_brachy.pbs
+
+
+module load fastqc/0.11.8
+cd /scratch.global/henni164/
+
+SRR="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+fastqc -o /scratch.global/henni164/MPGI_fastqc --noextract -f fastq /scratch.global/henni164/MPGI_brachy/${SRR}_1.fastq
+fastqc -o /scratch.global/henni164/MPGI_fastqc --noextract -f fastq /scratch.global/henni164/MPGI_brachy/${SRR}_2.fastq
+```
+
+# Trim reads
+## wheat
+```{bash trim reads wheat, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=0:30:00,nodes=1:ppn=1,mem=2gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N trim_reads
+
+#qsub -t 1-36 -v LIST=wheat_numbers.txt fastqc_wheat.pbs
+
+module load cutadapt/1.18
+
+SRR="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+cutadapt --pair-filter=any -m 40 -q 30 --quality-base=33 -o /scratch.global/henni164/MPGI_wheat/trimmed/${SRR}_1_trim.fastq -p /scratch.global/henni164/MPGI_wheat/trimmed/${SRR}_2_trim.fastq /scratch.global/henni164/MPGI_wheat/${SRR}_1.fastq /scratch.global/henni164/MPGI_wheat/${SRR}_2.fastq
+```
+
+```{bash trim manual 1 sample, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=0:30:00,nodes=1:ppn=1,mem=2gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N trim_reads_special
+
+module load cutadapt/1.18
+
+cutadapt --pair-filter=any -m 40 -q 30 --quality-base=33 -o /scratch.global/henni164/MPGI_wheat/trimmed/SRR7692616.1_1_trim.fastq -p /scratch.global/henni164/MPGI_wheat/trimmed/SRR7692616.1_2_trim.fastq /scratch.global/henni164/MPGI_wheat/SRR7692616.1_1.fastq /scratch.global/henni164/MPGI_wheat/SRR7692616.1_2.fastq
+```
+
+## brachy
+```{bash trim reads bd21, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=0:30:00,nodes=1:ppn=1,mem=2gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N trim_reads
+
+#qsub -t 1-18 -v LIST=BD21_numbers.txt fastqc.pbs
+
+module load cutadapt/1.18
+
+SRR="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+cutadapt --pair-filter=any -m 40 -q 30 --quality-base=33 -o /scratch.global/henni164/MPGI_brachy/trimmed/${SRR}_1_trim.fastq -p /scratch.global/henni164/MPGI_brachy/trimmed/${SRR}_2_trim.fastq /scratch.global/henni164/MPGI_brachy/${SRR}_1.fastq /scratch.global/henni164/MPGI_brachy/${SRR}_2.fastq
+```
+
+# Fastqc trimmed reads
+## wheat
+```{bash fastq trimmed wheat, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=0:30:00,nodes=1:ppn=1,mem=2gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N fastqc 
+
+#qsub -t 1-36 -v LIST=wheat_numbers.txt fastqc_wheat.pbs
+
+
+module load fastqc/0.11.8
+cd /scratch.global/henni164/
+
+SRR="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+fastqc -o /scratch.global/henni164/MPGI_fastqc --noextract -f fastq /scratch.global/henni164/MPGI_wheat/trimmed/${SRR}_1_trim.fastq
+fastqc -o /scratch.global/henni164/MPGI_fastqc --noextract -f fastq /scratch.global/henni164/MPGI_wheat/trimmed/${SRR}_2_trim.fastq
+
+```
+
+## brachy
+```{bash fastq trimmed brachy, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=0:30:00,nodes=1:ppn=1,mem=2gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N fastqc 
+
+#qsub -t 1-18 -v LIST=BD21_numbers.txt fastqc_brachy.pbs
+
+
+module load fastqc/0.11.8
+cd /scratch.global/henni164/
+
+SRR="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+fastqc -o /scratch.global/henni164/MPGI_fastqc --noextract -f fastq /scratch.global/henni164/MPGI_brachy/trimmed/${SRR}_1_trim.fastq
+fastqc -o /scratch.global/henni164/MPGI_fastqc --noextract -f fastq /scratch.global/henni164/MPGI_brachy/trimmed/${SRR}_2_trim.fastq
+```
+
+# Map reads to genome
+
+## Wheat
+
+```{bash make wheat index, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=24:00:00,nodes=1:ppn=15,mem=200gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N make_genome_index
+
+module load star/2.5.3a
+
+STAR --runThreadN 15 --limitGenomeGenerateRAM 180000000000 --runMode genomeGenerate --genomeDir /scratch.global/henni164/wheat_genome --genomeFastaFiles /home/hirschc3/henni164/Genomes/iwgsc_refseqv1.0_all_chromosomes/161010_Chinese_Spring_v1.0_pseudomolecules.fasta --sjdbGTFfile /home/hirschc3/henni164/Genomes/IWGSC_v1.1_HC_20170706.gtf --sjdbOverhang 100
+```
+
+```{bash map wheat, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=24:00:00,nodes=1:ppn=15,mem=250gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N map_wheat
+
+#qsub -t 1-36 -v LIST=wheat_numbers.txt map_wheat.pbs
+
+SRR="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+module load star/2.5.3a
+
+STAR --runThreadN 15 --twopassMode Basic --outSAMmapqUnique 20 --outFileNamePrefix /scratch.global/henni164/wheat_mapped/${SRR} --genomeDir /scratch.global/henni164/wheat_genome --readFilesIn /scratch.global/henni164/MPGI_wheat/trimmed/${SRR}_1_trim.fastq /scratch.global/henni164/MPGI_wheat/trimmed/${SRR}_2_trim.fastq
+```
+
+## Brachy
+
+```{bash convert gff3 to gtf, eval = FALSE}
+gzip -d /home/hirschc3/henni164/Genomes/BdistachyonBd21_3_537_v1.2.gene_exons.gff3.gz
+
+module load cufflinks/2.2.1
+gffread /home/hirschc3/henni164/Genomes/BdistachyonBd21_3_537_v1.2.gene_exons.gff3 -T -o /home/hirschc3/henni164/Genomes/BdistachyonBd21_3_537_v1.2.gene_exons.gtf
+
+```
+
+```{bash make brachy index, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=3:30:00,nodes=1:ppn=4,mem=10gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N make_genome_index
+
+module load star/2.5.3a
+
+STAR --runThreadN 4 --runMode genomeGenerate --genomeDir /scratch.global/henni164/brachy_genome --genomeFastaFiles /home/hirschc3/henni164/Genomes/BdistachyonBd21_3_460_v1.0.fa --sjdbGTFfile /home/hirschc3/henni164/Genomes/BdistachyonBd21_3_537_v1.2.gene_exons.gtf --sjdbOverhang 124
+```
+
+```{bash map brachy, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=1:00:00,nodes=1:ppn=4,mem=10gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N map_brachy
+
+#qsub -t 1-18 -v LIST=BD21_numbers.txt map_brachy.pbs
+
+SRR="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+module load star/2.5.3a
+
+STAR --runThreadN 4 --twopassMode Basic --outFileNamePrefix /scratch.global/henni164/brachy_mapped/${SRR} --genomeDir /scratch.global/henni164/brachy_genome --readFilesIn /scratch.global/henni164/MPGI_brachy/trimmed/${SRR}_1_trim.fastq /scratch.global/henni164/MPGI_brachy/trimmed/${SRR}_2_trim.fastq
+```
+
+# Sort sam files
+```{bash sort wheat sam, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=1:00:00,nodes=1:ppn=4,mem=10gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N sort_wheat
+
+#qsub -t 1-36 -v LIST=wheat_numbers.txt map_wheat.pbs
+
+cd /scratch.global/henni164
+
+SRR="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+module load samtools/1.9
+
+samtools sort -n -T ${SRR}sorted /scratch.global/henni164/wheat_mapped/${SRR}Aligned.out.sam -o /scratch.global/henni164/wheat_mapped/${SRR}_sorted.bam
+```
+
+```{bash sort brachy sam, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=1:00:00,nodes=1:ppn=4,mem=10gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N sort_brachy
+
+#qsub -t 1-18 -v LIST=BD21_numbers.txt map_brachy.pbs
+
+cd /scratch.global/henni164
+
+SRR="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+module load samtools/1.9
+
+samtools sort -n -T ${SRR}sorted /scratch.global/henni164/brachy_mapped/${SRR}Aligned.out.sam -o /scratch.global/henni164/brachy_mapped/${SRR}_sorted.bam
+```
+
+# Get mapping counts with HTseq
+
+```{bash get read counts wheat, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=5:00:00,nodes=1:ppn=1,mem=10gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N count_wheat
+
+#qsub -t 1-36 -v LIST=wheat_numbers.txt map_wheat.pbs
+
+SRR="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+module load htseq/0.11.0
+
+htseq-count -f bam -t mRNA -i Parent -r name -s reverse -m union --nonunique none /scratch.global/henni164/wheat_mapped/${SRR}_sorted.bam /home/hirschc3/henni164/Genomes/IWGSC_v1.1_HC_20170706.gff3
+```
+
+```{bash get read counts brachy, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=1:00:00,nodes=1:ppn=1,mem=10gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N count_brachy
+
+#qsub -t 1-18 -v LIST=BD21_numbers.txt map_brachy.pbs
+
+SRR="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+module load htseq/0.11.0
+
+htseq-count -f bam -t mRNA -i Parent -r name -s reverse -m union --nonunique none /scratch.global/henni164/brachy_mapped/${SRR}_sorted.bam /home/hirschc3/henni164/Genomes/BdistachyonBd21_3_537_v1.2.gene_exons.gff3
+```
+
+# Get DE with DEseq2
+
+```{r wheat DE, eval = FALSE}
+#if (!requireNamespace("BiocManager", quietly = TRUE))
+ # install.packages("BiocManager")
+#BiocManager::install("DESeq2")
+
+library(DESeq2)
+
+wheat_dir <- "/Users/evahenningsen/Documents/MPGI_paper/wheat_counts"
+brachy_dir <- "/Users/evahenningsen/Documents/MPGI_paper/brachy_counts"
+wheat_files <- list.files(wheat_dir)
+brachy_files <- list.files(brachy_dir)
+
+wheat_treatment <- c("Smock2", "Smock2", "Smock2", "Streated2", "Streated2", "Streated2", "Smock4", "Smock4", "Smock4", "Streated4", "Streated4", "Streated4", "Smock6", "Smock6", "Smock6", "Streated6", "Streated6", "Streated6", "Wmock2", "Wmock2", "Wmock2", "Wtreated2", "Wtreated2", "Wtreated2", "Wmock4", "Wmock4", "Wmock4", "Wtreated4", "Wtreated4", "Wtreated4", "Wmock6", "Wmock6", "Wmock6", "Wtreated6", "Wtreated6", "Wtreated6")
+wheat_trt <- c("mock", "mock", "mock", "treated", "treated", "treated", "mock", "mock", "mock", "treated", "treated", "treated", "mock", "mock", "mock", "treated", "treated", "treated", "mock", "mock", "mock", "treated", "treated", "treated", "mock", "mock", "mock", "treated", "treated", "treated", "mock", "mock", "mock", "treated", "treated", "treated")
+wheat_rep <- rep(1:3, 12)
+wheat_day <- c(rep(2, 6), rep(4, 6), rep(6,6), rep(2,6), rep(4,6), rep(6,6))
+wheat_genotype <- c(rep("Sr9b", 18), rep("W2691", 18))
+wheat_condition <- data.frame(wheat_genotype, wheat_day, wheat_rep, wheat_treatment, wheat_trt)
+
+brachy_treatment <- c("mock2", "mock2", "mock2", "treated2", "treated2", "treated2", "mock4", "mock4", "mock4", "treated4", "treated4", "treated4", "mock6", "mock6", "mock6", "treated6", "treated6", "treated6")
+brachy_trt <- c("mock", "mock", "mock", "treated", "treated", "treated", "mock", "mock", "mock", "treated", "treated", "treated", "mock", "mock", "mock", "treated", "treated", "treated")
+brachy_rep <- rep(1:3, 6)
+brachy_day <- c(rep(2,6), rep(4,6), rep(6,6))
+brachy_genotype <- rep("Bd21", 18)
+brachy_condition <- data.frame(brachy_genotype, brachy_day, brachy_rep, brachy_treatment, brachy_trt)
+
+wheat_table <- data.frame(sampleName = wheat_files,
+                          filename = wheat_files,
+                          condition = wheat_condition)
+wheat_table$condition.wheat_treatment <- factor(wheat_table$condition.wheat_treatment)
+wheat_table$condition.wheat_genotype <- factor(wheat_table$condition.wheat_genotype)
+wheat_table$condition.wheat_day <- factor(wheat_table$condition.wheat_day)
+wheat_table$condition.wheat_rep <- factor(wheat_table$condition.wheat_rep)
+wheat_table$condition.wheat_trt <- factor(wheat_table$condition.wheat_trt)
+
+brachy_table <- data.frame(sampleName = brachy_files,
+                          filename = brachy_files,
+                          condition = brachy_condition)
+brachy_table$condition.brachy_treatment <- factor(brachy_table$condition.brachy_treatment)
+brachy_table$condition.brachy_genotype <- factor(brachy_table$condition.brachy_genotype)
+brachy_table$condition.brachy_day <- factor(brachy_table$condition.brachy_day)
+brachy_table$condition.brachy_rep <- factor(brachy_table$condition.brachy_rep)
+brachy_table$condition.brachy_trt <- factor(brachy_table$condition.brachy_trt)
+
+wheat_deseq <- DESeqDataSetFromHTSeqCount(sampleTable = wheat_table,
+                                          directory = wheat_dir,
+                                          design = ~ condition.wheat_rep + condition.wheat_treatment)
+brachy_deseq <- DESeqDataSetFromHTSeqCount(sampleTable = brachy_table,
+                                           directory = brachy_dir,
+                                           design = ~ condition.brachy_rep + condition.brachy_treatment)
+
+wheat_results <- DESeq(wheat_deseq)
+day2_W2691 <- results(wheat_results, contrast = c("condition.wheat_treatment", "Wtreated2", "Wmock2"))
+write.table(as.data.frame(day2_W2691), file = "~/Documents/MPGI_paper/day2_W2691_DEseq.txt", sep = "\t")
+day4_W2691 <- results(wheat_results, contrast = c("condition.wheat_treatment", "Wtreated4", "Wmock4"))
+write.table(as.data.frame(day4_W2691), file = "~/Documents/MPGI_paper/day4_W2691_DEseq.txt", sep = "\t")
+day6_W2691 <- results(wheat_results, contrast = c("condition.wheat_treatment", "Wtreated6", "Wmock6"))
+write.table(as.data.frame(day6_W2691), file = "~/Documents/MPGI_paper/day6_W2691_DEseq.txt", sep = "\t")
+day2_Sr9b <- results(wheat_results, contrast = c("condition.wheat_treatment", "Streated2", "Smock2"))
+write.table(as.data.frame(day2_Sr9b), file = "~/Documents/MPGI_paper/day2_Sr9b_DEseq.txt", sep = "\t")
+day4_Sr9b <- results(wheat_results, contrast = c("condition.wheat_treatment", "Streated4", "Smock4"))
+write.table(as.data.frame(day4_Sr9b), file = "~/Documents/MPGI_paper/day4_Sr9b_DEseq.txt", sep = "\t")
+day6_Sr9b <- results(wheat_results, contrast = c("condition.wheat_treatment", "Streated6", "Smock6"))
+write.table(as.data.frame(day6_Sr9b), file = "~/Documents/MPGI_paper/day6_Sr9b_DEseq.txt", sep = "\t")
+
+brachy_results <- DESeq(brachy_deseq)
+day2_Bd21 <- results(brachy_results, contrast = c("condition.brachy_treatment", "treated2", "mock2"))
+write.table(as.data.frame(day2_Bd21), file = "~/Documents/MPGI_paper/day2_Bd21_DEseq.txt", sep = "\t")
+day4_Bd21 <- results(brachy_results, contrast = c("condition.brachy_treatment", "treated4", "mock4"))
+write.table(as.data.frame(day4_Bd21), file = "~/Documents/MPGI_paper/day4_Bd21_DEseq.txt", sep = "\t")
+day6_Bd21 <- results(brachy_results, contrast = c("condition.brachy_treatment", "treated6", "mock6"))
+write.table(as.data.frame(day6_Bd21), file = "~/Documents/MPGI_paper/day6_Bd21_DEseq.txt", sep = "\t")
+
+
+wheat_results1 <- estimateSizeFactors(wheat_results)
+my_wheat_counts <- as.data.frame(counts(wheat_results, normalized = TRUE))
+write.table(my_wheat_counts, file = "~/Documents/MPGI_paper/EH_wheat_counts_normalized.txt", sep = "\t")
+
+my_wheat_cor <- cor(na.omit(my_wheat_counts))
+my_wheat_dist <- as.dist((1-my_wheat_cor)/2)
+plot(hclust(my_wheat_dist))  
+
+brachy_results1 <- estimateSizeFactors(brachy_results)
+my_brachy_counts <- as.data.frame(counts(brachy_results), normalized = TRUE)
+write.table(my_brachy_counts, file = "~/Documents/MPGI_paper/EH_brachy_counts_normalized.txt", sep = "\t")
+
+my_brachy_cor <- cor(na.omit(my_brachy_counts))
+my_brachy_dist <- as.dist((1-my_brachy_cor)/2)
+plot(hclust(my_brachy_dist))
+
+my_wheat_pca <- prcomp(my_wheat_counts, center = TRUE, scale = TRUE)
+my_wheat_pca_dat <- as.data.frame(my_wheat_pca$rotation)
+my_wheat_pca_dat$genotype <- c(rep("Sr9b",18), rep("W2691", 18))
+my_wheat_pca_dat$day <- c(rep(2,6), rep(4,6), rep(6,6),rep(2,6), rep(4,6), rep(6,6))
+my_wheat_pca_dat$trt <- c(rep("mock",3), rep("treated",3), rep("mock",3), rep("treated",3), rep("mock",3), rep("treated",3), rep("mock",3), rep("treated",3), rep("mock",3), rep("treated",3), rep("mock",3), rep("treated",3))
+my_wheat_pca_dat$day <- factor(my_wheat_pca_dat$day)
+
+ggplot(data = my_wheat_pca_dat, aes(x = PC1, y = PC2, shape = trt, color = genotype)) +
+  geom_point()
+```
+
+# Mapping to GOslim
+
+```{bash map GOslim wheat, eval = FALSE}
+/Users/evahenningsen/owltools/OWLtools-Runner/target/owltools go.obo --gaf 3_IWGSC_v1.1_HC.cleaned.gaf --map2slim --subset goslim_plant --write-gaf wheat1.1_gslim.gaf
+```
+
+```{bash map GOslim brachy, eval = FALSE}
+/Users/evahenningsen/owltools/OWLtools-Runner/target/owltools go.obo --gaf bd21_1.2_fake.gaf --map2slim --subset goslim_plant --write-gaf brachy1.2_gslim.gaf
+```
+
+# Get full GOs from UGRI information
+```{bash get gene lines, eval = FALSE}
+grep 'gene' all_gos.gff3 > all_gos_gene.gff3
+awk -F\t '{print $9}' all_gos_gene.gff3 > all_gos_closer.gff3
+grep 'Go=' all_gos_closer.gff3 > all_gos_real.gff3
+grep -o 'ID=[^;]*' all_gos_real.gff3 > tmp_names.txt
+grep -o 'Go=[^;]*' all_gos_real.gff3 > tmp_gos.txt  
+paste -d"\t" tmp_names.txt tmp_gos.txt > FULL_GO_NEW_AND_IMPROVED.txt
+```
+
+# Get list of up + downregulated DE genes, get go info, and format correctly
+
+```{bash filter DE data, eval = FALSE}
+# for upregulated genes
+awk -F\t '{if($3 >= 1.5 && $6 < 0.05) print $1}' filename > outputfilename
+#for downregulated genes
+awk -F\t '{if($3 <= -1.5 && $6 < 0.05) print $1}' filename > outputfilename
+
+# +/- 1.5 log2fc cutoff
+
+awk -F\t '{if($3 >= 1.5 && $6 < 0.05) print $1}' day2_Bd21_DEseq.txt > day2_Bd21_up_DE_1.5.txt
+awk -F\t '{if($3 >= 1.5 && $6 < 0.05) print $1}' day4_Bd21_DEseq.txt > day4_Bd21_up_DE_1.5.txt
+awk -F\t '{if($3 >= 1.5 && $6 < 0.05) print $1}' day6_Bd21_DEseq.txt > day6_Bd21_up_DE_1.5.txt
+awk -F\t '{if($3 >= 1.5 && $6 < 0.05) print $1}' day2_Sr9b_DEseq.txt > day2_Sr9b_up_DE_1.5.txt
+awk -F\t '{if($3 >= 1.5 && $6 < 0.05) print $1}' day4_Sr9b_DEseq.txt > day4_Sr9b_up_DE_1.5.txt
+awk -F\t '{if($3 >= 1.5 && $6 < 0.05) print $1}' day6_Sr9b_DEseq.txt > day6_Sr9b_up_DE_1.5.txt
+awk -F\t '{if($3 >= 1.5 && $6 < 0.05) print $1}' day2_W2691_DEseq.txt > day2_W2691_up_DE_1.5.txt
+awk -F\t '{if($3 >= 1.5 && $6 < 0.05) print $1}' day4_W2691_DEseq.txt > day4_W2691_up_DE_1.5.txt
+awk -F\t '{if($3 >= 1.5 && $6 < 0.05) print $1}' day6_W2691_DEseq.txt > day6_W2691_up_DE_1.5.txt
+
+awk -F\t '{if($3 <= -1.5 && $6 < 0.05) print $1}' day2_Bd21_DEseq.txt > day2_Bd21_down_DE_1.5.txt
+awk -F\t '{if($3 <= -1.5 && $6 < 0.05) print $1}' day4_Bd21_DEseq.txt > day4_Bd21_down_DE_1.5.txt
+awk -F\t '{if($3 <= -1.5 && $6 < 0.05) print $1}' day6_Bd21_DEseq.txt > day6_Bd21_down_DE_1.5.txt
+awk -F\t '{if($3 <= -1.5 && $6 < 0.05) print $1}' day2_Sr9b_DEseq.txt > day2_Sr9b_down_DE_1.5.txt
+awk -F\t '{if($3 <= -1.5 && $6 < 0.05) print $1}' day4_Sr9b_DEseq.txt > day4_Sr9b_down_DE_1.5.txt
+awk -F\t '{if($3 <= -1.5 && $6 < 0.05) print $1}' day6_Sr9b_DEseq.txt > day6_Sr9b_down_DE_1.5.txt
+awk -F\t '{if($3 <= -1.5 && $6 < 0.05) print $1}' day2_W2691_DEseq.txt > day2_W2691_down_DE_1.5.txt
+awk -F\t '{if($3 <= -1.5 && $6 < 0.05) print $1}' day4_W2691_DEseq.txt > day4_W2691_down_DE_1.5.txt
+awk -F\t '{if($3 <= -1.5 && $6 < 0.05) print $1}' day6_W2691_DEseq.txt > day6_W2691_down_DE_1.5.txt
+
+
+
+
+```
+
+```{bash remove duplicate gaf lines, eval = FALSE}
+sort wheat1.1_gslim.gaf | uniq > wheat_1.1_gslim_unique.gaf
+
+sort brachy1.2_gslim.gaf | uniq > brachy1.2_gslim_unique.gaf
+```
+
+## FULL GO
+```{bash get full go terms, eval = FALSE}
+perl add_go_to_DE.pl --in day2_Bd21_up_DE_1.5.txt --go_term brachy_full_gos.txt --out day2_Bd21_up_DE_GO_FULL.txt
+perl add_go_to_DE.pl --in day4_Bd21_up_DE_1.5.txt --go_term brachy_full_gos.txt --out day4_Bd21_up_DE_GO_FULL.txt
+perl add_go_to_DE.pl --in day6_Bd21_up_DE_1.5.txt --go_term brachy_full_gos.txt --out day6_Bd21_up_DE_GO_FULL.txt
+
+perl add_go_to_DE.pl --in day2_Bd21_down_DE_1.5.txt --go_term brachy_full_gos.txt --out day2_Bd21_down_DE_GO_FULL.txt
+perl add_go_to_DE.pl --in day4_Bd21_down_DE_1.5.txt --go_term brachy_full_gos.txt --out day4_Bd21_down_DE_GO_FULL.txt
+perl add_go_to_DE.pl --in day6_Bd21_down_DE_1.5.txt --go_term brachy_full_gos.txt --out day6_Bd21_down_DE_GO_FULL.txt
+
+perl add_go_to_DE.pl --in day2_Sr9b_down_DE_1.5.txt --go_term FULL_GO_NEW_AND_IMPROVED.txt --out day2_Sr9b_down_DE_GO_FULL.txt
+perl add_go_to_DE.pl --in day4_Sr9b_down_DE_1.5.txt --go_term FULL_GO_NEW_AND_IMPROVED.txt --out day4_Sr9b_down_DE_GO_FULL.txt
+perl add_go_to_DE.pl --in day6_Sr9b_down_DE_1.5.txt --go_term FULL_GO_NEW_AND_IMPROVED.txt --out day6_Sr9b_down_DE_GO_FULL.txt
+
+perl add_go_to_DE.pl --in day2_Sr9b_up_DE_1.5.txt --go_term FULL_GO_NEW_AND_IMPROVED.txt --out day2_Sr9b_up_DE_GO_FULL.txt
+perl add_go_to_DE.pl --in day4_Sr9b_up_DE_1.5.txt --go_term FULL_GO_NEW_AND_IMPROVED.txt --out day4_Sr9b_up_DE_GO_FULL.txt
+perl add_go_to_DE.pl --in day6_Sr9b_up_DE_1.5.txt --go_term FULL_GO_NEW_AND_IMPROVED.txt --out day6_Sr9b_up_DE_GO_FULL.txt
+
+perl add_go_to_DE.pl --in day2_W2691_up_DE_1.5.txt --go_term FULL_GO_NEW_AND_IMPROVED.txt --out day2_W2691_up_DE_GO_FULL.txt
+perl add_go_to_DE.pl --in day4_W2691_up_DE_1.5.txt --go_term FULL_GO_NEW_AND_IMPROVED.txt --out day4_W2691_up_DE_GO_FULL.txt
+perl add_go_to_DE.pl --in day6_W2691_up_DE_1.5.txt --go_term FULL_GO_NEW_AND_IMPROVED.txt --out day6_W2691_up_DE_GO_FULL.txt
+
+perl add_go_to_DE.pl --in day2_W2691_down_DE_1.5.txt --go_term FULL_GO_NEW_AND_IMPROVED.txt --out day2_W2691_down_DE_GO_FULL.txt
+perl add_go_to_DE.pl --in day4_W2691_down_DE_1.5.txt --go_term FULL_GO_NEW_AND_IMPROVED.txt --out day4_W2691_down_DE_GO_FULL.txt
+perl add_go_to_DE.pl --in day6_W2691_down_DE_1.5.txt --go_term FULL_GO_NEW_AND_IMPROVED.txt --out day6_W2691_down_DE_GO_FULL.txt
+```
+
+```{bash get files into final format for full GO enrichment analysis}
+perl goterm_separation_space.pl --in day2_Bd21_up_DE_GO_FULL.txt --out filtered_DE_bd21-3_2dpi_0.05_1.5_up_names_GO.csv
+perl goterm_separation_space.pl --in day4_Bd21_up_DE_GO_FULL.txt --out filtered_DE_bd21-3_4dpi_0.05_1.5_up_names_GO.csv
+perl goterm_separation_space.pl --in day6_Bd21_up_DE_GO_FULL.txt --out filtered_DE_bd21-3_6dpi_0.05_1.5_up_names_GO.csv
+
+perl goterm_separation_space.pl --in day2_Bd21_down_DE_GO_FULL.txt --out filtered_DE_bd21-3_2dpi_0.05_1.5_down_names_GO.csv
+perl goterm_separation_space.pl --in day4_Bd21_down_DE_GO_FULL.txt --out filtered_DE_bd21-3_4dpi_0.05_1.5_down_names_GO.csv
+perl goterm_separation_space.pl --in day6_Bd21_down_DE_GO_FULL.txt --out filtered_DE_bd21-3_6dpi_0.05_1.5_down_names_GO.csv
+
+perl goterm_separation_space.pl --in day2_Sr9b_up_DE_GO_FULL.txt --out filtered_DE_sr9b_2dpi_0.05_1.5_up_names_GO.csv
+perl goterm_separation_space.pl --in day4_Sr9b_up_DE_GO_FULL.txt --out filtered_DE_sr9b_4dpi_0.05_1.5_up_names_GO.csv
+perl goterm_separation_space.pl --in day6_Sr9b_up_DE_GO_FULL.txt --out filtered_DE_sr9b_6dpi_0.05_1.5_up_names_GO.csv
+
+perl goterm_separation_space.pl --in day2_Sr9b_down_DE_GO_FULL.txt --out filtered_DE_sr9b_2dpi_0.05_1.5_down_names_GO.csv
+perl goterm_separation_space.pl --in day4_Sr9b_down_DE_GO_FULL.txt --out filtered_DE_sr9b_4dpi_0.05_1.5_down_names_GO.csv
+perl goterm_separation_space.pl --in day6_Sr9b_down_DE_GO_FULL.txt --out filtered_DE_sr9b_6dpi_0.05_1.5_down_names_GO.csv
+
+perl goterm_separation_space.pl --in day2_W2691_down_DE_GO_FULL.txt --out filtered_DE_w2691_2dpi_0.05_1.5_down_names_GO.csv
+perl goterm_separation_space.pl --in day4_W2691_down_DE_GO_FULL.txt --out filtered_DE_w2691_4dpi_0.05_1.5_down_names_GO.csv
+perl goterm_separation_space.pl --in day6_W2691_down_DE_GO_FULL.txt --out filtered_DE_w2691_6dpi_0.05_1.5_down_names_GO.csv
+
+perl goterm_separation_space.pl --in day2_W2691_up_DE_GO_FULL.txt --out filtered_DE_w2691_2dpi_0.05_1.5_up_names_GO.csv
+perl goterm_separation_space.pl --in day4_W2691_up_DE_GO_FULL.txt --out filtered_DE_w2691_4dpi_0.05_1.5_up_names_GO.csv
+perl goterm_separation_space.pl --in day6_W2691_up_DE_GO_FULL.txt --out filtered_DE_w2691_6dpi_0.05_1.5_up_names_GO.csv
+```
+
+## GOSLIM
+```{bash get goslim terms, eval = FALSE}
+perl add_go_to_DE.pl --in day2_Bd21_up_DE_1.5.txt --go_term brachy_goslims.txt --out day2_Bd21_up_DE_GOSLIM_fixed2.txt
+perl add_go_to_DE.pl --in day4_Bd21_up_DE_1.5.txt --go_term brachy_goslims.txt --out day4_Bd21_up_DE_GOSLIM_fixed2.txt
+perl add_go_to_DE.pl --in day6_Bd21_up_DE_1.5.txt --go_term brachy_goslims.txt --out day6_Bd21_up_DE_GOSLIM_fixed2.txt
+
+perl add_go_to_DE.pl --in day2_Bd21_down_DE_1.5.txt --go_term brachy_goslims.txt --out day2_Bd21_down_DE_GOSLIM_fixed2.txt
+perl add_go_to_DE.pl --in day4_Bd21_down_DE_1.5.txt --go_term brachy_goslims.txt --out day4_Bd21_down_DE_GOSLIM_fixed2.txt
+perl add_go_to_DE.pl --in day6_Bd21_down_DE_1.5.txt --go_term brachy_goslims.txt --out day6_Bd21_down_DE_GOSLIM_fixed2.txt
+
+perl add_go_to_DE.pl --in day2_Sr9b_down_DE_1.5.txt --go_term wheat_goslims.txt --out day2_Sr9b_down_DE_GOSLIM_fixed2.txt
+perl add_go_to_DE.pl --in day4_Sr9b_down_DE_1.5.txt --go_term wheat_goslims.txt --out day4_Sr9b_down_DE_GOSLIM_fixed2.txt
+perl add_go_to_DE.pl --in day6_Sr9b_down_DE_1.5.txt --go_term wheat_goslims.txt --out day6_Sr9b_down_DE_GOSLIM_fixed2.txt
+
+perl add_go_to_DE.pl --in day2_Sr9b_up_DE_1.5.txt --go_term wheat_goslims.txt --out day2_Sr9b_up_DE_GOSLIM_fixed2.txt
+perl add_go_to_DE.pl --in day4_Sr9b_up_DE_1.5.txt --go_term wheat_goslims.txt --out day4_Sr9b_up_DE_GOSLIM_fixed2.txt
+perl add_go_to_DE.pl --in day6_Sr9b_up_DE_1.5.txt --go_term wheat_goslims.txt --out day6_Sr9b_up_DE_GOSLIM_fixed2.txt
+
+perl add_go_to_DE.pl --in day2_W2691_up_DE_1.5.txt --go_term wheat_goslims.txt --out day2_W2691_up_DE_GOSLIM_fixed2.txt
+perl add_go_to_DE.pl --in day4_W2691_up_DE_1.5.txt --go_term wheat_goslims.txt --out day4_W2691_up_DE_GOSLIM_fixed2.txt
+perl add_go_to_DE.pl --in day6_W2691_up_DE_1.5.txt --go_term wheat_goslims.txt --out day6_W2691_up_DE_GOSLIM_fixed2.txt
+
+perl add_go_to_DE.pl --in day2_W2691_down_DE_1.5.txt --go_term wheat_goslims.txt --out day2_W2691_down_DE_GOSLIM_fixed2.txt
+perl add_go_to_DE.pl --in day4_W2691_down_DE_1.5.txt --go_term wheat_goslims.txt --out day4_W2691_down_DE_GOSLIM_fixed2.txt
+perl add_go_to_DE.pl --in day6_W2691_down_DE_1.5.txt --go_term wheat_goslims.txt --out day6_W2691_down_DE_GOSLIM_fixed2.txt
+```
+
+```{bash get files into final format for GOslim enrichment analysis}
+perl goterm_separation_comma.pl --in day2_Bd21_up_DE_GOSLIM_fixed2.txt --out filtered_DE_bd21-3_2dpi_0.05_1.5_up_names_GOSLIM_fixed2.csv
+perl goterm_separation_comma.pl --in day4_Bd21_up_DE_GOSLIM_fixed2.txt --out filtered_DE_bd21-3_4dpi_0.05_1.5_up_names_GOSLIM_fixed2.csv
+perl goterm_separation_comma.pl --in day6_Bd21_up_DE_GOSLIM_fixed2.txt --out filtered_DE_bd21-3_6dpi_0.05_1.5_up_names_GOSLIM_fixed2.csv
+
+perl goterm_separation_comma.pl --in day2_Bd21_down_DE_GOSLIM_fixed2.txt --out filtered_DE_bd21-3_2dpi_0.05_1.5_down_names_GOSLIM_fixed2.csv
+perl goterm_separation_comma.pl --in day4_Bd21_down_DE_GOSLIM_fixed2.txt --out filtered_DE_bd21-3_4dpi_0.05_1.5_down_names_GOSLIM_fixed2.csv
+perl goterm_separation_comma.pl --in day6_Bd21_down_DE_GOSLIM_fixed2.txt --out filtered_DE_bd21-3_6dpi_0.05_1.5_down_names_GOSLIM_fixed2.csv
+
+perl goterm_separation_comma.pl --in day2_Sr9b_up_DE_GOSLIM_fixed2.txt --out filtered_DE_sr9b_2dpi_0.05_1.5_up_names_GOSLIM_fixed2.csv
+perl goterm_separation_comma.pl --in day4_Sr9b_up_DE_GOSLIM_fixed2.txt --out filtered_DE_sr9b_4dpi_0.05_1.5_up_names_GOSLIM_fixed2.csv
+perl goterm_separation_comma.pl --in day6_Sr9b_up_DE_GOSLIM_fixed2.txt --out filtered_DE_sr9b_6dpi_0.05_1.5_up_names_GOSLIM_fixed2.csv
+
+perl goterm_separation_comma.pl --in day2_Sr9b_down_DE_GOSLIM_fixed2.txt --out filtered_DE_sr9b_2dpi_0.05_1.5_down_names_GOSLIM_fixed2.csv
+perl goterm_separation_comma.pl --in day4_Sr9b_down_DE_GOSLIM_fixed2.txt --out filtered_DE_sr9b_4dpi_0.05_1.5_down_names_GOSLIM_fixed2.csv
+perl goterm_separation_comma.pl --in day6_Sr9b_down_DE_GOSLIM_fixed2.txt --out filtered_DE_sr9b_6dpi_0.05_1.5_down_names_GOSLIM_fixed2.csv
+
+perl goterm_separation_comma.pl --in day2_W2691_down_DE_GOSLIM_fixed2.txt --out filtered_DE_w2691_2dpi_0.05_1.5_down_names_GOSLIM_fixed2.csv
+perl goterm_separation_comma.pl --in day4_W2691_down_DE_GOSLIM_fixed2.txt --out filtered_DE_w2691_4dpi_0.05_1.5_down_names_GOSLIM_fixed2.csv
+perl goterm_separation_comma.pl --in day6_W2691_down_DE_GOSLIM_fixed2.txt --out filtered_DE_w2691_6dpi_0.05_1.5_down_names_GOSLIM_fixed2.csv
+
+perl goterm_separation_comma.pl --in day2_W2691_up_DE_GOSLIM_fixed2.txt --out filtered_DE_w2691_2dpi_0.05_1.5_up_names_GOSLIM_fixed2.csv
+perl goterm_separation_comma.pl --in day4_W2691_up_DE_GOSLIM_fixed2.txt --out filtered_DE_w2691_4dpi_0.05_1.5_up_names_GOSLIM_fixed2.csv
+perl goterm_separation_comma.pl --in day6_W2691_up_DE_GOSLIM_fixed2.txt --out filtered_DE_w2691_6dpi_0.05_1.5_up_names_GOSLIM_fixed2.csv
+```
+
+# Re-running orthofinder
+
+## Get longest transcripts
+```{perl wheat rep longest, eval = FALSE}
+#! /usr/bin/perl -w
+
+# wheat_rep_longest.pl
+
+# This script will take a wheat peptide fasta file and determine and retain only the longest peptide for each locus in the output file
+
+# Cory Hirsch
+# August 16 2017
+
+use strict;
+use Getopt::Long();
+use Bio::SeqIO;
+
+my $usage = "\nUsage: $0 --pep_in <peptide seq file> --rep_out <longest representative peptide output file> --help <help on usage of script>\n\n";
+
+my ($pep_in, $rep_out, $help);
+
+Getopt::Long::GetOptions('pep_in=s' => \$pep_in,
+             'rep_out=s' => \$rep_out,
+             'h|help' => \$help
+            );
+
+if (defined($help)) {
+    die $usage;
+}
+
+# Use Bioperl module to call in sequences
+my $inseq = Bio::SeqIO->new(
+                -file   => "<$pep_in",
+                -format => 'Fasta',
+               );
+
+my %longest;
+my $short_id;
+# Call in each sequence in the file 
+while (my $seq = $inseq->next_seq) {
+    # Get the sequence identifier, the sequence, the length of the sequence, and the description
+    my $id = $seq->display_id;
+    my $sequence = $seq->seq;
+    my $len = $seq->length();
+    my $desc = $seq->desc();
+    print "$id\t$desc\n";
+
+    # get rid of transcript id from sequence identifier
+    if ($id =~ /^Traes/) {
+        $id =~ /(Traes\w+)\.\d+/;
+        $short_id = $1;
+        print "$short_id\n";
+    }
+    
+    # Retain information for longest transcript in the hash
+    # gene -> chr, start, stop, length, sequence
+    if (exists $longest{$short_id}) {
+        my $hash_length = $longest{$short_id}{'LENGTH'};
+        if ($hash_length < $len) {
+            $longest{$short_id}{'LENGTH'} = $len;
+            $longest{$short_id}{'SEQ'} = $sequence;
+            $longest{$short_id}{'GENE'} = $id;
+        }
+    }
+    if (! (exists $longest{$short_id}) ) {
+        $longest{$short_id}{'LENGTH'} = $len;
+        $longest{$short_id}{'SEQ'} = $sequence;
+        $longest{$short_id}{'GENE'} = $id;
+    }
+}
+
+# Open Bioperl for longetst transcript output file
+my $seqout = Bio::SeqIO->new(
+                 -file   => ">$rep_out",
+                 -format => 'Fasta',
+                );
+
+foreach my $key (keys %longest) {
+    my $seq = Bio::Seq->new(
+                            -seq => $longest{$key}{'SEQ'},
+                            -id  => $longest{$key}{'GENE'},
+                            );
+    $seqout->write_seq($seq);
+}
+
+exit;
+
+```
+
+## Remove stop codon period
+```{perl remove stop codon, eval = FALSE}
+use strict;
+use Getopt::Long();
+
+my $usage = "\nUsage: $0 --in <input fasta file> --out <Output file> --help <help on usage of script>\n\n";
+
+my ($in, $out, $help);
+
+Getopt::Long::GetOptions('in=s' => \$in,
+                         'out=s' => \$out,
+                         'h|help' => \$help
+                         );
+
+if (defined($help)) {
+    die $usage;
+}
+if (!defined($in)) {
+    die $usage;
+}
+if (-e $out) {
+    die "\nOutput file $out already exists\n\n";
+}
+
+open (my $in_fh, '<', $in) || die "\nCan't open $in\n\n";
+open (my $out_fh, '>', $out) || die "\nCan't open $out\n\n";
+
+while(my $line = <$in_fh>) {
+	chomp $line;
+
+	if ($line =~ /^\>/) {
+		print $out_fh "$line\n";
+		} else {
+			$line =~ tr/\.//d;
+			print $out_fh "$line\n";
+		}
+}
+close $in_fh;
+close $out_fh;
+
+exit;
+```
+
+```{bash make symlink, eval = FALSE}
+ln -s /home/hirschc3/henni164/wheat_v1.1_longest_fixed.fasta /scratch.global/henni164/fastas/wheat_v1.1_longest_fixed.fasta
+```
+
+## Re-run orthofinder
+```{bash run orthofinder, eval = FALSE}
+#PBS -l walltime=96:00:00,nodes=1:ppn=24,mem=62gb
+#PBS -o /scratch.global/henni164
+#PBS -e /scratch.global/henni164
+#PBS -V
+#PBS -N orthofinder
+#PBS -r n
+#PBS -M henni164@umn.edu
+
+# qsub /scratch.global/henni164/orthofinder.sh
+
+# load modules
+module load python2/2.7.12_anaconda4.2
+module load mcl/10.201
+module load ncbi_blast+/2.6.0
+module load mafft/7.305
+module load fasttree/2.1.8
+module load fastme/2.1.5
+
+cd 
+# Run orthofinder
+/home/hirschc3/henni164/software/OrthoFinder/orthofinder -f /scratch.global/henni164/fastas/ -t 24
+
+```
+
+```{bash copy ortho results to home, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=3:30:00,nodes=1:ppn=1,mem=10gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N move files
+
+cp -r /scratch.global/henni164/fastas/OrthoFinder/Results_Aug17 /home/hirschc3/henni164
+```
+
+
+# Figure 3
+
+## Extract genes of interest and expression data
+
+### wheat
+```{bash get wheat int, eval = FALSE}
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/MPGI_paper/wheat_interesting.txt))
+for i in ${LIST[@]}; do grep -e "$i" wheat_counts_fpkm.txt >> wheat_interesting_FPKM.txt; done
+```
+
+### brachy
+```{bash get brachy int, eval = FALSE}
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/MPGI_paper/brachy_interesting.txt))
+for i in ${LIST[@]}; do grep -e "$i" brachy_counts_fpkm.txt >> brachy_interesting_FPKM.txt; done
+```
+
+# Figure 4
+
+## get genes associated with orthogroups
+```{bash find gene names, eval = FALSE}
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/MPGI_paper/Figure_4/Orthogroups_of_interest.txt))
+for i in ${LIST[@]}; do grep "$i" /Users/evahenningsen/Documents/MPGI_paper/all_orthogroups_long.txt >> genes_of_interest_8.txt; done
+```
+
+
+## Get sequences associated with genes of interest
+
+```{bash get wheat seq, eval = FALSE}
+LIST=($(cut -f 2 /Users/evahenningsen/Documents/MPGI_paper/Figure_4/genes_of_interest_8.txt))
+for i in ${LIST[@]}; do awk -v seq="$i" -v RS='>' '$0 ~ seq {print RS $0}' all_genes.fa >> all_phylo_sequences.txt; done
+```
+
+
+
+## Separate into orthogroup lists
+
+```{bash separate, eval = FALSE}
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/MPGI_paper/Figure_4/AGD2_interest.txt))
+for i in ${LIST[@]}; do awk -v seq="$i" -v RS='>' '$0 ~ seq {print RS $0}' all_phylo_sequences.txt >> AGD2_sequences.txt; done
+
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/MPGI_paper/BI1_list.txt))
+for i in ${LIST[@]}; do awk -v seq="$i" -v RS='>' '$0 ~ seq {print RS $0}' all_phylo_sequences.txt >> BI1_sequences.txt; done
+
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/MPGI_paper/DMR6_list.txt))
+for i in ${LIST[@]}; do awk -v seq="$i" -v RS='>' '$0 ~ seq {print RS $0}' all_phylo_sequences.txt >> DMR6_sequences.txt; done
+
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/MPGI_paper/DND1_list.txt))
+for i in ${LIST[@]}; do awk -v seq="$i" -v RS='>' '$0 ~ seq {print RS $0}' all_phylo_sequences.txt >> DND1_sequences.txt; done
+
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/MPGI_paper/Figure_4/FAH1_interest.txt))
+for i in ${LIST[@]}; do awk -v seq="$i" -v RS='>' '$0 ~ seq {print RS $0}' all_phylo_sequences.txt >> FAH1_sequences.txt; done
+
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/MPGI_paper/Figure_4/IBR3_interest.txt))
+for i in ${LIST[@]}; do awk -v seq="$i" -v RS='>' '$0 ~ seq {print RS $0}' all_phylo_sequences.txt >> IBR3_sequences.txt; done
+
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/MPGI_paper/VAD1_list.txt))
+for i in ${LIST[@]}; do awk -v seq="$i" -v RS='>' '$0 ~ seq {print RS $0}' all_phylo_sequences.txt >> VAD1_sequences.txt; done
+
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/MPGI_paper/Figure_4/WRKY25_interest.txt))
+for i in ${LIST[@]}; do awk -v seq="$i" -v RS='>' '$0 ~ seq {print RS $0}' all_phylo_sequences.txt >> WRKY25_sequences.txt; done
+```
+
+# Remake Table S1
+
+## get uniqe alignment counts - brachy
+```{bash count alignments wheat, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N manual_QC
+
+module load samtools/1.9
+
+cd /scratch.global/henni164
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+samtools view -c -q 20 /scratch.global/henni164/brachy_mapped/${ISOLATE}_sorted.bam > /scratch.global/henni164/${ISOLATE}_unique_mapped.txt
+
+```
+
+
+## get unique alignment counts - wheat
+```{bash count alignments wheat, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N manual_QC
+
+module load samtools/1.9
+
+cd /scratch.global/henni164
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+#All reads:
+samtools view -c -q 20 /scratch.global/henni164/wheat_mapped/${ISOLATE}_sorted.bam > /scratch.global/henni164/${ISOLATE}_unique_mapped.txt
+```
+
+## get reads mapped - brachy
+
+```{bash count brachy reads, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N manual_QC
+
+module load samtools/1.9
+
+cd /scratch.global/henni164
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+samtools view -c -F 0x100 /scratch.global/henni164/brachy_mapped/${ISOLATE}_sorted.bam > /scratch.global/henni164/${ISOLATE}_reads_mapped.txt
+```
+
+## get reads mapped - wheat
+
+```{bash count wheat reads, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N manual_QC
+
+module load samtools/1.9
+
+cd /scratch.global/henni164
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+samtools view -c -F 0x100 /scratch.global/henni164/wheat_mapped/${ISOLATE}_sorted.bam > /scratch.global/henni164/${ISOLATE}_reads_mapped.txt
+```
+
+
+## Concatenate results in a convenient way
+
+```{bash cat results, eval = FALSE}
+awk '{print FILENAME "\t" $0}' V* >> all_all_reads_mapped.txt
+```
+
+# checking S genes
+```{bash checking S genes, eval = FALSE}
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/MPGI_paper/S_gene_list.txt))
+
+for i in ${LIST[@]}; do grep $i all_orthogroups_long.txt >> S_gene_orthogroups_all.txt; done
+
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/MPGI_paper/S_gene_orthogroups_all.txt))
+
+for i in ${LIST[@]}; do grep $i all_orthogroups_long.txt >> S_gene_full_orthogroups.txt; done
+
+LIST=($(cut -f 1 /Users/evahenningsen/Documents/MPGI_paper/S_gene_list.txt))
+
+for i in ${LIST[@]}; do grep $i S_gene_full_orthogroups.txt >> S_genes_that_qualify.txt; done
+```
+
+## getting gene of interest lists
+```{bash getting gene of interet list, eval = FALSE}
+LIST=($(cut -f 2 /Users/evahenningsen/Documents/MPGI_paper/S_gene_full_orthogroups.txt))
+
+for i in ${LIST[@]}; do grep $i wheat_counts_fpkm.txt >> wheat_interesting_fpkm.txt; done
+
+for i in ${LIST[@]}; do grep $i brachy_counts_fpkm.txt >> brachy_interesting_fpkm.txt; done
+```
+
+# Figure 5
+
+```{bash interest clusters, eval = FALSE}
+LIST=($(cut -f 2 /Users/evahenningsen/Documents/MPGI_paper/Figure_5/genes_of_interest_8.txt))
+
+for i in ${LIST[@]}; do grep $i network_clusters.SR_brachy_2.csv >> brachy_interest_clusters.txt; done
+
+for i in ${LIST[@]}; do grep $i network_clusters.SR_W2691_2.csv >> W2691_interest_clusters.txt; done
+
+for i in ${LIST[@]}; do grep $i network_clusters.SR_Sr9b_2.csv >> Sr9b_interest_clusters.txt; done
+```
+
+```{bash split files, eval = FALSE}
+awk -F\t '{print>$3}' brachy_networks_longgo.txt
+awk -F\t '{print>$3}' W2691_networks_longgo.txt
+awk -F\t '{print>$3}' Sr9b_networks_longgo.txt
+```
+
+# Table S4
+```{bash made s4, eval = FALSE}
+awk '{print $0, "Bd21-3"}' coexpr_scores_network.SR_brachy_2.txt > brachy_big_network.txt
+awk '{print $0, "W2691"}' coexpr_scores_network.SR_W2691_2.txt > W2691_big_network.txt
+awk '{print $0, "Bd21-3"}' coexpr_scores_network.SR_Sr9b_2.txt > Sr9b_big_network.txt
+
+cat W2691_big_network.txt Sr9b_big_network.txt brachy_big_network.txt > Table_S4.txt
+```
+
+# Table S5
+```{bash made s5, eval = FALSE}
+sed 's/./TRAESCS&/' Table_S5.txt > Table_s5_w_traes.txt
+sed 's/\(TRAESCS[0-9]*\t\)/\1TRAESCS/g' Table_s5_w_traes.txt > Table_s5_traes_done.txt
+sed 's,\(TRAESCS[0-9]\)1,\1A,g' Table_S5_almost_done.txt > Table_s5_a_done.txt
+sed 's,\(TRAESCS[0-9]\)2,\1B,g' Table_S5_a_done.txt > Table_s5_b_done.txt
+sed 's,\(TRAESCS[0-9]\)3,\1C,g' Table_s5_b_done.txt > Table_s5_c_done.txt
+sed 's,\(TRAESCS[0-9]\)5,\1U,g' Table_s5_c_done.txt > Table_S5_complete.txt
+
+```
+
+# Table SX(3) for single-gene orthogroups
+```{bash extract lines, eval = FALSE}
+sed -n '29422,59188p;59189q' Orthogroups.txt > Table_SX3.txt
+```

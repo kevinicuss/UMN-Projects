@@ -1,0 +1,24 @@
+## Task Array for Puccinia reads That I ran to perform fastqc on pucc_sym_links
+
+This script was used in /scratch.global/props027 on MSI and the outp
+
+sbatch --array 1-362 pucc_task_array.sh
+
+#!/bin/bash -l
+#SBATCH -N 1
+#SBATCH -n 1
+#SBATCH --time=0:30:00
+#SBATCH -o /scratch.global/props027/raw_reads.o
+#SBATCH -e /scratch.global/props027/raw_reads.e
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=propst027@umn.edu
+#SBATCH --mem=2g
+
+
+module load fastqc/0.11.8
+cd /scratch.global/props027/pucc_sym_links/puccinia_coronata_reads/
+
+ISOLATE="$(/bin/sed -n ${SLURM_ARRAY_TASK_ID}p /home/hirschc3/props027/sample_list.txt | cut -f 1)"
+
+fastqc -o /scratch.global/props027/pucc_fastqc --noextract -f fastq /scratch.global/props027/pucc_sym_links/puccinia_coronata_reads/${ISOLATE}
+

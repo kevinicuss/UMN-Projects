@@ -1,0 +1,131 @@
+---
+title: "week_14_interactive_plots"
+author: "Kevin"
+date: "12/8/2021"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+interactive plots
+
+```{r}
+library(plotly)
+library(ggplot2)
+```
+
+```{r}
+data<-read.delim("/Users/propst/Downloads/course_content-master 6/week14/week14_height.txt")
+str(data)
+```
+
+```{r}
+plot_ly(data =data, x= ~Day, y=~Trait)
+
+#color by genotype
+
+plot_ly(data, x = ~Day, y = ~Trait, color = ~Genotype)
+```
+
+
+
+```{r}
+plot_ly(data, x = ~Day, y = ~Trait, color = ~Genotype)%>%
+  layout(yaxis = list(title = "Plant Height (Pixels)"))
+```
+
+```{r}
+pal <- c(#044375, #D8321E)
+  
+plot_ly(data, x=~Day, y=~Trait, color = ~Genotype, type = "scatter", mode = "markers", 
+        colors = pal, 
+        opacity= 0.25,
+        marker = list(size=10))%>%
+        layout(yaxis = list(title = "Plant Height (Pixels)"))
+
+        
+```
+
+```{r}
+#pal <- c(#044375, #D8321E)
+
+plot_ly(data, x=~jitter(Day), y=~Trait, color = ~Genotype, type = "scatter", mode = "lines+markers",
+        #colors = pal, 
+        opacity= 0.25,
+        marker = list(size=10),
+        text = ~paste("Genotype: ", Genotype, '<br>Day:', '<br>Height:', Trait),
+        hoverinfo = "text")%>%
+        layout(yaxis = list(title = "Plant Height (Pixels)"),
+        xaxis = list(title = "Day"))
+
+        
+```
+
+```{r}
+plot_ly(data, x = ~Day, y = ~Trait, color = ~Genotype, type = "box")%>%
+
+# Add points with trace
+
+add_trace(x=~jitter(Day), y =~ Trait, color =~Genotype, type = "scatter",
+mode = "markers")
+```
+```{r}
+#plotly -> ggplot
+
+
+```
+
+```{r}
+library(gganimate)
+library(gifski)
+
+p <- ggplot(data, aes(x=Day, y=Trait, color=Genotype)) +
+    geom_jitter(width=0.2, height=0.1, size=3) +
+    ylab("Plant Height (pixels)") +
+    scale_x_continuous(breaks=c(6,8,10,12,14,16,18,20,22)) +
+    theme_minimal()
+p
+
+animate(p + 
+          ggtitle("Genotype: {closeset state}",
+          transition_states(Day,
+                            transition_length = 2,
+                            state_length = 1),
+        renderer = gifski_renderer())
+
+```
+
+```{r}
+d2 <- read.delim("/Users/propst/Downloads/course_content-master 6/week14/week14_height2.txt")
+
+str(d2)
+
+p <- ggplot(d2, aes(x=Day, y=Trait, color=Treatment)) +
+    geom_point() +
+    ylab("Plant Height (pixels)") +
+    scale_x_continuous(breaks=c(6,8,10,12,14,16,18,20,22)) +
+    theme_minimal()
+
+p
+
+animate(p + 
+          transition_reveal(Day), height = 600, width = 1000,
+        res = 180,
+        renderer = gifski_renderer())
+
+
+animate(p + geom_line()+
+          geom_point(aes(group = seq_along(Day))),
+        facet_wrap((~d2$Treatment))
+          transition_reveal(Day),
+          
+        renderer = gifski_renderer())
+
+anim_save("~/Desktop/tmp.gif",
+          animation = animate(p + geom_line()+
+                        geom_point(aes(group = seq_along(Day))),
+                        facet_wrap((~d2$Treatment)),
+                        transition_reveal(Day),
+                      renderer = gifski_renderer())
+```

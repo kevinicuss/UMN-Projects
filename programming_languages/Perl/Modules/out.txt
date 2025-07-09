@@ -1,7 +1,0 @@
-Unique A's: 0
-Unique B's: 0
-Unique C's: 1
-A and B pairs: 1
-A and C pairs: 0
-B and C pairs: 0
-ABC matches: 8

@@ -1,0 +1,1304 @@
+16IL75-3_S49 mapped paired reads -> TOTAL READS:
+43874028
+16IL75-3_S49 mapped paired reads -> >=60 quality filter:
+26686247
+16IL75-3_S49 mapped paired reads -> not unmapped or multimapped:
+33834452
+16IL75-3_S49 mapped paired reads -> good reads:
+30965041
+16MN100-2_S61 mapped paired reads -> TOTAL READS:
+45460763
+16MN100-2_S61 mapped paired reads -> >=60 quality filter:
+26748700
+16MN100-2_S61 mapped paired reads -> not unmapped or multimapped:
+33975202
+16MN100-2_S61 mapped paired reads -> good reads:
+31044327
+16MN101-1_S62 mapped paired reads -> TOTAL READS:
+38495999
+16MN101-1_S62 mapped paired reads -> >=60 quality filter:
+23033027
+16MN101-1_S62 mapped paired reads -> not unmapped or multimapped:
+29289062
+16MN101-1_S62 mapped paired reads -> good reads:
+26744184
+16MN102-1_S63 mapped paired reads -> TOTAL READS:
+46562856
+16MN102-1_S63 mapped paired reads -> >=60 quality filter:
+28544003
+16MN102-1_S63 mapped paired reads -> not unmapped or multimapped:
+36326872
+16MN102-1_S63 mapped paired reads -> good reads:
+33201218
+16MN102-3_S64 mapped paired reads -> TOTAL READS:
+44288736
+16MN102-3_S64 mapped paired reads -> >=60 quality filter:
+26723449
+16MN102-3_S64 mapped paired reads -> not unmapped or multimapped:
+33875118
+16MN102-3_S64 mapped paired reads -> good reads:
+31002046
+16MN105-1_S65 mapped paired reads -> TOTAL READS:
+41523042
+16MN105-1_S65 mapped paired reads -> >=60 quality filter:
+24736577
+16MN105-1_S65 mapped paired reads -> not unmapped or multimapped:
+31525374
+16MN105-1_S65 mapped paired reads -> good reads:
+28779455
+16MN106-3_S66 mapped paired reads -> TOTAL READS:
+46244275
+16MN106-3_S66 mapped paired reads -> >=60 quality filter:
+28286215
+16MN106-3_S66 mapped paired reads -> not unmapped or multimapped:
+35721275
+16MN106-3_S66 mapped paired reads -> good reads:
+32764797
+16MN107-1_S67 mapped paired reads -> TOTAL READS:
+45003251
+16MN107-1_S67 mapped paired reads -> >=60 quality filter:
+27343312
+16MN107-1_S67 mapped paired reads -> not unmapped or multimapped:
+34650665
+16MN107-1_S67 mapped paired reads -> good reads:
+31669271
+16MN107-3_S68 mapped paired reads -> TOTAL READS:
+46073178
+16MN107-3_S68 mapped paired reads -> >=60 quality filter:
+27923182
+16MN107-3_S68 mapped paired reads -> not unmapped or multimapped:
+35422808
+16MN107-3_S68 mapped paired reads -> good reads:
+32368019
+16MN110-1_S69 mapped paired reads -> TOTAL READS:
+39742249
+16MN110-1_S69 mapped paired reads -> >=60 quality filter:
+24547863
+16MN110-1_S69 mapped paired reads -> not unmapped or multimapped:
+31249587
+16MN110-1_S69 mapped paired reads -> good reads:
+28554361
+16MN110-2_S70 mapped paired reads -> TOTAL READS:
+42853965
+16MN110-2_S70 mapped paired reads -> >=60 quality filter:
+25781186
+16MN110-2_S70 mapped paired reads -> not unmapped or multimapped:
+32723760
+16MN110-2_S70 mapped paired reads -> good reads:
+29932553
+16MN118-2_S71 mapped paired reads -> TOTAL READS:
+49925305
+16MN118-2_S71 mapped paired reads -> >=60 quality filter:
+29859083
+16MN118-2_S71 mapped paired reads -> not unmapped or multimapped:
+38016214
+16MN118-2_S71 mapped paired reads -> good reads:
+34748107
+16MN119-1_S72 mapped paired reads -> TOTAL READS:
+45094010
+16MN119-1_S72 mapped paired reads -> >=60 quality filter:
+23791244
+16MN119-1_S72 mapped paired reads -> not unmapped or multimapped:
+30154903
+16MN119-1_S72 mapped paired reads -> good reads:
+27611640
+16MN121-2_S73 mapped paired reads -> TOTAL READS:
+50756110
+16MN121-2_S73 mapped paired reads -> >=60 quality filter:
+30664005
+16MN121-2_S73 mapped paired reads -> not unmapped or multimapped:
+38980196
+16MN121-2_S73 mapped paired reads -> good reads:
+35592345
+16MN84-1_S50 mapped paired reads -> TOTAL READS:
+48300014
+16MN84-1_S50 mapped paired reads -> >=60 quality filter:
+29204648
+16MN84-1_S50 mapped paired reads -> not unmapped or multimapped:
+36993541
+16MN84-1_S50 mapped paired reads -> good reads:
+33863378
+16MN85-1_S51 mapped paired reads -> TOTAL READS:
+45314862
+16MN85-1_S51 mapped paired reads -> >=60 quality filter:
+27244958
+16MN85-1_S51 mapped paired reads -> not unmapped or multimapped:
+34625894
+16MN85-1_S51 mapped paired reads -> good reads:
+31611445
+16MN88-3_S52 mapped paired reads -> TOTAL READS:
+41698863
+16MN88-3_S52 mapped paired reads -> >=60 quality filter:
+24353492
+16MN88-3_S52 mapped paired reads -> not unmapped or multimapped:
+31013858
+16MN88-3_S52 mapped paired reads -> good reads:
+28311534
+16MN90-2_S161 mapped paired reads -> TOTAL READS:
+45487023
+16MN90-2_S161 mapped paired reads -> >=60 quality filter:
+27269365
+16MN90-2_S161 mapped paired reads -> not unmapped or multimapped:
+34523507
+16MN90-2_S161 mapped paired reads -> good reads:
+31598693
+16MN93-1_S53 mapped paired reads -> TOTAL READS:
+51614592
+16MN93-1_S53 mapped paired reads -> >=60 quality filter:
+31534401
+16MN93-1_S53 mapped paired reads -> not unmapped or multimapped:
+39896119
+16MN93-1_S53 mapped paired reads -> good reads:
+36519162
+16MN93-2_S54 mapped paired reads -> TOTAL READS:
+46913741
+16MN93-2_S54 mapped paired reads -> >=60 quality filter:
+28588876
+16MN93-2_S54 mapped paired reads -> not unmapped or multimapped:
+36203686
+16MN93-2_S54 mapped paired reads -> good reads:
+33138577
+16MN94-1_S55 mapped paired reads -> TOTAL READS:
+46117898
+16MN94-1_S55 mapped paired reads -> >=60 quality filter:
+27848849
+16MN94-1_S55 mapped paired reads -> not unmapped or multimapped:
+35358462
+16MN94-1_S55 mapped paired reads -> good reads:
+32323939
+16MN94-2_S56 mapped paired reads -> TOTAL READS:
+40494998
+16MN94-2_S56 mapped paired reads -> >=60 quality filter:
+24287962
+16MN94-2_S56 mapped paired reads -> not unmapped or multimapped:
+30756667
+16MN94-2_S56 mapped paired reads -> good reads:
+28134484
+16MN98-2_S57 mapped paired reads -> TOTAL READS:
+36713875
+16MN98-2_S57 mapped paired reads -> >=60 quality filter:
+22079629
+16MN98-2_S57 mapped paired reads -> not unmapped or multimapped:
+27921272
+16MN98-2_S57 mapped paired reads -> good reads:
+25577287
+16MN98-3_S162 mapped paired reads -> TOTAL READS:
+40328831
+16MN98-3_S162 mapped paired reads -> >=60 quality filter:
+21557941
+16MN98-3_S162 mapped paired reads -> not unmapped or multimapped:
+27185027
+16MN98-3_S162 mapped paired reads -> good reads:
+24900753
+16MN99-1_S58 mapped paired reads -> TOTAL READS:
+50075943
+16MN99-1_S58 mapped paired reads -> >=60 quality filter:
+30041010
+16MN99-1_S58 mapped paired reads -> not unmapped or multimapped:
+37963404
+16MN99-1_S58 mapped paired reads -> good reads:
+34766523
+16MN99-2_S59 mapped paired reads -> TOTAL READS:
+45078295
+16MN99-2_S59 mapped paired reads -> >=60 quality filter:
+26354617
+16MN99-2_S59 mapped paired reads -> not unmapped or multimapped:
+33485340
+16MN99-2_S59 mapped paired reads -> good reads:
+30583242
+16MN99-3_S60 mapped paired reads -> TOTAL READS:
+35668567
+16MN99-3_S60 mapped paired reads -> >=60 quality filter:
+21461924
+16MN99-3_S60 mapped paired reads -> not unmapped or multimapped:
+27162096
+16MN99-3_S60 mapped paired reads -> good reads:
+24871333
+16SD69-1_S74 mapped paired reads -> TOTAL READS:
+43180238
+16SD69-1_S74 mapped paired reads -> >=60 quality filter:
+26169560
+16SD69-1_S74 mapped paired reads -> not unmapped or multimapped:
+33262257
+16SD69-1_S74 mapped paired reads -> good reads:
+30394274
+16SD74-2_S157 mapped paired reads -> TOTAL READS:
+49542685
+16SD74-2_S157 mapped paired reads -> >=60 quality filter:
+29919070
+16SD74-2_S157 mapped paired reads -> not unmapped or multimapped:
+37835283
+16SD74-2_S157 mapped paired reads -> good reads:
+34675610
+16WI76-1_S158 mapped paired reads -> TOTAL READS:
+48244625
+16WI76-1_S158 mapped paired reads -> >=60 quality filter:
+29089029
+16WI76-1_S158 mapped paired reads -> not unmapped or multimapped:
+36704556
+16WI76-1_S158 mapped paired reads -> good reads:
+33591042
+17AR69-3_S124 mapped paired reads -> TOTAL READS:
+49904312
+17AR69-3_S124 mapped paired reads -> >=60 quality filter:
+28554012
+17AR69-3_S124 mapped paired reads -> not unmapped or multimapped:
+36220002
+17AR69-3_S124 mapped paired reads -> good reads:
+33145672
+17FL16-1_S121 mapped paired reads -> TOTAL READS:
+56085288
+17FL16-1_S121 mapped paired reads -> >=60 quality filter:
+25344996
+17FL16-1_S121 mapped paired reads -> not unmapped or multimapped:
+32683305
+17FL16-1_S121 mapped paired reads -> good reads:
+29624084
+17FL20-1_S125 mapped paired reads -> TOTAL READS:
+55011346
+17FL20-1_S125 mapped paired reads -> >=60 quality filter:
+30964187
+17FL20-1_S125 mapped paired reads -> not unmapped or multimapped:
+39516593
+17FL20-1_S125 mapped paired reads -> good reads:
+36134155
+17FL20-2_S115 mapped paired reads -> TOTAL READS:
+47811969
+17FL20-2_S115 mapped paired reads -> >=60 quality filter:
+26342781
+17FL20-2_S115 mapped paired reads -> not unmapped or multimapped:
+33208590
+17FL20-2_S115 mapped paired reads -> good reads:
+30446610
+17FL20-3_S105 mapped paired reads -> TOTAL READS:
+49836817
+17FL20-3_S105 mapped paired reads -> >=60 quality filter:
+26132538
+17FL20-3_S105 mapped paired reads -> not unmapped or multimapped:
+33074512
+17FL20-3_S105 mapped paired reads -> good reads:
+30278619
+17FL21-2_S114 mapped paired reads -> TOTAL READS:
+50750556
+17FL21-2_S114 mapped paired reads -> >=60 quality filter:
+28167418
+17FL21-2_S114 mapped paired reads -> not unmapped or multimapped:
+35945523
+17FL21-2_S114 mapped paired reads -> good reads:
+32789585
+17FL22-2_S117 mapped paired reads -> TOTAL READS:
+46663368
+17FL22-2_S117 mapped paired reads -> >=60 quality filter:
+27288197
+17FL22-2_S117 mapped paired reads -> not unmapped or multimapped:
+34542597
+17FL22-2_S117 mapped paired reads -> good reads:
+31595590
+17FL23-1_S118 mapped paired reads -> TOTAL READS:
+54985498
+17FL23-1_S118 mapped paired reads -> >=60 quality filter:
+29178201
+17FL23-1_S118 mapped paired reads -> not unmapped or multimapped:
+37263405
+17FL23-1_S118 mapped paired reads -> good reads:
+33960910
+17FL23-2_S112 mapped paired reads -> TOTAL READS:
+44798550
+17FL23-2_S112 mapped paired reads -> >=60 quality filter:
+25750141
+17FL23-2_S112 mapped paired reads -> not unmapped or multimapped:
+32843411
+17FL23-2_S112 mapped paired reads -> good reads:
+29955072
+17FL24-2_S107 mapped paired reads -> TOTAL READS:
+49218734
+17FL24-2_S107 mapped paired reads -> >=60 quality filter:
+26685757
+17FL24-2_S107 mapped paired reads -> not unmapped or multimapped:
+33940092
+17FL24-2_S107 mapped paired reads -> good reads:
+30986004
+17FL26-3_S126 mapped paired reads -> TOTAL READS:
+45940768
+17FL26-3_S126 mapped paired reads -> >=60 quality filter:
+26236701
+17FL26-3_S126 mapped paired reads -> not unmapped or multimapped:
+33492108
+17FL26-3_S126 mapped paired reads -> good reads:
+30524663
+17IA105-1_S130 mapped paired reads -> TOTAL READS:
+62167399
+17IA105-1_S130 mapped paired reads -> >=60 quality filter:
+33726284
+17IA105-1_S130 mapped paired reads -> not unmapped or multimapped:
+42932607
+17IA105-1_S130 mapped paired reads -> good reads:
+39181116
+17IA106-3_S144 mapped paired reads -> TOTAL READS:
+41409551
+17IA106-3_S144 mapped paired reads -> >=60 quality filter:
+24711292
+17IA106-3_S144 mapped paired reads -> not unmapped or multimapped:
+31394912
+17IA106-3_S144 mapped paired reads -> good reads:
+28672689
+17IA108-2_S135 mapped paired reads -> TOTAL READS:
+50223766
+17IA108-2_S135 mapped paired reads -> >=60 quality filter:
+29102033
+17IA108-2_S135 mapped paired reads -> not unmapped or multimapped:
+36855090
+17IA108-2_S135 mapped paired reads -> good reads:
+33687667
+17IA109-3_S139 mapped paired reads -> TOTAL READS:
+45465733
+17IA109-3_S139 mapped paired reads -> >=60 quality filter:
+23863046
+17IA109-3_S139 mapped paired reads -> not unmapped or multimapped:
+30210704
+17IA109-3_S139 mapped paired reads -> good reads:
+27625356
+17IA111-3_S146 mapped paired reads -> TOTAL READS:
+42788304
+17IA111-3_S146 mapped paired reads -> >=60 quality filter:
+25253842
+17IA111-3_S146 mapped paired reads -> not unmapped or multimapped:
+31818501
+17IA111-3_S146 mapped paired reads -> good reads:
+29166950
+17IA116-1_S143 mapped paired reads -> TOTAL READS:
+46336154
+17IA116-1_S143 mapped paired reads -> >=60 quality filter:
+27065721
+17IA116-1_S143 mapped paired reads -> not unmapped or multimapped:
+34123828
+17IA116-1_S143 mapped paired reads -> good reads:
+31244388
+17IL75-3_S141 mapped paired reads -> TOTAL READS:
+46735999
+17IL75-3_S141 mapped paired reads -> >=60 quality filter:
+27482902
+17IL75-3_S141 mapped paired reads -> not unmapped or multimapped:
+34776523
+17IL75-3_S141 mapped paired reads -> good reads:
+31831747
+17IL76-1_S142 mapped paired reads -> TOTAL READS:
+49539257
+17IL76-1_S142 mapped paired reads -> >=60 quality filter:
+29414635
+17IL76-1_S142 mapped paired reads -> not unmapped or multimapped:
+37251578
+17IL76-1_S142 mapped paired reads -> good reads:
+34099235
+17IL76-3_S147 mapped paired reads -> TOTAL READS:
+45043506
+17IL76-3_S147 mapped paired reads -> >=60 quality filter:
+26533636
+17IL76-3_S147 mapped paired reads -> not unmapped or multimapped:
+33604977
+17IL76-3_S147 mapped paired reads -> good reads:
+30740568
+17LA48-2_S119 mapped paired reads -> TOTAL READS:
+50299443
+17LA48-2_S119 mapped paired reads -> >=60 quality filter:
+29014173
+17LA48-2_S119 mapped paired reads -> not unmapped or multimapped:
+36897875
+17LA48-2_S119 mapped paired reads -> good reads:
+33722343
+17LA49-3_S113 mapped paired reads -> TOTAL READS:
+45051415
+17LA49-3_S113 mapped paired reads -> >=60 quality filter:
+26865553
+17LA49-3_S113 mapped paired reads -> not unmapped or multimapped:
+33858838
+17LA49-3_S113 mapped paired reads -> good reads:
+31033763
+17LA50-2_S128 mapped paired reads -> TOTAL READS:
+52522122
+17LA50-2_S128 mapped paired reads -> >=60 quality filter:
+27705532
+17LA50-2_S128 mapped paired reads -> not unmapped or multimapped:
+35285076
+17LA50-2_S128 mapped paired reads -> good reads:
+32086005
+17LA50-3_S127 mapped paired reads -> TOTAL READS:
+45556273
+17LA50-3_S127 mapped paired reads -> >=60 quality filter:
+26336712
+17LA50-3_S127 mapped paired reads -> not unmapped or multimapped:
+33870336
+17LA50-3_S127 mapped paired reads -> good reads:
+30701081
+17LA67-2_S106 mapped paired reads -> TOTAL READS:
+48085248
+17LA67-2_S106 mapped paired reads -> >=60 quality filter:
+28502176
+17LA67-2_S106 mapped paired reads -> not unmapped or multimapped:
+36129636
+17LA67-2_S106 mapped paired reads -> good reads:
+33039875
+17MN145-1_S137 mapped paired reads -> TOTAL READS:
+58129086
+17MN145-1_S137 mapped paired reads -> >=60 quality filter:
+34384876
+17MN145-1_S137 mapped paired reads -> not unmapped or multimapped:
+43444310
+17MN145-1_S137 mapped paired reads -> good reads:
+39773116
+17MN145-2_S133 mapped paired reads -> TOTAL READS:
+53762347
+17MN145-2_S133 mapped paired reads -> >=60 quality filter:
+31903255
+17MN145-2_S133 mapped paired reads -> not unmapped or multimapped:
+40261999
+17MN145-2_S133 mapped paired reads -> good reads:
+36865535
+17MN146-1_S131 mapped paired reads -> TOTAL READS:
+57386787
+17MN146-1_S131 mapped paired reads -> >=60 quality filter:
+32288037
+17MN146-1_S131 mapped paired reads -> not unmapped or multimapped:
+40931944
+17MN146-1_S131 mapped paired reads -> good reads:
+37417530
+17MN146-2_S132 mapped paired reads -> TOTAL READS:
+44920484
+17MN146-2_S132 mapped paired reads -> >=60 quality filter:
+26946283
+17MN146-2_S132 mapped paired reads -> not unmapped or multimapped:
+34000543
+17MN146-2_S132 mapped paired reads -> good reads:
+31132867
+17MN150-1_S129 mapped paired reads -> TOTAL READS:
+44169351
+17MN150-1_S129 mapped paired reads -> >=60 quality filter:
+27089710
+17MN150-1_S129 mapped paired reads -> not unmapped or multimapped:
+34367130
+17MN150-1_S129 mapped paired reads -> good reads:
+31407081
+17MN150-2_S134 mapped paired reads -> TOTAL READS:
+52129112
+17MN150-2_S134 mapped paired reads -> >=60 quality filter:
+27518021
+17MN150-2_S134 mapped paired reads -> not unmapped or multimapped:
+34864172
+17MN150-2_S134 mapped paired reads -> good reads:
+31880453
+17MN78-2_S149 mapped paired reads -> TOTAL READS:
+53634964
+17MN78-2_S149 mapped paired reads -> >=60 quality filter:
+30220879
+17MN78-2_S149 mapped paired reads -> not unmapped or multimapped:
+38328382
+17MN78-2_S149 mapped paired reads -> good reads:
+35043295
+17MNBT-10_S160 mapped paired reads -> TOTAL READS:
+49731458
+17MNBT-10_S160 mapped paired reads -> >=60 quality filter:
+29635915
+17MNBT-10_S160 mapped paired reads -> not unmapped or multimapped:
+37622265
+17MNBT-10_S160 mapped paired reads -> good reads:
+34343383
+17MNBT-11_S9 mapped paired reads -> TOTAL READS:
+45728490
+17MNBT-11_S9 mapped paired reads -> >=60 quality filter:
+26802415
+17MNBT-11_S9 mapped paired reads -> not unmapped or multimapped:
+33878436
+17MNBT-11_S9 mapped paired reads -> good reads:
+31005264
+17MNBT-12_S10 mapped paired reads -> TOTAL READS:
+51829743
+17MNBT-12_S10 mapped paired reads -> >=60 quality filter:
+30069883
+17MNBT-12_S10 mapped paired reads -> not unmapped or multimapped:
+37762023
+17MNBT-12_S10 mapped paired reads -> good reads:
+34627962
+17MNBT-13_S11 mapped paired reads -> TOTAL READS:
+54731924
+17MNBT-13_S11 mapped paired reads -> >=60 quality filter:
+33447068
+17MNBT-13_S11 mapped paired reads -> not unmapped or multimapped:
+42292901
+17MNBT-13_S11 mapped paired reads -> good reads:
+38732023
+17MNBT-14_S12 mapped paired reads -> TOTAL READS:
+46423770
+17MNBT-14_S12 mapped paired reads -> >=60 quality filter:
+27072168
+17MNBT-14_S12 mapped paired reads -> not unmapped or multimapped:
+34078576
+17MNBT-14_S12 mapped paired reads -> good reads:
+31243722
+17MNBT-15_S13 mapped paired reads -> TOTAL READS:
+43026919
+17MNBT-15_S13 mapped paired reads -> >=60 quality filter:
+25211205
+17MNBT-15_S13 mapped paired reads -> not unmapped or multimapped:
+31866809
+17MNBT-15_S13 mapped paired reads -> good reads:
+29175926
+17MNBT-16_S14 mapped paired reads -> TOTAL READS:
+38864492
+17MNBT-16_S14 mapped paired reads -> >=60 quality filter:
+22850542
+17MNBT-16_S14 mapped paired reads -> not unmapped or multimapped:
+28919864
+17MNBT-16_S14 mapped paired reads -> good reads:
+26457955
+17MNBT-17_S15 mapped paired reads -> TOTAL READS:
+44506628
+17MNBT-17_S15 mapped paired reads -> >=60 quality filter:
+27120256
+17MNBT-17_S15 mapped paired reads -> not unmapped or multimapped:
+34355810
+17MNBT-17_S15 mapped paired reads -> good reads:
+31423337
+17MNBT-18_S16 mapped paired reads -> TOTAL READS:
+43265737
+17MNBT-18_S16 mapped paired reads -> >=60 quality filter:
+26508960
+17MNBT-18_S16 mapped paired reads -> not unmapped or multimapped:
+33586550
+17MNBT-18_S16 mapped paired reads -> good reads:
+30751617
+17MNBT-19_S17 mapped paired reads -> TOTAL READS:
+50825047
+17MNBT-19_S17 mapped paired reads -> >=60 quality filter:
+29730425
+17MNBT-19_S17 mapped paired reads -> not unmapped or multimapped:
+37248132
+17MNBT-19_S17 mapped paired reads -> good reads:
+34221139
+17MNBT-1_S1 mapped paired reads -> TOTAL READS:
+52607010
+17MNBT-1_S1 mapped paired reads -> >=60 quality filter:
+31557006
+17MNBT-1_S1 mapped paired reads -> not unmapped or multimapped:
+39948111
+17MNBT-1_S1 mapped paired reads -> good reads:
+36553449
+17MNBT-20_S18 mapped paired reads -> TOTAL READS:
+52273059
+17MNBT-20_S18 mapped paired reads -> >=60 quality filter:
+29923139
+17MNBT-20_S18 mapped paired reads -> not unmapped or multimapped:
+37646841
+17MNBT-20_S18 mapped paired reads -> good reads:
+34523162
+17MNBT-21_S19 mapped paired reads -> TOTAL READS:
+39027669
+17MNBT-21_S19 mapped paired reads -> >=60 quality filter:
+22981178
+17MNBT-21_S19 mapped paired reads -> not unmapped or multimapped:
+28892901
+17MNBT-21_S19 mapped paired reads -> good reads:
+26492138
+17MNBT-22_S20 mapped paired reads -> TOTAL READS:
+46977616
+17MNBT-22_S20 mapped paired reads -> >=60 quality filter:
+27305005
+17MNBT-22_S20 mapped paired reads -> not unmapped or multimapped:
+34265589
+17MNBT-22_S20 mapped paired reads -> good reads:
+31456252
+17MNBT-23_S21 mapped paired reads -> TOTAL READS:
+41050187
+17MNBT-23_S21 mapped paired reads -> >=60 quality filter:
+23939397
+17MNBT-23_S21 mapped paired reads -> not unmapped or multimapped:
+30115700
+17MNBT-23_S21 mapped paired reads -> good reads:
+27579790
+17MNBT-24_S22 mapped paired reads -> TOTAL READS:
+51961660
+17MNBT-24_S22 mapped paired reads -> >=60 quality filter:
+30943858
+17MNBT-24_S22 mapped paired reads -> not unmapped or multimapped:
+39035497
+17MNBT-24_S22 mapped paired reads -> good reads:
+35729002
+17MNBT-25_S23 mapped paired reads -> TOTAL READS:
+55143599
+17MNBT-25_S23 mapped paired reads -> >=60 quality filter:
+32510297
+17MNBT-25_S23 mapped paired reads -> not unmapped or multimapped:
+41009052
+17MNBT-25_S23 mapped paired reads -> good reads:
+37553825
+17MNBT-2_S2 mapped paired reads -> TOTAL READS:
+50982347
+17MNBT-2_S2 mapped paired reads -> >=60 quality filter:
+30890523
+17MNBT-2_S2 mapped paired reads -> not unmapped or multimapped:
+39192348
+17MNBT-2_S2 mapped paired reads -> good reads:
+35811993
+17MNBT-3_S3 mapped paired reads -> TOTAL READS:
+46285504
+17MNBT-3_S3 mapped paired reads -> >=60 quality filter:
+27878872
+17MNBT-3_S3 mapped paired reads -> not unmapped or multimapped:
+35257633
+17MNBT-3_S3 mapped paired reads -> good reads:
+32253783
+17MNBT-4_S159 mapped paired reads -> TOTAL READS:
+45416026
+17MNBT-4_S159 mapped paired reads -> >=60 quality filter:
+26547934
+17MNBT-4_S159 mapped paired reads -> not unmapped or multimapped:
+33588715
+17MNBT-4_S159 mapped paired reads -> good reads:
+30732060
+17MNBT-5_S4 mapped paired reads -> TOTAL READS:
+50630217
+17MNBT-5_S4 mapped paired reads -> >=60 quality filter:
+29284498
+17MNBT-5_S4 mapped paired reads -> not unmapped or multimapped:
+37069843
+17MNBT-5_S4 mapped paired reads -> good reads:
+33899506
+17MNBT-6_S5 mapped paired reads -> TOTAL READS:
+49937103
+17MNBT-6_S5 mapped paired reads -> >=60 quality filter:
+29664032
+17MNBT-6_S5 mapped paired reads -> not unmapped or multimapped:
+37529999
+17MNBT-6_S5 mapped paired reads -> good reads:
+34339605
+17MNBT-7_S6 mapped paired reads -> TOTAL READS:
+51467058
+17MNBT-7_S6 mapped paired reads -> >=60 quality filter:
+31324904
+17MNBT-7_S6 mapped paired reads -> not unmapped or multimapped:
+39545488
+17MNBT-7_S6 mapped paired reads -> good reads:
+36237906
+17MNBT-8_S7 mapped paired reads -> TOTAL READS:
+48738719
+17MNBT-8_S7 mapped paired reads -> >=60 quality filter:
+29570494
+17MNBT-8_S7 mapped paired reads -> not unmapped or multimapped:
+37561356
+17MNBT-8_S7 mapped paired reads -> good reads:
+34338761
+17MNBT-9_S8 mapped paired reads -> TOTAL READS:
+50460433
+17MNBT-9_S8 mapped paired reads -> >=60 quality filter:
+30064110
+17MNBT-9_S8 mapped paired reads -> not unmapped or multimapped:
+38183330
+17MNBT-9_S8 mapped paired reads -> good reads:
+34877771
+17MS65-1_S120 mapped paired reads -> TOTAL READS:
+43310114
+17MS65-1_S120 mapped paired reads -> >=60 quality filter:
+25670914
+17MS65-1_S120 mapped paired reads -> not unmapped or multimapped:
+32576964
+17MS65-1_S120 mapped paired reads -> good reads:
+29780747
+17MS65-3_S116 mapped paired reads -> TOTAL READS:
+47559461
+17MS65-3_S116 mapped paired reads -> >=60 quality filter:
+25520191
+17MS65-3_S116 mapped paired reads -> not unmapped or multimapped:
+32425899
+17MS65-3_S116 mapped paired reads -> good reads:
+29618015
+17ND156-3_S152 mapped paired reads -> TOTAL READS:
+51305502
+17ND156-3_S152 mapped paired reads -> >=60 quality filter:
+31162414
+17ND156-3_S152 mapped paired reads -> not unmapped or multimapped:
+39362483
+17ND156-3_S152 mapped paired reads -> good reads:
+36039676
+17SD126-1_S150 mapped paired reads -> TOTAL READS:
+50474761
+17SD126-1_S150 mapped paired reads -> >=60 quality filter:
+29715817
+17SD126-1_S150 mapped paired reads -> not unmapped or multimapped:
+37444991
+17SD126-1_S150 mapped paired reads -> good reads:
+34329644
+17SD126-2_S148 mapped paired reads -> TOTAL READS:
+47930930
+17SD126-2_S148 mapped paired reads -> >=60 quality filter:
+28645120
+17SD126-2_S148 mapped paired reads -> not unmapped or multimapped:
+36374963
+17SD126-2_S148 mapped paired reads -> good reads:
+33265656
+17SD126-3_S151 mapped paired reads -> TOTAL READS:
+48997183
+17SD126-3_S151 mapped paired reads -> >=60 quality filter:
+29438066
+17SD126-3_S151 mapped paired reads -> not unmapped or multimapped:
+37373441
+17SD126-3_S151 mapped paired reads -> good reads:
+34130816
+17SD129-3_S153 mapped paired reads -> TOTAL READS:
+49125684
+17SD129-3_S153 mapped paired reads -> >=60 quality filter:
+28392328
+17SD129-3_S153 mapped paired reads -> not unmapped or multimapped:
+36106719
+17SD129-3_S153 mapped paired reads -> good reads:
+32973054
+17SD132-1_S138 mapped paired reads -> TOTAL READS:
+43727431
+17SD132-1_S138 mapped paired reads -> >=60 quality filter:
+25141812
+17SD132-1_S138 mapped paired reads -> not unmapped or multimapped:
+31689889
+17SD132-1_S138 mapped paired reads -> good reads:
+29073705
+17SD133-2_S136 mapped paired reads -> TOTAL READS:
+46823944
+17SD133-2_S136 mapped paired reads -> >=60 quality filter:
+27551425
+17SD133-2_S136 mapped paired reads -> not unmapped or multimapped:
+34816593
+17SD133-2_S136 mapped paired reads -> good reads:
+31885773
+17SD79-2_S145 mapped paired reads -> TOTAL READS:
+62761169
+17SD79-2_S145 mapped paired reads -> >=60 quality filter:
+35764666
+17SD79-2_S145 mapped paired reads -> not unmapped or multimapped:
+45368473
+17SD79-2_S145 mapped paired reads -> good reads:
+41497339
+17SD80-2_S140 mapped paired reads -> TOTAL READS:
+47633520
+17SD80-2_S140 mapped paired reads -> >=60 quality filter:
+26873484
+17SD80-2_S140 mapped paired reads -> not unmapped or multimapped:
+34035441
+17SD80-2_S140 mapped paired reads -> good reads:
+31137838
+17TX12-3_S111 mapped paired reads -> TOTAL READS:
+47603739
+17TX12-3_S111 mapped paired reads -> >=60 quality filter:
+27185167
+17TX12-3_S111 mapped paired reads -> not unmapped or multimapped:
+34879041
+17TX12-3_S111 mapped paired reads -> good reads:
+31649727
+17TX1-2_S108 mapped paired reads -> TOTAL READS:
+42505757
+17TX1-2_S108 mapped paired reads -> >=60 quality filter:
+24847558
+17TX1-2_S108 mapped paired reads -> not unmapped or multimapped:
+31503001
+17TX1-2_S108 mapped paired reads -> good reads:
+28813710
+17TX15-3_S104 mapped paired reads -> TOTAL READS:
+48917054
+17TX15-3_S104 mapped paired reads -> >=60 quality filter:
+28475846
+17TX15-3_S104 mapped paired reads -> not unmapped or multimapped:
+36657524
+17TX15-3_S104 mapped paired reads -> good reads:
+33239909
+17TX44-3_S109 mapped paired reads -> TOTAL READS:
+62506405
+17TX44-3_S109 mapped paired reads -> >=60 quality filter:
+34058185
+17TX44-3_S109 mapped paired reads -> not unmapped or multimapped:
+43704721
+17TX44-3_S109 mapped paired reads -> good reads:
+39655366
+17TX59-2_S110 mapped paired reads -> TOTAL READS:
+49326382
+17TX59-2_S110 mapped paired reads -> >=60 quality filter:
+27114349
+17TX59-2_S110 mapped paired reads -> not unmapped or multimapped:
+34892243
+17TX59-2_S110 mapped paired reads -> good reads:
+31640278
+17TX62-3_S123 mapped paired reads -> TOTAL READS:
+48386718
+17TX62-3_S123 mapped paired reads -> >=60 quality filter:
+27829146
+17TX62-3_S123 mapped paired reads -> not unmapped or multimapped:
+35126311
+17TX62-3_S123 mapped paired reads -> good reads:
+32167044
+17TX9-2_S122 mapped paired reads -> TOTAL READS:
+46015537
+17TX9-2_S122 mapped paired reads -> >=60 quality filter:
+26446296
+17TX9-2_S122 mapped paired reads -> not unmapped or multimapped:
+33694353
+17TX9-2_S122 mapped paired reads -> good reads:
+30761182
+18MNBT-34_S24 mapped paired reads -> TOTAL READS:
+41357804
+18MNBT-34_S24 mapped paired reads -> >=60 quality filter:
+25370839
+18MNBT-34_S24 mapped paired reads -> not unmapped or multimapped:
+32353282
+18MNBT-34_S24 mapped paired reads -> good reads:
+29512831
+18MNBT-35_S25 mapped paired reads -> TOTAL READS:
+48189916
+18MNBT-35_S25 mapped paired reads -> >=60 quality filter:
+29515827
+18MNBT-35_S25 mapped paired reads -> not unmapped or multimapped:
+37674391
+18MNBT-35_S25 mapped paired reads -> good reads:
+34407040
+18MNBT-36_S26 mapped paired reads -> TOTAL READS:
+46774698
+18MNBT-36_S26 mapped paired reads -> >=60 quality filter:
+27924214
+18MNBT-36_S26 mapped paired reads -> not unmapped or multimapped:
+35678349
+18MNBT-36_S26 mapped paired reads -> good reads:
+32527276
+18MNBT-37_S27 mapped paired reads -> TOTAL READS:
+48204070
+18MNBT-37_S27 mapped paired reads -> >=60 quality filter:
+29645160
+18MNBT-37_S27 mapped paired reads -> not unmapped or multimapped:
+37870285
+18MNBT-37_S27 mapped paired reads -> good reads:
+34513505
+18MNBT-38_S28 mapped paired reads -> TOTAL READS:
+45965635
+18MNBT-38_S28 mapped paired reads -> >=60 quality filter:
+27620914
+18MNBT-38_S28 mapped paired reads -> not unmapped or multimapped:
+35040719
+18MNBT-38_S28 mapped paired reads -> good reads:
+32040186
+18MNBT-39_S29 mapped paired reads -> TOTAL READS:
+49821216
+18MNBT-39_S29 mapped paired reads -> >=60 quality filter:
+30876543
+18MNBT-39_S29 mapped paired reads -> not unmapped or multimapped:
+39357050
+18MNBT-39_S29 mapped paired reads -> good reads:
+35887347
+18MNBT-40_S30 mapped paired reads -> TOTAL READS:
+47335817
+18MNBT-40_S30 mapped paired reads -> >=60 quality filter:
+28783743
+18MNBT-40_S30 mapped paired reads -> not unmapped or multimapped:
+36590109
+18MNBT-40_S30 mapped paired reads -> good reads:
+33452740
+18MNBT-41_S31 mapped paired reads -> TOTAL READS:
+56644894
+18MNBT-41_S31 mapped paired reads -> >=60 quality filter:
+34344698
+18MNBT-41_S31 mapped paired reads -> not unmapped or multimapped:
+43658999
+18MNBT-41_S31 mapped paired reads -> good reads:
+39881110
+18MNBT-42_S32 mapped paired reads -> TOTAL READS:
+41044043
+18MNBT-42_S32 mapped paired reads -> >=60 quality filter:
+25272380
+18MNBT-42_S32 mapped paired reads -> not unmapped or multimapped:
+32085198
+18MNBT-42_S32 mapped paired reads -> good reads:
+29352008
+18MNBT-43_S33 mapped paired reads -> TOTAL READS:
+51704850
+18MNBT-43_S33 mapped paired reads -> >=60 quality filter:
+31926883
+18MNBT-43_S33 mapped paired reads -> not unmapped or multimapped:
+40810757
+18MNBT-43_S33 mapped paired reads -> good reads:
+37214845
+18MNBT-44_S34 mapped paired reads -> TOTAL READS:
+46462583
+18MNBT-44_S34 mapped paired reads -> >=60 quality filter:
+28641037
+18MNBT-44_S34 mapped paired reads -> not unmapped or multimapped:
+36473682
+18MNBT-44_S34 mapped paired reads -> good reads:
+33338411
+18MNBT-45_S35 mapped paired reads -> TOTAL READS:
+51465183
+18MNBT-45_S35 mapped paired reads -> >=60 quality filter:
+31486533
+18MNBT-45_S35 mapped paired reads -> not unmapped or multimapped:
+40094642
+18MNBT-45_S35 mapped paired reads -> good reads:
+36656258
+18MNBT-46_S36 mapped paired reads -> TOTAL READS:
+48665147
+18MNBT-46_S36 mapped paired reads -> >=60 quality filter:
+30237502
+18MNBT-46_S36 mapped paired reads -> not unmapped or multimapped:
+38424826
+18MNBT-46_S36 mapped paired reads -> good reads:
+35123423
+18MNBT-47_S37 mapped paired reads -> TOTAL READS:
+50142681
+18MNBT-47_S37 mapped paired reads -> >=60 quality filter:
+30737245
+18MNBT-47_S37 mapped paired reads -> not unmapped or multimapped:
+39242998
+18MNBT-47_S37 mapped paired reads -> good reads:
+35777674
+18MNBT-48_S38 mapped paired reads -> TOTAL READS:
+42421277
+18MNBT-48_S38 mapped paired reads -> >=60 quality filter:
+26025127
+18MNBT-48_S38 mapped paired reads -> not unmapped or multimapped:
+33151125
+18MNBT-48_S38 mapped paired reads -> good reads:
+30285042
+18MNBT-49_S39 mapped paired reads -> TOTAL READS:
+45236829
+18MNBT-49_S39 mapped paired reads -> >=60 quality filter:
+27288952
+18MNBT-49_S39 mapped paired reads -> not unmapped or multimapped:
+34819484
+18MNBT-49_S39 mapped paired reads -> good reads:
+31771669
+18MNBT-50_S40 mapped paired reads -> TOTAL READS:
+51823214
+18MNBT-50_S40 mapped paired reads -> >=60 quality filter:
+31763573
+18MNBT-50_S40 mapped paired reads -> not unmapped or multimapped:
+40543096
+18MNBT-50_S40 mapped paired reads -> good reads:
+37004105
+18MNBT-51_S41 mapped paired reads -> TOTAL READS:
+50251942
+18MNBT-51_S41 mapped paired reads -> >=60 quality filter:
+30680816
+18MNBT-51_S41 mapped paired reads -> not unmapped or multimapped:
+39117140
+18MNBT-51_S41 mapped paired reads -> good reads:
+35691225
+18MNBT-52_S42 mapped paired reads -> TOTAL READS:
+47542438
+18MNBT-52_S42 mapped paired reads -> >=60 quality filter:
+29401528
+18MNBT-52_S42 mapped paired reads -> not unmapped or multimapped:
+37409931
+18MNBT-52_S42 mapped paired reads -> good reads:
+34177575
+18MNBT-53_S43 mapped paired reads -> TOTAL READS:
+42082066
+18MNBT-53_S43 mapped paired reads -> >=60 quality filter:
+26234352
+18MNBT-53_S43 mapped paired reads -> not unmapped or multimapped:
+33380397
+18MNBT-53_S43 mapped paired reads -> good reads:
+30501120
+18MNBT-54_S44 mapped paired reads -> TOTAL READS:
+41482530
+18MNBT-54_S44 mapped paired reads -> >=60 quality filter:
+25219028
+18MNBT-54_S44 mapped paired reads -> not unmapped or multimapped:
+31981277
+18MNBT-54_S44 mapped paired reads -> good reads:
+29269547
+18MNBT-55_S45 mapped paired reads -> TOTAL READS:
+47449031
+18MNBT-55_S45 mapped paired reads -> >=60 quality filter:
+29228475
+18MNBT-55_S45 mapped paired reads -> not unmapped or multimapped:
+37391596
+18MNBT-55_S45 mapped paired reads -> good reads:
+34086117
+18MNBT-56_S46 mapped paired reads -> TOTAL READS:
+45925238
+18MNBT-56_S46 mapped paired reads -> >=60 quality filter:
+28642908
+18MNBT-56_S46 mapped paired reads -> not unmapped or multimapped:
+36427919
+18MNBT-56_S46 mapped paired reads -> good reads:
+33281384
+18MNBT-57_S47 mapped paired reads -> TOTAL READS:
+47241428
+18MNBT-57_S47 mapped paired reads -> >=60 quality filter:
+28470170
+18MNBT-57_S47 mapped paired reads -> not unmapped or multimapped:
+36009362
+18MNBT-57_S47 mapped paired reads -> good reads:
+32939534
+18MNBT-58_S48 mapped paired reads -> TOTAL READS:
+44590041
+18MNBT-58_S48 mapped paired reads -> >=60 quality filter:
+26750918
+18MNBT-58_S48 mapped paired reads -> not unmapped or multimapped:
+33949087
+18MNBT-58_S48 mapped paired reads -> good reads:
+31027629
+203-1_S154 mapped paired reads -> TOTAL READS:
+47639756
+203-1_S154 mapped paired reads -> >=60 quality filter:
+28399393
+203-1_S154 mapped paired reads -> not unmapped or multimapped:
+36020996
+203-1_S154 mapped paired reads -> good reads:
+32909912
+PCA16-15-1-1_S103 mapped paired reads -> TOTAL READS:
+45606506
+PCA16-15-1-1_S103 mapped paired reads -> >=60 quality filter:
+26515323
+PCA16-15-1-1_S103 mapped paired reads -> not unmapped or multimapped:
+34427158
+PCA16-15-1-1_S103 mapped paired reads -> good reads:
+30896544
+Pca2016-10-1_S81 mapped paired reads -> TOTAL READS:
+46075850
+Pca2016-10-1_S81 mapped paired reads -> >=60 quality filter:
+26899383
+Pca2016-10-1_S81 mapped paired reads -> not unmapped or multimapped:
+34687202
+Pca2016-10-1_S81 mapped paired reads -> good reads:
+31219793
+Pca2016-1-1_S75 mapped paired reads -> TOTAL READS:
+50878355
+Pca2016-1-1_S75 mapped paired reads -> >=60 quality filter:
+30226485
+Pca2016-1-1_S75 mapped paired reads -> not unmapped or multimapped:
+39359353
+Pca2016-1-1_S75 mapped paired reads -> good reads:
+35305815
+Pca2016-13-1_S82 mapped paired reads -> TOTAL READS:
+54587348
+Pca2016-13-1_S82 mapped paired reads -> >=60 quality filter:
+32044562
+Pca2016-13-1_S82 mapped paired reads -> not unmapped or multimapped:
+41691139
+Pca2016-13-1_S82 mapped paired reads -> good reads:
+37420116
+Pca2016-15-1_S83 mapped paired reads -> TOTAL READS:
+48228474
+Pca2016-15-1_S83 mapped paired reads -> >=60 quality filter:
+28128313
+Pca2016-15-1_S83 mapped paired reads -> not unmapped or multimapped:
+36527076
+Pca2016-15-1_S83 mapped paired reads -> good reads:
+32776955
+Pca2016-16-1_S84 mapped paired reads -> TOTAL READS:
+41230987
+Pca2016-16-1_S84 mapped paired reads -> >=60 quality filter:
+24510527
+Pca2016-16-1_S84 mapped paired reads -> not unmapped or multimapped:
+31878253
+Pca2016-16-1_S84 mapped paired reads -> good reads:
+28604307
+Pca2016-2-1_S76 mapped paired reads -> TOTAL READS:
+51085984
+Pca2016-2-1_S76 mapped paired reads -> >=60 quality filter:
+30301997
+Pca2016-2-1_S76 mapped paired reads -> not unmapped or multimapped:
+39378835
+Pca2016-2-1_S76 mapped paired reads -> good reads:
+35352343
+Pca2016-3-2_S77 mapped paired reads -> TOTAL READS:
+39378641
+Pca2016-3-2_S77 mapped paired reads -> >=60 quality filter:
+23311752
+Pca2016-3-2_S77 mapped paired reads -> not unmapped or multimapped:
+30349323
+Pca2016-3-2_S77 mapped paired reads -> good reads:
+27229535
+Pca2016-6-2_S78 mapped paired reads -> TOTAL READS:
+47889914
+Pca2016-6-2_S78 mapped paired reads -> >=60 quality filter:
+28307746
+Pca2016-6-2_S78 mapped paired reads -> not unmapped or multimapped:
+36750792
+Pca2016-6-2_S78 mapped paired reads -> good reads:
+33003440
+Pca2016-8-1_S79 mapped paired reads -> TOTAL READS:
+52473243
+Pca2016-8-1_S79 mapped paired reads -> >=60 quality filter:
+31001124
+Pca2016-8-1_S79 mapped paired reads -> not unmapped or multimapped:
+40300932
+Pca2016-8-1_S79 mapped paired reads -> good reads:
+36170128
+Pca2016-9-2_S80 mapped paired reads -> TOTAL READS:
+43785409
+Pca2016-9-2_S80 mapped paired reads -> >=60 quality filter:
+25893590
+Pca2016-9-2_S80 mapped paired reads -> not unmapped or multimapped:
+33621848
+Pca2016-9-2_S80 mapped paired reads -> good reads:
+30200568
+Pca43-1_S89 mapped paired reads -> TOTAL READS:
+60065976
+Pca43-1_S89 mapped paired reads -> >=60 quality filter:
+35675761
+Pca43-1_S89 mapped paired reads -> not unmapped or multimapped:
+46556635
+Pca43-1_S89 mapped paired reads -> good reads:
+41735261
+Pca56-3_S90 mapped paired reads -> TOTAL READS:
+49131926
+Pca56-3_S90 mapped paired reads -> >=60 quality filter:
+29114553
+Pca56-3_S90 mapped paired reads -> not unmapped or multimapped:
+37789566
+Pca56-3_S90 mapped paired reads -> good reads:
+33941916
+Pca57-4_S91 mapped paired reads -> TOTAL READS:
+51075560
+Pca57-4_S91 mapped paired reads -> >=60 quality filter:
+30126891
+Pca57-4_S91 mapped paired reads -> not unmapped or multimapped:
+38990232
+Pca57-4_S91 mapped paired reads -> good reads:
+35058770
+Pca58-3_S92 mapped paired reads -> TOTAL READS:
+53702191
+Pca58-3_S92 mapped paired reads -> >=60 quality filter:
+31711229
+Pca58-3_S92 mapped paired reads -> not unmapped or multimapped:
+41175300
+Pca58-3_S92 mapped paired reads -> good reads:
+36978914
+Pca59-6_S93 mapped paired reads -> TOTAL READS:
+47768295
+Pca59-6_S93 mapped paired reads -> >=60 quality filter:
+28388689
+Pca59-6_S93 mapped paired reads -> not unmapped or multimapped:
+36880057
+Pca59-6_S93 mapped paired reads -> good reads:
+33107141
+Pca60-7_S94 mapped paired reads -> TOTAL READS:
+50217442
+Pca60-7_S94 mapped paired reads -> >=60 quality filter:
+29719181
+Pca60-7_S94 mapped paired reads -> not unmapped or multimapped:
+38572088
+Pca60-7_S94 mapped paired reads -> good reads:
+34642247
+Pca61-8_S95 mapped paired reads -> TOTAL READS:
+46607757
+Pca61-8_S95 mapped paired reads -> >=60 quality filter:
+27357839
+Pca61-8_S95 mapped paired reads -> not unmapped or multimapped:
+35435322
+Pca61-8_S95 mapped paired reads -> good reads:
+31854336
+Pca62-9_S96 mapped paired reads -> TOTAL READS:
+52905994
+Pca62-9_S96 mapped paired reads -> >=60 quality filter:
+31075188
+Pca62-9_S96 mapped paired reads -> not unmapped or multimapped:
+40141935
+Pca62-9_S96 mapped paired reads -> good reads:
+36113082
+Pca65-12_S97 mapped paired reads -> TOTAL READS:
+60531510
+Pca65-12_S97 mapped paired reads -> >=60 quality filter:
+35406574
+Pca65-12_S97 mapped paired reads -> not unmapped or multimapped:
+45897896
+Pca65-12_S97 mapped paired reads -> good reads:
+41242068
+Pca70-17_S87 mapped paired reads -> TOTAL READS:
+44007944
+Pca70-17_S87 mapped paired reads -> >=60 quality filter:
+26144867
+Pca70-17_S87 mapped paired reads -> not unmapped or multimapped:
+34004577
+Pca70-17_S87 mapped paired reads -> good reads:
+30524093
+Pca70-2_S98 mapped paired reads -> TOTAL READS:
+46274033
+Pca70-2_S98 mapped paired reads -> >=60 quality filter:
+27304827
+Pca70-2_S98 mapped paired reads -> not unmapped or multimapped:
+35412905
+Pca70-2_S98 mapped paired reads -> good reads:
+31809894
+Pca73-20_S99 mapped paired reads -> TOTAL READS:
+48078346
+Pca73-20_S99 mapped paired reads -> >=60 quality filter:
+28283616
+Pca73-20_S99 mapped paired reads -> not unmapped or multimapped:
+36771169
+Pca73-20_S99 mapped paired reads -> good reads:
+33008376
+Pca77-46_S100 mapped paired reads -> TOTAL READS:
+49052443
+Pca77-46_S100 mapped paired reads -> >=60 quality filter:
+28889582
+Pca77-46_S100 mapped paired reads -> not unmapped or multimapped:
+37709904
+Pca77-46_S100 mapped paired reads -> good reads:
+33778629
+PCA84-1-1_B03_S102 mapped paired reads -> TOTAL READS:
+51337704
+PCA84-1-1_B03_S102 mapped paired reads -> >=60 quality filter:
+29549139
+PCA84-1-1_B03_S102 mapped paired reads -> not unmapped or multimapped:
+38065941
+PCA84-1-1_B03_S102 mapped paired reads -> good reads:
+34299869
+PCA84-1-1_H07_S85 mapped paired reads -> TOTAL READS:
+45972326
+PCA84-1-1_H07_S85 mapped paired reads -> >=60 quality filter:
+26665719
+PCA84-1-1_H07_S85 mapped paired reads -> not unmapped or multimapped:
+34703091
+PCA84-1-1_H07_S85 mapped paired reads -> good reads:
+31142557
+Pca85-1_S86 mapped paired reads -> TOTAL READS:
+44513551
+Pca85-1_S86 mapped paired reads -> >=60 quality filter:
+26391097
+Pca85-1_S86 mapped paired reads -> not unmapped or multimapped:
+34263491
+Pca85-1_S86 mapped paired reads -> good reads:
+30765646
+Pca85-26_S101 mapped paired reads -> TOTAL READS:
+47150960
+Pca85-26_S101 mapped paired reads -> >=60 quality filter:
+27933282
+Pca85-26_S101 mapped paired reads -> not unmapped or multimapped:
+36305177
+Pca85-26_S101 mapped paired reads -> good reads:
+32607347
+UVPca10-98_S156 mapped paired reads -> TOTAL READS:
+43476406
+UVPca10-98_S156 mapped paired reads -> >=60 quality filter:
+26076989
+UVPca10-98_S156 mapped paired reads -> not unmapped or multimapped:
+34102020
+UVPca10-98_S156 mapped paired reads -> good reads:
+30538668
+UVPca14-98_S163 mapped paired reads -> TOTAL READS:
+41353648
+UVPca14-98_S163 mapped paired reads -> >=60 quality filter:
+24388328
+UVPca14-98_S163 mapped paired reads -> not unmapped or multimapped:
+31707557
+UVPca14-98_S163 mapped paired reads -> good reads:
+28463031
+UVPca1-98_S88 mapped paired reads -> TOTAL READS:
+46206907
+UVPca1-98_S88 mapped paired reads -> >=60 quality filter:
+27533406
+UVPca1-98_S88 mapped paired reads -> not unmapped or multimapped:
+35852614
+UVPca1-98_S88 mapped paired reads -> good reads:
+32149996
+UVPca8-98_S155 mapped paired reads -> TOTAL READS:
+49498726
+UVPca8-98_S155 mapped paired reads -> >=60 quality filter:
+29310668
+UVPca8-98_S155 mapped paired reads -> not unmapped or multimapped:
+38067195
+UVPca8-98_S155 mapped paired reads -> good reads:
+34162080

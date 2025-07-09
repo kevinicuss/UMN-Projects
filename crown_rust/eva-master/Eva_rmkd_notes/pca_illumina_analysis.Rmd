@@ -1,0 +1,2494 @@
+---
+title: _Pca_ Illumina Analysis | `r format(Sys.time(), '%m.%d.%Y')`
+author: "Eva Henningsen"
+output:
+    rmdformats::readthedown:
+    code_folding: hide
+    self_contained: true
+    number_sections: False
+    highlight: pygments
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+<style type="text/css">
+
+body{ /* Normal  */
+   font-size: 14px;
+}
+td {  /* Table  */
+   font-size: 8px;
+}
+h1 { /* Header 1 */
+ font-size: 28px;
+ color: DarkBlue;
+}
+h2 { /* Header 2 */
+ font-size: 20px;
+ color: DarkBlue;
+}
+h3 { /* Header 3 */
+ font-size: 16px;
+ color: DarkBlue;
+}
+code.r{ /* Code block */
+  font-size: 12px;
+}
+pre { /* Code block */
+  font-size: 12px
+}
+</style>
+
+# Introduction
+This code is intended to be a pipeline for short read analysis for population genetics or GWAS applications. Note that when running batch jobs, some of the jobs will sometimes just not work, run out of walltime, etc. Even if a file is outputted, it is important to check that like outputs are roughly the same size, and to check either your email for the job exit status or the .e file of EACH OUTPUT to ensure that they all worked or finished properly.  
+Also relevant to the batch submission is to make sure that the file with your names is available in the correct folder, or that you cd into the folder containing this file before the line in the PBS script that calls the variable name. You can always cd to a different directory as relevant to the operations you are performing later.  
+ALSO! If your PBS scheduler supports email, please make sure you change the email or remove the #PBS flag that emails me. Otherwise I think I will get your job submission emails, which you probably want to see more than I do. :)
+
+BIG NOTE: PCA84-1-1_H07_S85 IS ACTUALLY SUPPOSED TO BE Pca84-1_H07_S85
+
+# 1.0: File transfer, organization
+## Copying illumina results from Melania's MSI to second-tier storage
+(DONE 09/11/19)
+```{bash transfer, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=6:00:00,nodes=1:ppn=2,mem=10gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N transfer 
+s3cmd put /home/figueroa/data_release/umgc/novaseq/190826_A00223_0196_AHK2FHDMXX/Figueroa_Project_006/*.* s3://pcma_EH_2019_seq/
+
+```
+
+## Getting 12SD80 resequencing reads from NCBI
+```{bash get 12SD80 reads, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=10:00:00,nodes=1:ppn=16,mem=20gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N download_SD80_illumina
+
+module load sratoolkit/2.8.2
+
+fastq-dump --split-files -F -Q 33 SRR5976113
+```
+
+## Getting 21-0 illumina reads: 
+```{bash get 21-0, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=10:00:00,nodes=1:ppn=16,mem=20gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N download_21-0_illumina
+
+module load sratoolkit/2.8.2
+
+fastq-dump --split-files -F -Q 33 SRR6242031
+
+```
+
+# 2.0: Run fastqc {.tabset .tabset-fade .tabset-pills}
+[fastqc_link](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)  
+QC raw reads to get baseline sequence stats for later steps (like trimming)
+
+## 2.1: fastqc.pbs
+(DONE 09/12/19)
+```{bash fastqc, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=0:30:00,nodes=1:ppn=1,mem=2gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N fastqc 
+
+#qsub -t 1-326 -v LIST=sample_biglist.txt fastqc.pbs
+#203 = 261 and 262 
+#qsub -t 261-262 -v LIST=sample_biglist.txt fastqc.pbs
+
+module load fastqc/0.11.8
+cd /scratch.global/henni164/pca_illumina_analysis/
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+fastqc -o /scratch.global/henni164/pca_illumina_analysis/fastqc --noextract -f fastq /home/figueroa/data_release/umgc/novaseq/190826_A00223_0196_AHK2FHDMXX/Figueroa_Project_006/${ISOLATE}.fastq.gz
+```
+
+## 2.2: Fastqc on 12SD80
+```{bash fastqc sd80, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=0:30:00,nodes=1:ppn=1,mem=2gb 
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N fastqc 
+
+module load fastqc/0.11.8
+
+fastqc -o /home/hirschc3/henni164 --noextract -f fastq /home/hirschc3/henn164/SRR5976113_1.fastq
+
+fastqc -o /home/hirschc3/henni164 --noextract -f fastq /home/hirschc3/henn164/SRR5976113_2.fastq
+```
+
+## 2.3: Fastqc results
+
+```{r, eval = FALSE}
+library(base64enc)
+library(htmltools)
+library(mime)
+xfun::embed_file("/Users/evahenningsen/Documents/GitHub/eva/Eva_rmkd_notes/trimmonatic_raw_multiqc_report.html")
+```
+
+## 2.3: sample_biglist.txt
+
+```{bash biglist, eval = FALSE}
+16IL75-3_S49_R1_001
+16IL75-3_S49_R2_001
+16MN100-2_S61_R1_001
+16MN100-2_S61_R2_001
+16MN101-1_S62_R1_001
+16MN101-1_S62_R2_001
+16MN102-1_S63_R1_001
+16MN102-1_S63_R2_001
+16MN102-3_S64_R1_001
+16MN102-3_S64_R2_001
+16MN105-1_S65_R1_001
+16MN105-1_S65_R2_001
+16MN106-3_S66_R1_001
+16MN106-3_S66_R2_001
+16MN107-1_S67_R1_001
+16MN107-1_S67_R2_001
+16MN107-3_S68_R1_001
+16MN107-3_S68_R2_001
+16MN110-1_S69_R1_001
+16MN110-1_S69_R2_001
+16MN110-2_S70_R1_001
+16MN110-2_S70_R2_001
+16MN118-2_S71_R1_001
+16MN118-2_S71_R2_001
+16MN119-1_S72_R1_001
+16MN119-1_S72_R2_001
+16MN121-2_S73_R1_001
+16MN121-2_S73_R2_001
+16MN84-1_S50_R1_001
+16MN84-1_S50_R2_001
+16MN85-1_S51_R1_001
+16MN85-1_S51_R2_001
+16MN88-3_S52_R1_001
+16MN88-3_S52_R2_001
+16MN90-2_S161_R1_001
+16MN90-2_S161_R2_001
+16MN93-1_S53_R1_001
+16MN93-1_S53_R2_001
+16MN93-2_S54_R1_001
+16MN93-2_S54_R2_001
+16MN94-1_S55_R1_001
+16MN94-1_S55_R2_001
+16MN94-2_S56_R1_001
+16MN94-2_S56_R2_001
+16MN98-2_S57_R1_001
+16MN98-2_S57_R2_001
+16MN98-3_S162_R1_001
+16MN98-3_S162_R2_001
+16MN99-1_S58_R1_001
+16MN99-1_S58_R2_001
+16MN99-2_S59_R1_001
+16MN99-2_S59_R2_001
+16MN99-3_S60_R1_001
+16MN99-3_S60_R2_001
+16SD69-1_S74_R1_001
+16SD69-1_S74_R2_001
+16SD74-2_S157_R1_001
+16SD74-2_S157_R2_001
+16WI76-1_S158_R1_001
+16WI76-1_S158_R2_001
+17AR69-3_S124_R1_001
+17AR69-3_S124_R2_001
+17FL16-1_S121_R1_001
+17FL16-1_S121_R2_001
+17FL20-1_S125_R1_001
+17FL20-1_S125_R2_001
+17FL20-2_S115_R1_001
+17FL20-2_S115_R2_001
+17FL20-3_S105_R1_001
+17FL20-3_S105_R2_001
+17FL21-2_S114_R1_001
+17FL21-2_S114_R2_001
+17FL22-2_S117_R1_001
+17FL22-2_S117_R2_001
+17FL23-1_S118_R1_001
+17FL23-1_S118_R2_001
+17FL23-2_S112_R1_001
+17FL23-2_S112_R2_001
+17FL24-2_S107_R1_001
+17FL24-2_S107_R2_001
+17FL26-3_S126_R1_001
+17FL26-3_S126_R2_001
+17IA105-1_S130_R1_001
+17IA105-1_S130_R2_001
+17IA106-3_S144_R1_001
+17IA106-3_S144_R2_001
+17IA108-2_S135_R1_001
+17IA108-2_S135_R2_001
+17IA109-3_S139_R1_001
+17IA109-3_S139_R2_001
+17IA111-3_S146_R1_001
+17IA111-3_S146_R2_001
+17IA116-1_S143_R1_001
+17IA116-1_S143_R2_001
+17IL75-3_S141_R1_001
+17IL75-3_S141_R2_001
+17IL76-1_S142_R1_001
+17IL76-1_S142_R2_001
+17IL76-3_S147_R1_001
+17IL76-3_S147_R2_001
+17LA48-2_S119_R1_001
+17LA48-2_S119_R2_001
+17LA49-3_S113_R1_001
+17LA49-3_S113_R2_001
+17LA50-2_S128_R1_001
+17LA50-2_S128_R2_001
+17LA50-3_S127_R1_001
+17LA50-3_S127_R2_001
+17LA67-2_S106_R1_001
+17LA67-2_S106_R2_001
+17MN145-1_S137_R1_001
+17MN145-1_S137_R2_001
+17MN145-2_S133_R1_001
+17MN145-2_S133_R2_001
+17MN146-1_S131_R1_001
+17MN146-1_S131_R2_001
+17MN146-2_S132_R1_001
+17MN146-2_S132_R2_001
+17MN150-1_S129_R1_001
+17MN150-1_S129_R2_001
+17MN150-2_S134_R1_001
+17MN150-2_S134_R2_001
+17MN78-2_S149_R1_001
+17MN78-2_S149_R2_001
+17MNBT-10_S160_R1_001
+17MNBT-10_S160_R2_001
+17MNBT-11_S9_R1_001
+17MNBT-11_S9_R2_001
+17MNBT-12_S10_R1_001
+17MNBT-12_S10_R2_001
+17MNBT-13_S11_R1_001
+17MNBT-13_S11_R2_001
+17MNBT-14_S12_R1_001
+17MNBT-14_S12_R2_001
+17MNBT-15_S13_R1_001
+17MNBT-15_S13_R2_001
+17MNBT-16_S14_R1_001
+17MNBT-16_S14_R2_001
+17MNBT-17_S15_R1_001
+17MNBT-17_S15_R2_001
+17MNBT-18_S16_R1_001
+17MNBT-18_S16_R2_001
+17MNBT-19_S17_R1_001
+17MNBT-19_S17_R2_001
+17MNBT-1_S1_R1_001
+17MNBT-1_S1_R2_001
+17MNBT-20_S18_R1_001
+17MNBT-20_S18_R2_001
+17MNBT-21_S19_R1_001
+17MNBT-21_S19_R2_001
+17MNBT-22_S20_R1_001
+17MNBT-22_S20_R2_001
+17MNBT-23_S21_R1_001
+17MNBT-23_S21_R2_001
+17MNBT-24_S22_R1_001
+17MNBT-24_S22_R2_001
+17MNBT-25_S23_R1_001
+17MNBT-25_S23_R2_001
+17MNBT-2_S2_R1_001
+17MNBT-2_S2_R2_001
+17MNBT-3_S3_R1_001
+17MNBT-3_S3_R2_001
+17MNBT-4_S159_R1_001
+17MNBT-4_S159_R2_001
+17MNBT-5_S4_R1_001
+17MNBT-5_S4_R2_001
+17MNBT-6_S5_R1_001
+17MNBT-6_S5_R2_001
+17MNBT-7_S6_R1_001
+17MNBT-7_S6_R2_001
+17MNBT-8_S7_R1_001
+17MNBT-8_S7_R2_001
+17MNBT-9_S8_R1_001
+17MNBT-9_S8_R2_001
+17MS65-1_S120_R1_001
+17MS65-1_S120_R2_001
+17MS65-3_S116_R1_001
+17MS65-3_S116_R2_001
+17ND156-3_S152_R1_001
+17ND156-3_S152_R2_001
+17SD126-1_S150_R1_001
+17SD126-1_S150_R2_001
+17SD126-2_S148_R1_001
+17SD126-2_S148_R2_001
+17SD126-3_S151_R1_001
+17SD126-3_S151_R2_001
+17SD129-3_S153_R1_001
+17SD129-3_S153_R2_001
+17SD132-1_S138_R1_001
+17SD132-1_S138_R2_001
+17SD133-2_S136_R1_001
+17SD133-2_S136_R2_001
+17SD79-2_S145_R1_001
+17SD79-2_S145_R2_001
+17SD80-2_S140_R1_001
+17SD80-2_S140_R2_001
+17TX1-2_S108_R1_001
+17TX1-2_S108_R2_001
+17TX12-3_S111_R1_001
+17TX12-3_S111_R2_001
+17TX15-3_S104_R1_001
+17TX15-3_S104_R2_001
+17TX44-3_S109_R1_001
+17TX44-3_S109_R2_001
+17TX59-2_S110_R1_001
+17TX59-2_S110_R2_001
+17TX62-3_S123_R1_001
+17TX62-3_S123_R2_001
+17TX9-2_S122_R1_001
+17TX9-2_S122_R2_001
+18MNBT-34_S24_R1_001
+18MNBT-34_S24_R2_001
+18MNBT-35_S25_R1_001
+18MNBT-35_S25_R2_001
+18MNBT-36_S26_R1_001
+18MNBT-36_S26_R2_001
+18MNBT-37_S27_R1_001
+18MNBT-37_S27_R2_001
+18MNBT-38_S28_R1_001
+18MNBT-38_S28_R2_001
+18MNBT-39_S29_R1_001
+18MNBT-39_S29_R2_001
+18MNBT-40_S30_R1_001
+18MNBT-40_S30_R2_001
+18MNBT-41_S31_R1_001
+18MNBT-41_S31_R2_001
+18MNBT-42_S32_R1_001
+18MNBT-42_S32_R2_001
+18MNBT-43_S33_R1_001
+18MNBT-43_S33_R2_001
+18MNBT-44_S34_R1_001
+18MNBT-44_S34_R2_001
+18MNBT-45_S35_R1_001
+18MNBT-45_S35_R2_001
+18MNBT-46_S36_R1_001
+18MNBT-46_S36_R2_001
+18MNBT-47_S37_R1_001
+18MNBT-47_S37_R2_001
+18MNBT-48_S38_R1_001
+18MNBT-48_S38_R2_001
+18MNBT-49_S39_R1_001
+18MNBT-49_S39_R2_001
+18MNBT-50_S40_R1_001
+18MNBT-50_S40_R2_001
+18MNBT-51_S41_R1_001
+18MNBT-51_S41_R2_001
+18MNBT-52_S42_R1_001
+18MNBT-52_S42_R2_001
+18MNBT-53_S43_R1_001
+18MNBT-53_S43_R2_001
+18MNBT-54_S44_R1_001
+18MNBT-54_S44_R2_001
+18MNBT-55_S45_R1_001
+18MNBT-55_S45_R2_001
+18MNBT-56_S46_R1_001
+18MNBT-56_S46_R2_001
+18MNBT-57_S47_R1_001
+18MNBT-57_S47_R2_001
+18MNBT-58_S48_R1_001
+18MNBT-58_S48_R2_001
+203-1_S154_R1_001
+203-1_S154_R2_001
+PCA16-15-1-1_S103_R1_001
+PCA16-15-1-1_S103_R2_001
+PCA84-1-1_B03_S102_R1_001
+PCA84-1-1_B03_S102_R2_001
+PCA84-1-1_H07_S85_R1_001
+PCA84-1-1_H07_S85_R2_001
+Pca2016-1-1_S75_R1_001
+Pca2016-1-1_S75_R2_001
+Pca2016-10-1_S81_R1_001
+Pca2016-10-1_S81_R2_001
+Pca2016-13-1_S82_R1_001
+Pca2016-13-1_S82_R2_001
+Pca2016-15-1_S83_R1_001
+Pca2016-15-1_S83_R2_001
+Pca2016-16-1_S84_R1_001
+Pca2016-16-1_S84_R2_001
+Pca2016-2-1_S76_R1_001
+Pca2016-2-1_S76_R2_001
+Pca2016-3-2_S77_R1_001
+Pca2016-3-2_S77_R2_001
+Pca2016-6-2_S78_R1_001
+Pca2016-6-2_S78_R2_001
+Pca2016-8-1_S79_R1_001
+Pca2016-8-1_S79_R2_001
+Pca2016-9-2_S80_R1_001
+Pca2016-9-2_S80_R2_001
+Pca43-1_S89_R1_001
+Pca43-1_S89_R2_001
+Pca56-3_S90_R1_001
+Pca56-3_S90_R2_001
+Pca57-4_S91_R1_001
+Pca57-4_S91_R2_001
+Pca58-3_S92_R1_001
+Pca58-3_S92_R2_001
+Pca59-6_S93_R1_001
+Pca59-6_S93_R2_001
+Pca60-7_S94_R1_001
+Pca60-7_S94_R2_001
+Pca61-8_S95_R1_001
+Pca61-8_S95_R2_001
+Pca62-9_S96_R1_001
+Pca62-9_S96_R2_001
+Pca65-12_S97_R1_001
+Pca65-12_S97_R2_001
+Pca70-17_S87_R1_001
+Pca70-17_S87_R2_001
+Pca70-2_S98_R1_001
+Pca70-2_S98_R2_001
+Pca73-20_S99_R1_001
+Pca73-20_S99_R2_001
+Pca77-46_S100_R1_001
+Pca77-46_S100_R2_001
+Pca85-1_S86_R1_001
+Pca85-1_S86_R2_001
+Pca85-26_S101_R1_001
+Pca85-26_S101_R2_001
+UVPca1-98_S88_R1_001
+UVPca1-98_S88_R2_001
+UVPca10-98_S156_R1_001
+UVPca10-98_S156_R2_001
+UVPca14-98_S163_R1_001
+UVPca14-98_S163_R2_001
+UVPca8-98_S155_R1_001
+UVPca8-98_S155_R2_001
+```
+
+## 2.4: Copy .html results to Henn_exern hard drive
+(DONE 09/12/19)
+```{bash fastqc copy, eval = FALSE}
+scp henni164@login.msi.umn.edu:/scratch.global/henni164/pca_illumina_analysis/fastqc/*.html /Volumes/Henn_extern/PhD_Projects/Crown_rust/Pca_GWAS_EH/Fastqc/Fastqc_before_trimming
+```
+
+# 3.0: Trim reads {.tabset .tabset-fade .tabset-pills}  
+DONE (11/28/19)
+This step is required to get rid of adapter sequences and to remove unsuitable reads  
+[Trimmomatic documentation](http://www.usadellab.org/cms/?page=trimmomatic)  
+[actual guide](http://www.usadellab.org/cms/uploads/supplementary/Trimmomatic/TrimmomaticManual_V0.32.pdf)
+
+## 3.1: sample_biglist_for_trimmomatic.txt
+
+```{bash biglist current, eval = FALSE}
+16IL75-3_S49
+16MN100-2_S61
+16MN101-1_S62
+16MN102-1_S63
+16MN102-3_S64
+16MN105-1_S65
+16MN106-3_S66
+16MN107-1_S67
+16MN107-3_S68
+16MN110-1_S69
+16MN110-2_S70
+16MN118-2_S71
+16MN119-1_S72
+16MN121-2_S73
+16MN84-1_S50
+16MN85-1_S51
+16MN88-3_S52
+16MN90-2_S161
+16MN93-1_S53
+16MN93-2_S54
+16MN94-1_S55
+16MN94-2_S56
+16MN98-2_S57
+16MN98-3_S162
+16MN99-1_S58
+16MN99-2_S59
+16MN99-3_S60
+16SD69-1_S74
+16SD74-2_S157
+16WI76-1_S158
+17AR69-3_S124
+17FL16-1_S121
+17FL20-1_S125
+17FL20-2_S115
+17FL20-3_S105
+17FL21-2_S114
+17FL22-2_S117
+17FL23-1_S118
+17FL23-2_S112
+17FL24-2_S107
+17FL26-3_S126
+17IA105-1_S130
+17IA106-3_S144
+17IA108-2_S135
+17IA109-3_S139
+17IA111-3_S146
+17IA116-1_S143
+17IL75-3_S141
+17IL76-1_S142
+17IL76-3_S147
+17LA48-2_S119
+17LA49-3_S113
+17LA50-2_S128
+17LA50-3_S127
+17LA67-2_S106
+17MN145-1_S137
+17MN145-2_S133
+17MN146-1_S131
+17MN146-2_S132
+17MN150-1_S129
+17MN150-2_S134
+17MN78-2_S149
+17MNBT-10_S160
+17MNBT-11_S9
+17MNBT-12_S10
+17MNBT-13_S11
+17MNBT-14_S12
+17MNBT-15_S13
+17MNBT-16_S14
+17MNBT-17_S15
+17MNBT-18_S16
+17MNBT-19_S17
+17MNBT-1_S1
+17MNBT-20_S18
+17MNBT-21_S19
+17MNBT-22_S20
+17MNBT-23_S21
+17MNBT-24_S22
+17MNBT-25_S23
+17MNBT-2_S2
+17MNBT-3_S3
+17MNBT-4_S159
+17MNBT-5_S4
+17MNBT-6_S5
+17MNBT-7_S6
+17MNBT-8_S7
+17MNBT-9_S8
+17MS65-1_S120
+17MS65-3_S116
+17ND156-3_S152
+17SD126-1_S150
+17SD126-2_S148
+17SD126-3_S151
+17SD129-3_S153
+17SD132-1_S138
+17SD133-2_S136
+17SD79-2_S145
+17SD80-2_S140
+17TX1-2_S108
+17TX12-3_S111
+17TX15-3_S104
+17TX44-3_S109
+17TX59-2_S110
+17TX62-3_S123
+17TX9-2_S122
+18MNBT-34_S24
+18MNBT-35_S25
+18MNBT-36_S26
+18MNBT-37_S27
+18MNBT-38_S28
+18MNBT-39_S29
+18MNBT-40_S30
+18MNBT-41_S31
+18MNBT-42_S32
+18MNBT-43_S33
+18MNBT-44_S34
+18MNBT-45_S35
+18MNBT-46_S36
+18MNBT-47_S37
+18MNBT-48_S38
+18MNBT-49_S39
+18MNBT-50_S40
+18MNBT-51_S41
+18MNBT-52_S42
+18MNBT-53_S43
+18MNBT-54_S44
+18MNBT-55_S45
+18MNBT-56_S46
+18MNBT-57_S47
+18MNBT-58_S48
+203-1_S154
+PCA16-15-1-1_S103
+PCA84-1-1_B03_S102
+PCA84-1-1_H07_S85
+Pca2016-1-1_S75
+Pca2016-10-1_S81
+Pca2016-13-1_S82
+Pca2016-15-1_S83
+Pca2016-16-1_S84
+Pca2016-2-1_S76
+Pca2016-3-2_S77
+Pca2016-6-2_S78
+Pca2016-8-1_S79
+Pca2016-9-2_S80
+Pca43-1_S89
+Pca56-3_S90
+Pca57-4_S91
+Pca58-3_S92
+Pca59-6_S93
+Pca60-7_S94
+Pca61-8_S95
+Pca62-9_S96
+Pca65-12_S97
+Pca70-17_S87
+Pca70-2_S98
+Pca73-20_S99
+Pca77-46_S100
+Pca85-1_S86
+Pca85-26_S101
+UVPca1-98_S88
+UVPca10-98_S156
+UVPca14-98_S163
+UVPca8-98_S155
+```
+
+## 3.2: Trim code
+
+```{bash trimmomatic, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=8:00:00,nodes=1:ppn=4,mem=20gb 
+#PBS -m ae
+#PBS -o /scratch.global/henni164/trimmomatic_pca_o_file
+#PBS -e /scratch.global/henni164/trimmomatic_pca_e_file
+#PBS -N trimmomatic
+
+#qsub -t 1-163 -v LIST=sample_biglist_for_trimmomatic.txt trimmomatic_longer.pbs
+#qsub -t 131 -v LIST=sample_biglist_for_trimmomatic.txt trimmomatic_longer.pbs
+#Most reads: line 97
+#qsub -t 97 -v LIST=sample_biglist_for_trimmomatic.txt trimmomatic_longer.pbs
+
+module load trimmomatic/0.33
+cd /scratch.global/henni164/pca_analysis2/raw_reads
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+java -jar $TRIMMOMATIC/trimmomatic.jar PE -phred33 -threads 4 -trimlog /scratch.global/henni164/pca_analysis2/missing_trimmed_reads/${ISOLATE}_trimlog.fastq.gz /scratch.global/henni164/pca_analysis2/raw_reads/${ISOLATE}_R1_001.fastq.gz /scratch.global/henni164/pca_analysis2/raw_reads/${ISOLATE}_R2_001.fastq.gz /scratch.global/henni164/pca_analysis2/missing_trimmed_reads/${ISOLATE}_FP.fastq.gz /scratch.global/henni164/pca_analysis2/missing_trimmed_reads/${ISOLATE}_FUP.fastq.gz /scratch.global/henni164/pca_analysis2/missing_trimmed_reads/${ISOLATE}_RP.fastq.gz /scratch.global/henni164/pca_analysis2/missing_trimmed_reads/${ISOLATE}_RUP.fastq.gz LEADING:10 TRAILING:10 SLIDINGWINDOW:4:15 ILLUMINACLIP:/panfs/roc/groups/0/hirschc3/henni164/Pca_project_resources/adapter_file_fixed.txt:2:30:10:2:keepBothReads MINLEN:100
+```
+
+### Trim SD80
+
+```{bash trimmomatic sd80, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=12:30:00,nodes=1:ppn=4,mem=20gb 
+#PBS -m ae
+#PBS -N trimmomatic_sd80
+
+module load trimmomatic/0.33
+
+java -jar $TRIMMOMATIC/trimmomatic.jar PE -phred33 -threads 4 -trimlog /home/hirschc3/henni164/SD80_trimlog.fastq.gz /home/hirschc3/henni164/SRR5976113_1.fastq /home/hirschc3/henni164/SRR5976113_2.fastq /home/hirschc3/henni164/SD80_FP.fastq.gz /home/hirschc3/henni164/SD80_FUP.fastq.gz /home/hirschc3/henni164/SD80_RP.fastq.gz /home/hirschc3/henni164/SD80_RUP.fastq.gz LEADING:10 TRAILING:10 SLIDINGWINDOW:4:15 ILLUMINACLIP:/panfs/roc/groups/0/hirschc3/henni164/Pca_project_resources/adapter_file_fixed.txt:2:30:10:2:keepBothReads MINLEN:100
+
+```
+
+### Trim SD80 with less stringent length minimum
+```{bash trimmomatic sd80 75 min, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=12:30:00,nodes=1:ppn=4,mem=20gb 
+#PBS -m ae
+#PBS -N trimmomatic_sd80
+
+module load trimmomatic/0.33
+
+java -jar $TRIMMOMATIC/trimmomatic.jar PE -phred33 -threads 4 -trimlog /home/hirschc3/henni164/SD80_75_trimlog.fastq.gz /home/hirschc3/henni164/SRR5976113_1.fastq /home/hirschc3/henni164/SRR5976113_2.fastq /home/hirschc3/henni164/SD80_75_FP.fastq.gz /home/hirschc3/henni164/SD80_75_FUP.fastq.gz /home/hirschc3/henni164/SD80_75_RP.fastq.gz /home/hirschc3/henni164/SD80_75_RUP.fastq.gz LEADING:10 TRAILING:10 SLIDINGWINDOW:4:15 ILLUMINACLIP:/panfs/roc/groups/0/hirschc3/henni164/Pca_project_resources/adapter_file_fixed.txt:2:30:10:2:keepBothReads MINLEN:75
+```
+
+## 3.3: Transfer code
+
+```{bash transfer trimmed, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=24:00:00,nodes=1:ppn=2,mem=10gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N transfer pca 
+s3cmd get s3://pca_EH_2019_seq/*.* /scratch.global/henni164/raw_read_deposit/
+```
+
+### Tar raw reads
+```{bash tar raw, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=24:00:00,nodes=1:ppn=2,mem=10gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N tar remnant pca 
+
+tar -czvf pca_EH_2019_seq_raw_missing.tar.gz /home/hirschc3/henni164/missing_rawreads
+
+```
+
+### Untar trimmed reads
+```{bash untar trimmed, eval = FALSE}
+
+#!/bin/bash -l        
+#PBS -l walltime=24:00:00,nodes=1:ppn=2,mem=20gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N untar trimmed reads
+
+tar xvzf /home/hirschc3/henni164/Pca_project_resources/pca_EH_2019_seq_trimmed.ALL.tar.gz -C /scratch.global/henni164/pca_analysis2
+
+```
+
+### count tarball files
+```{bash peek tar, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=2:00:00,nodes=1:ppn=1,mem=2gb 
+#PBS -m ae
+#PBS -o /scratch.global/henni164/peek_o_file
+#PBS -e /scratch.global/henni164/peek_e_file
+#PBS -N peek tar
+tar -ztvf pca_EH_2019_seq_trimmed.tar.gz | wc -l > length.txt
+```
+
+# 4.0: Run FASTQC again {.tabset .tabset-fade .tabset-pills}
+Running FASTQC on trimmed reads now
+
+## 4.1: fastqc_posttrim.pbs
+(DONE)
+```{bash fastqc_post_trim, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=0:30:00,nodes=1:ppn=1,mem=2gb 
+#PBS -m ae
+#PBS -o /scratch.global/henni164/fastqc_pca_o_file
+#PBS -e /scratch.global/henni164/fastqc_pca_e_file
+#PBS -N fastqc 
+
+#qsub -t 1-163 -v LIST=sample_biglist_for_trimmomatic.txt fastqc2.pbs
+#203 = 131
+#qsub -t 131 -v LIST=sample_biglist_for_trimmomatic.txt fastqc2.pbs
+#qsub -t 97 -v LIST=sample_biglist_for_trimmomatic.txt fastqc.pbs
+
+module load fastqc/0.11.8
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+fastqc -o /scratch.global/henni164/pca_analysis2 --noextract -f fastq /scratch.global/henni164/pca_analysis2/missing_trimmed_reads/${ISOLATE}_FP.fastq.gz
+fastqc -o /scratch.global/henni164/pca_analysis2 --noextract -f fastq /scratch.global/henni164/pca_analysis2/missing_trimmed_reads/${ISOLATE}_RP.fastq.gz
+fastqc -o /scratch.global/henni164/pca_analysis2 --noextract -f fastq /scratch.global/henni164/pca_analysis2/missing_trimmed_reads/${ISOLATE}_FUP.fastq.gz
+fastqc -o /scratch.global/henni164/pca_analysis2 --noextract -f fastq /scratch.global/henni164/pca_analysis2/missing_trimmed_reads/${ISOLATE}_RUP.fastq.gz
+```
+
+### Fastqc on SD80 trimmed reads:
+
+```{bash fastqc_post_trim sd80, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=1:00:00,nodes=1:ppn=1,mem=2gb 
+#PBS -m ae
+#PBS -N fastqc 
+
+module load fastqc/0.11.8
+
+fastqc -o /home/hirschc3/henni164 --noextract -f fastq /home/hirschc3/henni164/SD80_FP.fastq.gz
+fastqc -o /home/hirschc3/henni164 --noextract -f fastq /home/hirschc3/henni164/SD80_RP.fastq.gz
+fastqc -o /home/hirschc3/henni164 --noextract -f fastq /home/hirschc3/henni164/SD80_FUP.fastq.gz
+fastqc -o /home/hirschc3/henni164 --noextract -f fastq /home/hirschc3/henni164/SD80_RUP.fastq.gz
+
+```
+
+## 4.2: Fastqc Results
+
+```{r, eval = FALSE}
+library(base64enc)
+library(htmltools)
+library(mime)
+xfun::embed_file("/Users/evahenningsen/Documents/GitHub/eva/Eva_rmkd_notes/fastqc_trimmed_multiqc_report.html")
+```
+
+# 5.0: Map reads to reference {.tabset .tabset-fade .tabset-pills}
+
+Info:  
+[bwa documentation](http://bio-bwa.sourceforge.net/bwa.shtml)
+[bwa github](https://github.com/lh3/bwa)  
+[reference genomes](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA398546/)  
+script name: bwa_mappingSD80.pbs or bwa_mappingNC29.pbs  
+Need to make index files for the references before running the scripts:
+
+## 5.1: Make index of reference
+```{bash index making, eval = FALSE}
+module load bwa/0.7.17
+bwa index SD80_GCA_002873125.1_ASM287312v1_genomic_NO_HAPLOTIGS.fna
+```
+
+## 5.2: Map reads
+
+```{bash mappingSD80, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=5:00:00,nodes=1:ppn=16,mem=20gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N mapping_to_SD80
+
+#qsub -t 1-163 -v LIST=sample_biglist_for_trimmomatic.txt mapping_SD80.pbs
+#203 = 131
+#qsub -t 131 -v LIST=sample_biglist_for_trimmomatic.txt mapping_SD80.pbs
+#qsub -t 97 -v LIST=sample_biglist_for_trimmomatic.txt mapping_SD80.pbs
+
+module load bwa/0.7.17
+
+cd /scratch.global/henni164/pca_analysis2
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+bwa mem -t 16 /home/hirschc3/henni164/Genomes/SD80_GCA_002873125.1_ASM287312v1_genomic_NO_HAPLOTIGS.fna /scratch.global/henni164/pca_analysis2/trimmed_reads/${ISOLATE}_FP.fastq.gz /scratch.global/henni164/pca_analysis2/missing_trimmed_reads/${ISOLATE}_RP.fastq.gz > /panfs/roc/scratch/henni164/pca_analysis2/alignment_12SD80/${ISOLATE}_aligned_SD80.sam
+
+```
+
+### 5.3: Map SD80 to itself
+
+```{bash mapping SD80 to itself, eval = FALSE}
+#!/bin/bash -l        
+#PBS -l walltime=5:00:00,nodes=1:ppn=16,mem=20gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N mapping_SD80_to_SD80
+
+module load bwa/0.7.17
+
+bwa mem -t 16 /home/hirschc3/henni164/Genomes/SD80_GCA_002873125.1_ASM287312v1_genomic_NO_HAPLOTIGS.fna.gz /home/hirschc3/henni164/SD80_75_FP.fastq.gz /home/hirschc3/henni164/SD80_75_RP.fastq.gz > /home/hirschc3/henni164/SD80_aligned_SD80.sam
+
+```
+
+# 6.0: SAM/BAM manipulation {.tabset .tabset-fade .tabset-pills}
+[samtools view documentation](https://www.htslib.org/doc/samtools-view.html)  
+
+## 6.1: Convert SAM to BAM
+NEED TO USE THE -S FLAG TO INDICATE THAT THE INPUT IS A .SAM FILE
+
+```{bash SD80 sam to bam, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=5:00:00,nodes=1:ppn=2,mem=10gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N convert sam to bam
+
+module load samtools/1.9
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+samtools view -bS /panfs/roc/scratch/henni164/pca_analysis2/alignment_12SD80/${ISOLATE}_aligned_SD80.sam > /panfs/roc/scratch/henni164/pca_analysis2/SD80_bam_files/${ISOLATE}_aligned_SD80.bam
+
+```
+
+### SD80 sam to bam
+```{bash SD80 sam to bam sd80 reads, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=5:00:00,nodes=1:ppn=2,mem=10gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N convert sam to bam
+
+module load samtools/1.9
+
+samtools view -bS /home/hirschc3/henni164/SD80_aligned_SD80.sam > /home/hirschc3/henni164/SD80_aligned_SD80.bam
+
+```
+
+
+## 6.2: Sort and index BAM files
+
+[more samtools documentations](https://www.htslib.org/doc/samtools.html)
+
+```{bash Index BAM SD80, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=1:00:00,nodes=1:ppn=2,mem=10gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N make index file
+
+module load samtools/1.9
+
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+samtools sort -T ${ISOLATE}sorted /scratch.global/henni164/pca_analysis2/SD80_bam_files/${ISOLATE}_aligned_SD80.bam -o /scratch.global/henni164/pca_analysis2/${ISOLATE}_sorted_SD80.bam
+samtools index /scratch.global/henni164/pca_analysis2/${ISOLATE}_sorted_SD80.bam /scratch.global/henni164/pca_analysis2/${ISOLATE}_sorted_SD80.bai
+```
+
+### SD80
+
+```{bash Index Bam sd80 reads, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=1:00:00,nodes=1:ppn=2,mem=10gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N make index file
+
+module load samtools/1.9
+
+#make sure these directory you make and the directory you cd into are the same!!! otherwise you'll get an error telling you they are not and this script will not work :(
+mkdir SD80_sorted_SD80
+cd /home/hirschc3/henni164/SD80_sorted_SD80
+
+samtools sort -T sorted /home/hirschc3/henni164/SD80_aligned_SD80.bam -o /home/hirschc3/henni164/SD80_sorted_SD80/SD80_sorted_SD80.bam
+samtools index /home/hirschc3/henni164/SD80_sorted_SD80/SD80_sorted_SD80.bam /home/hirschc3/henni164/SD80_sorted_SD80/SD80_sorted_SD80.bai
+```
+
+# 7.0: Mapping QC {.tabset .tabset-fade .tabset-pills}
+
+Bwa uses 0 to represent multimapping, when the scores for each mapping location are the same. A location is randomly chosen and the score becomes 0 to indicate this.  
+
+## 7.1: SAMtools Flagstat
+
+```{bash QC samtools SD80, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N QCmapping
+
+module load samtools/1.9
+
+cd /scratch.global/henni164/pca_analysis2
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+cd /scratch.global/henni164/pca_analysis2/${ISOLATE}_sorted_SD80
+samtools flagstat /panfs/roc/scratch/henni164/pca_analysis2/${ISOLATE}_sorted_SD80/${ISOLATE}_sorted_SD80.bam
+```
+
+## 7.2: Samstat
+
+Samstat considers score of 0 to be unmapped; bwa uses score 0 to indicate when a read multimaps with equal scores. It randomly picks the location for the read to map to. Most variant callers ignore score 0 anyway.  
+
+```{bash samstat SD80, eval = FALSE}
+
+#PBS -l walltime=00:40:00,nodes=1:ppn=1,mem=2gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N samstat
+#qsub -t 1-163 -v LIST=sample_biglist_for_trimmomatic.txt samstat_SD80.pbs
+
+module load samtools/1.9
+
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+
+/home/hirschc3/shared/sourceforge.net/projects/samstat/files/samstat-1.5.1/src/samstat /scratch.global/henni164/pca_analysis2/${ISOLATE}_sorted_SD80/${ISOLATE}_sorted_SD80.bam
+```
+
+```{bash move files, eval = FALSE}
+find /scratch.global/henni164/pca_analysis2 -name '*.html' | xargs cp -t /scratch.global/henni164/pca_analysis2/samstat_results
+```
+
+## 7.3: Manual QC
+
+```{bash manual QC, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N manual_QC
+
+module load samtools/1.9
+
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+#All reads:
+echo "${ISOLATE} mapped paired reads -> TOTAL READS:" >>/scratch.global/henni164/pca_analysis2/${ISOLATE}_mapping_metrics.txt
+    samtools view -c -q 0 /scratch.global/henni164/pca_analysis2/${ISOLATE}_sorted_SD80/${ISOLATE}_sorted_SD80.bam >>/scratch.global/henni164/pca_analysis2/${ISOLATE}_mapping_metrics.txt
+
+# Better than 60 MAPQ score
+echo "${ISOLATE} mapped paired reads -> >=60 quality filter:" >>/scratch.global/henni164/pca_analysis2/${ISOLATE}_mapping_metrics.txt
+    samtools view -c -q 60 /scratch.global/henni164/pca_analysis2/${ISOLATE}_sorted_SD80/${ISOLATE}_sorted_SD80.bam >>/scratch.global/henni164/pca_analysis2/${ISOLATE}_mapping_metrics.txt
+# Reads that are not flags we don't want
+
+echo "${ISOLATE} mapped paired reads -> not unmapped or multimapped:" >>/scratch.global/henni164/pca_analysis2/${ISOLATE}_mapping_metrics.txt
+  samtools view -F 4 -c -q 1 /scratch.global/henni164/pca_analysis2/${ISOLATE}_sorted_SD80/${ISOLATE}_sorted_SD80.bam >>/scratch.global/henni164/pca_analysis2/${ISOLATE}_mapping_metrics.txt
+  
+echo "${ISOLATE} mapped paired reads -> good reads:" >>/scratch.global/henni164/pca_analysis2/${ISOLATE}_mapping_metrics.txt
+  samtools view -F 4 -c -q 30 /scratch.global/henni164/pca_analysis2/${ISOLATE}_sorted_SD80/${ISOLATE}_sorted_SD80.bam >>/scratch.global/henni164/pca_analysis2/${ISOLATE}_mapping_metrics.txt
+```
+
+```{bash concatenate, eval = FALSE}
+cat *_mapping_metrics.txt > all_mapping_metrics.txt
+```
+
+### SD80 manual QC
+
+```{bash manual QC SD80, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=1:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N manual_QC
+
+module load samtools/1.9
+
+echo "SD80 mapped paired reads -> TOTAL READS:" >>/home/hirschc3/henni164/SD80_mapping_metrics.txt
+    samtools view -c -q 0 /home/hirschc3/henni164/SD80_sorted_SD80/SD80_sorted_SD80.bam >>/home/hirschc3/henni164/SD80_mapping_metrics.txt
+
+# Better than 60 MAPQ score
+echo "SD80 mapped paired reads -> >=60 quality filter:" >>/home/hirschc3/henni164/SD80_mapping_metrics.txt
+    samtools view -c -q 60 /home/hirschc3/henni164/SD80_sorted_SD80/SD80_sorted_SD80.bam >>/home/hirschc3/henni164/SD80_mapping_metrics.txt
+# Reads that are not flags we don't want
+
+echo "SD80 mapped paired reads -> not unmapped or multimapped:" >>/home/hirschc3/henni164/SD80_mapping_metrics.txt
+  samtools view -F 4 -c -q 1 /home/hirschc3/henni164/SD80_sorted_SD80/SD80_sorted_SD80.bam >>/home/hirschc3/henni164/SD80_mapping_metrics.txt
+  
+echo "SD80 mapped paired reads -> good reads:" >>/home/hirschc3/henni164/SD80_mapping_metrics.txt
+  samtools view -F 4 -c -q 30 /home/hirschc3/henni164/SD80_sorted_SD80/SD80_sorted_SD80.bam >>/home/hirschc3/henni164/SD80_mapping_metrics.txt
+```
+
+# 8.0: Filtering mapped reads
+
+Filter on MAPQ >= 30 and no multimapped or unmapped reads
+
+```{bash mapping filter, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N filter_reads
+
+module load samtools/1.9
+
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+samtools view -F 4 -q 30 -b -o /scratch.global/henni164/pca_analysis2/filtered_sorted_bams/${ISOLATE}_30MAPQ.bam /scratch.global/henni164/pca_analysis2/${ISOLATE}_sorted_SD80/${ISOLATE}_sorted_SD80.bam
+
+```
+
+## Filter SD80 
+```{bash mapping filter SD80 reads, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N filter_reads
+
+module load samtools/1.9
+
+samtools view -F 4 -q 30 -b -o /home/hirschc3/henni164/SD80_30MAPQ.bam /home/hirschc3/henni164/SD80_sorted_SD80/SD80_sorted_SD80.bam
+
+```
+
+# 9.0: Further BAM manipulation {.tabset .tabset-fade .tabset-pills}
+
+## 9.1: Adding read groups to BAM files
+(DONE 02/27/2020)
+```{bash add read groups, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N filter_reads
+
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+java -jar /panfs/roc/msisoft/picard/2.18.16/picard.jar AddOrReplaceReadGroups I=/scratch.global/henni164/pca_analysis2/filtered_sorted_bams/${ISOLATE}_30MAPQ.bam O=/scratch.global/henni164/pca_analysis2/read_group_bams/${ISOLATE}_30MAPQ_RG.bam RGID=${ISOLATE} RGLB=lib1 RGPL=illumina RGPU=unit1 RGSM=${ISOLATE}
+
+```
+
+### SD80 read groups
+```{bash add read groups SD80, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N filter_reads
+
+java -jar /panfs/roc/msisoft/picard/2.18.16/picard.jar AddOrReplaceReadGroups I=/home/hirschc3/henni164/SD80_30MAPQ.bam O=/home/hirschc3/henni164/SD80_30MAPQ_RG.bam RGID=SD80 RGLB=lib1 RGPL=illumina RGPU=unit1 RGSM=SD80
+
+```
+
+## 9.2: De-duplicate .bam files
+
+In this step we need to do several things:  
+1) Collate the .bam files to be in name order because that's what fixmate needs   
+2) run fixmate on the .bam files to get the flags that markdup needs  
+3) Sort the .bam files by position because that is what markdup needs  
+4) Run samtools markdup on the .bam files
+
+### Deduplication prep
+(DONE 02/28/2020)
+```{bash deduplicate prep, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=1:00:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N deduplicate_prep
+
+module load samtools/1.9
+
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+samtools collate -o /scratch.global/henni164/pca_analysis2/collated_bams/${ISOLATE}_30MAPQ_RG_collated.bam /scratch.global/henni164/pca_analysis2/read_group_bams/${ISOLATE}_30MAPQ_RG.bam
+samtools fixmate -m -O bam /scratch.global/henni164/pca_analysis2/collated_bams/${ISOLATE}_30MAPQ_RG_collated.bam /scratch.global/henni164/pca_analysis2/fixmate_bams/${ISOLATE}_30MAPQ_RG_fixmate.bam
+samtools sort -o /scratch.global/henni164/pca_analysis2/fixmate_sorted_bams/${ISOLATE}_30MAPQ_RG_fixmate_sorted.bam /scratch.global/henni164/pca_analysis2/fixmate_bams/${ISOLATE}_30MAPQ_RG_fixmate.bam
+
+```
+
+SD80 prep
+```{bash deduplicate prep SD80, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=1:30:00,nodes=1:ppn=2,mem=20gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N deduplicate_prep
+
+module load samtools/1.9
+
+samtools collate -o /home/hirschc3/henni164/SD80_30MAPQ_RG_collated.bam /home/hirschc3/henni164/SD80_30MAPQ_RG.bam
+samtools fixmate -m -O bam /home/hirschc3/henni164/SD80_30MAPQ_RG_collated.bam /home/hirschc3/henni164/SD80_30MAPQ_RG_fixmate.bam
+samtools sort -o /home/hirschc3/henni164/SD80_30MAPQ_RG_fixmate_sorted.bam /home/hirschc3/henni164/SD80_30MAPQ_RG_fixmate.bam
+
+```
+
+```{bash deduplicate oopsie SD80, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=1:00:00,nodes=1:ppn=2,mem=20gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N deduplicate_prep
+
+module load samtools/1.9
+
+samtools sort -o /home/hirschc3/henni164/SD80_30MAPQ_RG_fixmate_sorted.bam /home/hirschc3/henni164/SD80_30MAPQ_RG_fixmate.bam
+
+```
+### Deduplication
+(DONE 02/28/2020)
+```{bash deduplicate, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=1:00:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N deduplicate
+
+module load samtools/1.9
+
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+mkdir ${ISOLATE}_30MAPQ_RG_fixmate_markdup
+cd /scratch.global/henni164/pca_analysis2/${ISOLATE}_30MAPQ_RG_fixmate_markdup
+
+samtools markdup /scratch.global/henni164/pca_analysis2/fixmate_sorted_bams/${ISOLATE}_30MAPQ_RG_fixmate_sorted.bam /scratch.global/henni164/pca_analysis2/${ISOLATE}_30MAPQ_RG_fixmate_markdup/${ISOLATE}_30MAPQ_RG_markdup.bam
+
+```
+
+SD80 Deduplication
+```{bash deduplicate SD80, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=1:00:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N deduplicate
+
+module load samtools/1.9
+
+mkdir SD80_30MAPQ_RG_fixmate_markdup
+cd /home/hirschc3/henni164/SD80_30MAPQ_RG_fixmate_markdup
+
+samtools markdup /home/hirschc3/henni164/SD80_30MAPQ_RG_fixmate_sorted.bam /home/hirschc3/henni164/SD80_finished_bam/SD80_30MAPQ_RG_markdup.bam
+
+```
+
+
+## 9.3: Copy finished .bams to home space
+(DONE 02/28/2020)
+```{bash copy finished bams, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=50gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N copy_finished_bams
+
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+cp /scratch.global/henni164/pca_analysis2/${ISOLATE}_30MAPQ_RG_fixmate_markdup/${ISOLATE}_30MAPQ_RG_markdup.bam /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams
+
+```
+
+## 9.4: Make symlinks with population files to separate folders
+(DONE 02/28/2020)
+```{bash symlink folders, eval = FALSE}
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/PCA16-15-1-1_S103_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/PCA16-15-1-1_S103_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca2016-10-1_S81_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca2016-10-1_S81_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca2016-1-1_S75_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca2016-1-1_S75_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca2016-13-1_S82_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca2016-13-1_S82_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca2016-15-1_S83_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca2016-15-1_S83_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca2016-16-1_S84_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca2016-16-1_S84_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca2016-2-1_S76_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca2016-2-1_S76_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca2016-3-2_S77_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca2016-3-2_S77_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca2016-6-2_S78_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca2016-6-2_S78_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca2016-8-1_S79_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca2016-8-1_S79_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca2016-9-2_S80_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca2016-9-2_S80_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca43-1_S89_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca43-1_S89_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca56-3_S90_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca56-3_S90_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca57-4_S91_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca57-4_S91_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca58-3_S92_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca58-3_S92_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca59-6_S93_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca59-6_S93_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca60-7_S94_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca60-7_S94_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca61-8_S95_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca61-8_S95_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca62-9_S96_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca62-9_S96_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca65-12_S97_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca65-12_S97_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca70-17_S87_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca70-17_S87_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca70-2_S98_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca70-2_S98_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca73-20_S99_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca73-20_S99_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca77-46_S100_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca77-46_S100_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/PCA84-1-1_B03_S102_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/PCA84-1-1_B03_S102_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/PCA84-1-1_H07_S85_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/PCA84-1-1_H07_S85_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca85-1_S86_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca85-1_S86_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/Pca85-26_S101_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/Pca85-26_S101_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/UVPca10-98_S156_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/UVPca10-98_S156_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/UVPca14-98_S163_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/UVPca14-98_S163_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/UVPca1-98_S88_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/UVPca1-98_S88_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/UVPca8-98_S155_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/UVPca8-98_S155_30MAPQ_RG_markdup.bam
+
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17IA105-1_S130_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17IA105-1_S130_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17IA106-3_S144_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17IA106-3_S144_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17IA108-2_S135_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17IA108-2_S135_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17IA109-3_S139_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17IA109-3_S139_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17IA111-3_S146_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17IA111-3_S146_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17IA116-1_S143_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17IA116-1_S143_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17IL75-3_S141_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17IL75-3_S141_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17IL76-1_S142_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17IL76-1_S142_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17IL76-3_S147_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17IL76-3_S147_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MN145-1_S137_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17MN145-1_S137_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MN145-2_S133_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17MN145-2_S133_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MN146-1_S131_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17MN146-1_S131_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MN146-2_S132_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17MN146-2_S132_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MN150-1_S129_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17MN150-1_S129_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MN150-2_S134_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17MN150-2_S134_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MN78-2_S149_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17MN78-2_S149_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17ND156-3_S152_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17ND156-3_S152_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17SD126-1_S150_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17SD126-1_S150_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17SD126-2_S148_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17SD126-2_S148_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17SD126-3_S151_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17SD126-3_S151_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17SD129-3_S153_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17SD129-3_S153_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17SD132-1_S138_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17SD132-1_S138_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17SD133-2_S136_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17SD133-2_S136_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17SD79-2_S145_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17SD79-2_S145_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17SD80-2_S140_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/17SD80-2_S140_30MAPQ_RG_markdup.bam
+
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17AR69-3_S124_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17AR69-3_S124_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17FL16-1_S121_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17FL16-1_S121_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17FL20-1_S125_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17FL20-1_S125_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17FL20-2_S115_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17FL20-2_S115_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17FL20-3_S105_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17FL20-3_S105_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17FL21-2_S114_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17FL21-2_S114_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17FL22-2_S117_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17FL22-2_S117_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17FL23-1_S118_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17FL23-1_S118_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17FL23-2_S112_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17FL23-2_S112_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17FL24-2_S107_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17FL24-2_S107_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17FL26-3_S126_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17FL26-3_S126_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17LA48-2_S119_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17LA48-2_S119_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17LA49-3_S113_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17LA49-3_S113_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17LA50-2_S128_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17LA50-2_S128_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17LA50-3_S127_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17LA50-3_S127_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17LA67-2_S106_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17LA67-2_S106_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MS65-1_S120_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17MS65-1_S120_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MS65-3_S116_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17MS65-3_S116_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17TX12-3_S111_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17TX12-3_S111_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17TX1-2_S108_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17TX1-2_S108_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17TX15-3_S104_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17TX15-3_S104_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17TX44-3_S109_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17TX44-3_S109_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17TX59-2_S110_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17TX59-2_S110_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17TX62-3_S123_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17TX62-3_S123_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17TX9-2_S122_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/17TX9-2_S122_30MAPQ_RG_markdup.bam
+
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16IL75-3_S49_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16IL75-3_S49_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN100-2_S61_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN100-2_S61_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN101-1_S62_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN101-1_S62_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN102-1_S63_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN102-1_S63_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN102-3_S64_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN102-3_S64_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN105-1_S65_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN105-1_S65_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN106-3_S66_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN106-3_S66_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN107-1_S67_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN107-1_S67_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN107-3_S68_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN107-3_S68_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN110-1_S69_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN110-1_S69_30MAPQ_RG_markdup.bam
+
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN110-2_S70_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN110-2_S70_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN118-2_S71_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN118-2_S71_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN119-1_S72_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN119-1_S72_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN121-2_S73_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN121-2_S73_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN84-1_S50_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN84-1_S50_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN85-1_S51_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN85-1_S51_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN88-3_S52_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN88-3_S52_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN90-2_S161_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN90-2_S161_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN93-1_S53_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN93-1_S53_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN93-2_S54_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN93-2_S54_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN94-1_S55_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN94-1_S55_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN94-2_S56_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN94-2_S56_30MAPQ_RG_markdup.bam
+
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN98-2_S57_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN98-2_S57_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN98-3_S162_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN98-3_S162_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN99-1_S58_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN99-1_S58_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN99-2_S59_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN99-2_S59_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16MN99-3_S60_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16MN99-3_S60_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16SD69-1_S74_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16SD69-1_S74_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16SD74-2_S157_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16SD74-2_S157_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/16WI76-1_S158_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/16WI76-1_S158_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-10_S160_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-10_S160_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-11_S9_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-11_S9_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-12_S10_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-12_S10_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-13_S11_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-13_S11_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-14_S12_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-14_S12_30MAPQ_RG_markdup.bam
+
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-15_S13_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-15_S13_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-16_S14_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-16_S14_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-17_S15_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-17_S15_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-18_S16_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-18_S16_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-19_S17_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-19_S17_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-1_S1_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-1_S1_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-20_S18_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-20_S18_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-21_S19_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-21_S19_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-22_S20_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-22_S20_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-23_S21_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-23_S21_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-24_S22_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-24_S22_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-25_S23_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-25_S23_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-2_S2_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-2_S2_30MAPQ_RG_markdup.bam
+
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-3_S3_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-3_S3_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-4_S159_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-4_S159_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-5_S4_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-5_S4_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-6_S5_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-6_S5_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-7_S6_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-7_S6_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-8_S7_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-8_S7_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/17MNBT-9_S8_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/17MNBT-9_S8_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-34_S24_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-34_S24_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-35_S25_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-35_S25_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-36_S26_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-36_S26_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-37_S27_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-37_S27_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-38_S28_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-38_S28_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-39_S29_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-39_S29_30MAPQ_RG_markdup.bam
+
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-40_S30_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-40_S30_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-41_S31_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-41_S31_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-42_S32_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-42_S32_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-43_S33_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-43_S33_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-44_S34_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-44_S34_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-45_S35_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-45_S35_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-46_S36_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-46_S36_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-47_S37_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-47_S37_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-48_S38_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-48_S38_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-49_S39_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-49_S39_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-50_S40_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-50_S40_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-51_S41_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-51_S41_30MAPQ_RG_markdup.bam
+
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-52_S42_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-52_S42_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-53_S43_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-53_S43_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-54_S44_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-54_S44_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-55_S45_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-55_S45_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-56_S46_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-56_S46_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-57_S47_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-57_S47_30MAPQ_RG_markdup.bam
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/18MNBT-58_S48_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/18MNBT-58_S48_30MAPQ_RG_markdup.bam
+
+ln -s /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/203-1_S154_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/203-1_S154_30MAPQ_RG_markdup.bam
+```
+
+# 10.0: Variant Calling with Freebayes: {.tabset .tabset-fade .tabset-pills}
+
+## 10.1: Unzip and Index reference
+
+```{bash index reference again, eval = FALSE}
+
+module load samtools/1.9
+
+gzip -d /home/hirschc3/henni164/Genomes/SD80_GCA_002873125.1_ASM287312v1_genomic_NO_HAPLOTIGS.fna.gz
+
+samtools faidx /home/hirschc3/henni164/Genomes/SD80_GCA_002873125.1_ASM287312v1_genomic_NO_HAPLOTIGS.fna
+
+```
+
+[freebayes documentation](https://github.com/ekg/freebayes)
+
+## 10.2: 203
+(DONE 02/28/2020)
+```{bash freebayes 203, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=10:00:00,nodes=1:ppn=2,mem=50gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N variant_calling_203
+
+module load freebayes/20161103
+
+freebayes -f /scratch.global/henni164/pca_analysis2/SD80_GCA_002873125.1_ASM287312v1_genomic_NO_HAPLOTIGS /scratch.global/henni164/pca_analysis2/203-1_S154_30MAPQ_RG_markdup.bam > 203-1_S154_variants.vcf
+```
+
+## 10.3: Run fasta regions script
+
+Only need to do this once for a given genome!
+
+```{bash make regions, eval = FALSE}
+/home/hirschc3/henni164/Scripts/fasta_generate_regions.py /scratch.global/henni164/pca_analysis2/SD80_GCA_002873125.1_ASM287312v1_genomic_NO_HAPLOTIGS.fna 100000 > /scratch.global/henni164/pca_analysis2/SD80_GCA_002873125.1_ASM287312v1_genomic_NO_HAPLOTIGS_REGIONS.fna
+```
+
+You also need to fix the freebayes-parallel script to have paths to user-installed vcflib package (marisa installed in 2017/2018).
+I will request that MSI update the package so that there are not further problems!
+
+## 10.4: Make index files for populations
+
+Northern
+```{bash index northern pop, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=1:00:00,nodes=1:ppn=2,mem=10gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N make index file
+
+#qsub -t 1-25 -v LIST=northern_list.txt index_northern.pbs
+
+module load samtools/1.9
+
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+samtools index /scratch.global/henni164/pca_analysis2/Northern_population_bams/${ISOLATE}_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/${ISOLATE}_30MAPQ_RG_markdup.bai
+```
+
+Southern
+```{bash index southern pop, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=1:00:00,nodes=1:ppn=2,mem=10gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N make index file
+
+#qsub -t 1-25 -v LIST=southern_list index_southern.pbs
+
+module load samtools/1.9
+
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+samtools index /scratch.global/henni164/pca_analysis2/Southern_population_bams/${ISOLATE}_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Southern_population_bams/${ISOLATE}_30MAPQ_RG_markdup.bai
+```
+
+South African
+```{bash index south african population, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=1:00:00,nodes=1:ppn=2,mem=10gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N make index file
+
+#qsub -t 1-32 -v LIST=SA_list.txt index_SA.pbs
+
+module load samtools/1.9
+
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+samtools index /scratch.global/henni164/pca_analysis2/SA_population_bams/${ISOLATE}_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/${ISOLATE}_30MAPQ_RG_markdup.bai
+```
+
+Buckthorn
+```{bash index bt population, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=1:00:00,nodes=1:ppn=2,mem=10gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N make index file
+
+#qsub -t 1-80 -v LIST=buckthorn_list.txt index_buckthorn.pbs
+
+module load samtools/1.9
+
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+samtools index /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/${ISOLATE}_30MAPQ_RG_markdup.bam /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/${ISOLATE}_30MAPQ_RG_markdup.bai
+```
+
+SD80
+```{bash index sd80 finished bams, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=1:00:00,nodes=1:ppn=2,mem=10gb 
+#PBS -m ae 
+#PBS -M henni164@umn.edu
+#PBS -N make index file
+
+module load samtools/1.9
+
+samtools index /home/hirschc3/henni164/SD80_finished_bam/SD80_30MAPQ_RG_markdup.bam /home/hirschc3/henni164/SD80_finished_bam/SD80_30MAPQ_RG_markdup.bai
+```
+
+## 10.5: Running freebayes
+
+Buckthorn
+```{bash freebayes bt, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=96:00:00,nodes=1:ppn=8,mem=50gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N variant_calling
+
+module load freebayes/20161103 parallel liblzma/5.2.2 gcc/4.7.2
+
+/home/hirschc3/henni164/Scripts/freebayes-parallel /scratch.global/henni164/pca_analysis2/SD80_GCA_002873125.1_ASM287312v1_genomic_NO_HAPLOTIGS_REGIONS.fna 24 -f /scratch.global/henni164/pca_analysis2/SD80_GCA_002873125.1_ASM287312v1_genomic_NO_HAPLOTIGS.fna /scratch.global/henni164/pca_analysis2/Buckthorn_population_bams/*.bam > Buckthorn_variants.vcf 
+```
+
+Northern, Southern, and SA populations together with SD80
+```{bash freebayes everything but bt, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=96:00:00,nodes=1:ppn=8,mem=50gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N variant_calling
+
+module load freebayes/20161103 parallel liblzma/5.2.2 gcc/4.7.2
+
+/home/hirschc3/henni164/Scripts/freebayes-parallel /home/hirschc3/henni164/Genomes/SD80_GCA_002873125.1_ASM287312v1_genomic_NO_HAPLOTIGS_REGIONS.fna 24 -f /home/hirschc3/henni164/Genomes/SD80_GCA_002873125.1_ASM287312v1_genomic_NO_HAPLOTIGS.fna /scratch.global/henni164/pca_analysis2/Southern_population_bams/*.bam /scratch.global/henni164/pca_analysis2/Northern_population_bams/*.bam /scratch.global/henni164/pca_analysis2/SA_population_bams/*.bam /home/hirschc3/henni164/SD80_finished_bam/*.bam > SA_SOU_NOR_SD80_variants.vcf
+```
+
+
+# 11.0: Allele balance plots {.tabset .tabset-fade .tabset-pills}
+
+## 11.1: 203
+
+No facet_wrap because there is only one isolate  
+
+```{r allele balance plots, eval = FALSE}
+library(vcfR)
+library(ggplot2)
+library(tidyr)
+
+vcf_203 <- read.vcfR("file.vcf", verbose = FALSE)
+
+#Substitute non-het positions with NA values
+vcf_203_gt <- extract.gt(vcf_203, element = 'GT')
+vcf_203_hets <- is_het(vcf_203_gt)
+is.na(vcf_203@gt[,-1][ !vcf_203_hets]) = TRUE
+
+#Filter het on allele depth
+vcf_203_ad = extract.gt(vcf_203, element = 'AD')
+vcf_203_allele1 = masplit(vcf_203_ad, record = 1)
+vcf_203_allele2 = masplit(vcf_203_ad, record = 2)
+
+# Produce quantiles at 0.15 and 0.95 probabilites
+sums_203_ERR = apply(vcf_203_allele1, MARGIN=2, quantile, probs=c(0.15, 0.95), na.rm=TRUE)
+
+# Allele 1
+vcf_203_dp2 = sweep(vcf_203_allele1, MARGIN=2, FUN = "-", sums_203_ERR[1,])
+
+# allele1[dp2 < 0] = NA
+vcf_203@gt[,-1][ vcf_203_dp2 < 0 & !is.na(vcf_203@gt[,-1]) ] = NA
+vcf_203_dp2 = sweep(vcf_203_allele1, MARGIN=2, FUN = "-", sums_203_ERR[2,])
+
+# allele1[dp2 > 0] = NA
+vcf_203@gt[,-1][vcf_203_dp2 > 0] = NA
+
+#Allele 2
+vcf_203_dp2 = sweep(vcf_203_allele2, MARGIN=2, FUN = "-", sums_203_ERR[1,])
+vcf_203@gt[,-1][ vcf_203_dp2 < 0 & !is.na(vcf_203@gt[,-1]) ] = NA
+vcf_203_dp2 = sweep(vcf_203_allele2, MARGIN=2, FUN = "-", sums_203_ERR[2,])
+vcf_203@gt[,-1][vcf_203_dp2 > 0] = NA
+
+# Calculate allele balance with the new filtered vcf
+vcf_203_ad = extract.gt(vcf_203, element = 'AD')
+vcf_203_allele1 = masplit(vcf_203_ad, record = 1)
+vcf_203_allele2 = masplit(vcf_203_ad, record = 2)
+vcf_203_ad1 = vcf_203_allele1 / (vcf_203_allele1 + vcf_203_allele2)
+vcf_203_ad2 = vcf_203_allele2 / (vcf_203_allele1 + vcf_203_allele2)
+
+# Make a tidy dataframe to make plot
+# NOTE: don't need to remove the reference genome (as there is none here)
+vcf_203_ad1t = tidyr::gather(tibble::as.tibble(vcf_203_ad1), "Sample", "Ab")
+vcf_203_ad1t$Allele = "ab1"
+
+vcf_203_ad2t = tidyr::gather(tibble::as.tibble(vcf_203_ad2), "Sample", "Ab")
+vcf_203_ad2t$Allele = "ab2"
+vcf_203_t = rbind(vcf_203_ad1t, vcf_203_ad2t)
+vcf_203_t = dplyr::filter(vcf_203_t, !is.na(Ab))
+
+#plot
+alfq_203_plot <- ggplot(vcf_203_t, aes(x = Ab)) +
+  scale_x_continuous(breaks = c(0,1/2,1), labels = c('0', '1/2', '1')) +
+  geom_histogram(data = subset(vcf_203_t, Allele == 'ab1'), fill = "#1f78b4", binwidth = 0.02) +
+  geom_histogram(data = subset(vcf_203_t, Allele == 'ab2'), fill = "#a6cee3", binwidth = 0.02) +
+  theme_bw() +
+  xlab("Allele balance") +
+  ylab("Heterozygous positions") +
+  theme(panel.grid.major.x=element_line(color = "#A9A9A9", size=0.4),
+        panel.grid.major.y=element_line(color = "#A9A9A9", size=0.1, linetype = 'dashed'),
+        panel.grid.minor.x=element_blank(),
+        panel.grid.minor.y=element_blank(),
+        strip.text.x = element_text(size = 8),
+        axis.text.x = element_text(angle = 60, hjust = 1, size=8),
+        axis.text.y = element_text(angle = 30, hjust = 1, size=10),
+        axis.title.x = element_text(size = 14, angle = 0),
+        axis.title.y = element_text(size = 14, angle = 90))
+
+#save plot
+ggsave(filename = "/Users/evahenningsen/Documents/GitHub/eva/PhD_Projects/Crown_rust/Pca_GWAS_EH/variants/203_alfq_plot.tiff", plot = alfq_203_plot, device = "tiff", width = 1.5, height = 2.5, units = "in")
+```
+
+## 11.2: All other populations
+Northern is the example used here:  
+
+```{r allele balance norther, eval = FALSE}
+library(vcfR)
+library(ggplot2)
+library(tidyr)
+
+vcf_Northern <- read.vcfR("/Users/evahenningsen/Documents/GitHub/eva/PhD_Projects/Crown_rust/Pca_GWAS_EH/variants/Northern_population_variants.vcf", verbose = FALSE)
+
+#Substitute non-het positions with NA values
+vcf_Northern_gt <- extract.gt(vcf_Northern, element = 'GT')
+vcf_Northern_hets <- is_het(vcf_Northern_gt)
+is.na(vcf_Northern@gt[,-1][ !vcf_Northern_hets]) = TRUE
+
+#Filter het on allele depth
+vcf_Northern_ad = extract.gt(vcf_Northern, element = 'AD')
+vcf_Northern_allele1 = masplit(vcf_Northern_ad, record = 1)
+vcf_Northern_allele2 = masplit(vcf_Northern_ad, record = 2)
+
+# Produce quantiles at 0.15 and 0.95 probabilites
+sums_Northern_ERR = apply(vcf_Northern_allele1, MARGIN=2, quantile, probs=c(0.15, 0.95), na.rm=TRUE)
+
+# Allele 1
+vcf_Northern_dp2 = sweep(vcf_Northern_allele1, MARGIN=2, FUN = "-", sums_Northern_ERR[1,])
+
+# allele1[dp2 < 0] = NA
+vcf_Northern@gt[,-1][ vcf_Northern_dp2 < 0 & !is.na(vcf_Northern@gt[,-1]) ] = NA
+vcf_Northern_dp2 = sweep(vcf_Northern_allele1, MARGIN=2, FUN = "-", sums_Northern_ERR[2,])
+
+# allele1[dp2 > 0] = NA
+vcf_Northern@gt[,-1][vcf_Northern_dp2 > 0] = NA
+
+#Allele 2
+vcf_Northern_dp2 = sweep(vcf_Northern_allele2, MARGIN=2, FUN = "-", sums_Northern_ERR[1,])
+vcf_Northern@gt[,-1][ vcf_Northern_dp2 < 0 & !is.na(vcf_Northern@gt[,-1]) ] = NA
+vcf_Northern_dp2 = sweep(vcf_Northern_allele2, MARGIN=2, FUN = "-", sums_Northern_ERR[2,])
+vcf_Northern@gt[,-1][vcf_Northern_dp2 > 0] = NA
+
+# Calculate allele balance with the new filtered vcf
+vcf_Northern_ad = extract.gt(vcf_Northern, element = 'AD')
+vcf_Northern_allele1 = masplit(vcf_Northern_ad, record = 1)
+vcf_Northern_allele2 = masplit(vcf_Northern_ad, record = 2)
+vcf_Northern_ad1 = vcf_Northern_allele1 / (vcf_Northern_allele1 + vcf_Northern_allele2)
+vcf_Northern_ad2 = vcf_Northern_allele2 / (vcf_Northern_allele1 + vcf_Northern_allele2)
+
+# Make a tidy dataframe to make plot
+# NOTE: don't need to remove the reference genome (as there is none here)
+vcf_Northern_ad1t = tidyr::gather(tibble::as_tibble(vcf_Northern_ad1), "Sample", "Ab")
+vcf_Northern_ad1t$Allele = "ab1"
+
+vcf_Northern_ad2t = tidyr::gather(tibble::as_tibble(vcf_Northern_ad2), "Sample", "Ab")
+vcf_Northern_ad2t$Allele = "ab2"
+vcf_Northern_t = rbind(vcf_Northern_ad1t, vcf_Northern_ad2t)
+vcf_Northern_t = dplyr::filter(vcf_Northern_t, !is.na(Ab))
+
+#plot
+northern_alfq_plots <- ggplot(vcf_Northern_t, aes(x = Ab)) +
+  scale_x_continuous(breaks = c(0,1/2,1), labels = c('0', '1/2', '1')) +
+  geom_histogram(data = subset(vcf_Northern_t, Allele == 'ab1'), fill = "#1f78b4", binwidth = 0.02) +
+  geom_histogram(data = subset(vcf_Northern_t, Allele == 'ab2'), fill = "#a6cee3", binwidth = 0.02) +
+  facet_wrap(~ Sample, ncol = 5, nrow = 5) +
+  theme_bw() +
+  xlab("Allele balance") +
+  ylab("Heterozygous positions") +
+  theme(panel.grid.major.x=element_line(color = "#A9A9A9", size=0.4),
+        panel.grid.major.y=element_line(color = "#A9A9A9", size=0.1, linetype = 'dashed'),
+        panel.grid.minor.x=element_blank(),
+        panel.grid.minor.y=element_blank(),
+        strip.text.x = element_text(size = 8),
+        axis.text.x = element_text(angle = 60, hjust = 1, size=8),
+        axis.text.y = element_text(angle = 30, hjust = 1, size=10),
+        axis.title.x = element_text(size = 14, angle = 0),
+        axis.title.y = element_text(size = 14, angle = 90))
+
+ggsave(filename = "/Users/evahenningsen/Documents/GitHub/eva/PhD_Projects/Crown_rust/Pca_GWAS_EH/variants/northern_population_alfq.tiff", plot = northern_alfq_plots, device = "tiff", width = 7, height = 9, units = "in")
+
+```
+
+# 12.0: Coverage analysis {.tabset .tabset-fade .tabset-pills}
+
+## 12.1: Bedtools genomecov
+
+Histogram
+```{bash bedtools all, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N bedtools_coverage
+
+module load bedtools/2.29.2
+
+cd /home/hirschc3/henni164
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+bedtools genomecov -ibam /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/${ISOLATE}_30MAPQ_RG_markdup.bam > /home/hirschc3/henni164/Pca_project_resources/genome_coverage/${ISOLATE}_genomewide_coverage.txt
+```
+
+Per base
+```{bash bedtools all perbase, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N bedtools_coverage
+
+module load bedtools/2.29.2
+
+cd /home/hirschc3/henni164
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+bedtools genomecov -d -ibam /home/hirschc3/henni164/Pca_project_resources/finished_pca_bams/${ISOLATE}_30MAPQ_RG_markdup.bam -d > /home/hirschc3/henni164/Pca_project_resources/genome_coverage/${ISOLATE}_perbase_coverage.txt
+```
+
+SD80
+```{bash bedtools sd80 perbase, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N bedtools_coverage
+
+module load bedtools/2.29.2
+
+bedtools genomecov -d -ibam /home/hirschc3/henni164/SD80_finished_bam/SD80_30MAPQ_RG_markdup.bam -d > /home/hirschc3/henni164/Pca_project_resources/SD80_perbase_coverage.txt
+```
+
+## 12.2: Plotting coverage histograms
+
+```{r plotting cov hist, eval = FALSE}
+library(ggplot2)
+library(ggpubr)
+library(stringr)
+library(purrr)
+library(dplyr)
+library(reshape2)
+
+options(scipen = 999)
+# Make a big list of the filenames we want to use later
+files <- list.files(path="/Users/evahenningsen/Documents/genome_coverage", pattern="*.txt", full.names = TRUE, recursive = FALSE)
+#make this list a vector
+files <- as.vector(files)
+# Try to get a vector of names that doesn't have the full giant file handles
+names_vec <- lapply(files, str_match, "_coverage/(.*?)_genomewide_coverage.txt")
+for (w in 1:163) {
+  
+  names_vec[[w]] <- names_vec[[w]][1,2]
+  
+}
+
+#Initialize vectors we use later
+isolate_dat = vector(,163)
+
+#Read in the files into a vector
+isolate_dat <- lapply(files, FUN = read.delim, sep = "\t", header = FALSE)
+### make column in each df with the name of the file it came from
+
+for (k in 1:163) {
+  isolate_dat[[k]]$isolate <- rep(names_vec[[k]], times = length(isolate_dat[[k]][["V1"]]))
+}
+
+for (i in 1:163) {
+  
+  isolate_dat[[i]]$V1 <- as.character(isolate_dat[[i]]$V1)
+  
+  }
+
+### combine the big list of dfs
+
+combined_dat <- do.call(rbind, isolate_dat)
+
+combined_dat$isolate <- as.factor(combined_dat$isolate)
+
+southern_dat <- combined_dat[combined_dat$isolate %in% c("17AR69-3_S124", "17FL16-1_S121", "17FL20-1_S125", "17FL20-2_S115", "17FL20-3_S105", "17FL21-2_S114",  "17FL22-2_S117", "17FL23-1_S118", "17FL23-2_S112", "17FL24-2_S107", "17FL26-3_S126", "17LA48-2_S119", "17LA49-3_S113", "17LA50-2_S128", "17LA50-3_S127", "17LA67-2_S106", "17MS65-1_S120", "17MS65-3_S116", "17TX12-3_S111", "17TX1-2_S108", "17TX15-3_S104", "17TX44-3_S109", "17TX59-2_S110", "17TX62-3_S123", "17TX9-2_S122"),]
+northern_dat <- combined_dat[combined_dat$isolate %in% c("17IA105-1_S130", "17IA106-3_S144", "17IA108-2_S135", "17IA109-3_S139", "17IA111-3_S146", "17IA116-1_S143", "17IL75-3_S141", "17IL76-1_S142", "17IL76-3_S147", "17MN145-1_S137", "17MN145-2_S133", "17MN146-1_S131", "17MN146-2_S132", "17MN150-1_S129", "17MN150-2_S134", "17MN78-2_S149", "17ND156-3_S152", "17SD126-1_S150", "17SD126-2_S148", "17SD126-3_S151", "17SD129-3_S153", "17SD132-1_S138", "17SD133-2_S136", "17SD79-2_S145", "17SD80-2_S140"),]
+SA_dat <- combined_dat[combined_dat$isolate %in% c("PCA16-15-1-1_S103", "Pca2016-10-1_S81", "Pca2016-1-1_S75", "Pca2016-13-1_S82", "Pca2016-15-1_S83", "Pca2016-16-1_S84", "Pca2016-2-1_S76", "Pca2016-3-2_S77", "Pca2016-6-2_S78", "Pca2016-8-1_S79", "Pca2016-9-2_S80", "Pca43-1_S89", "Pca56-3_S90", "Pca57-4_S91", "Pca58-3_S92", "Pca59-6_S93", "Pca60-7_S94", "Pca61-8_S95", "Pca62-9_S96", "Pca65-12_S97", "Pca70-17_S87", "Pca70-2_S98", "Pca73-20_S99", "Pca77-46_S100", "PCA84-1-1_B03_S102", "PCA84-1-1_H07_S85", "Pca85-1_S86", "Pca85-26_S101", "UVPca10-98_S156", "UVPca14-98_S163", "UVPca1-98_S88", "UVPca8-98_S155"),]
+
+southern_dat <- southern_dat %>% select(V2, V3, isolate)
+northern_dat <- northern_dat %>% select(V2, V3, isolate)
+SA_dat <- SA_dat %>% select(V2, V3, isolate)
+
+
+southern_plot <- ggplot(data = southern_dat, aes(x = V2)) + geom_histogram(aes(x = V2, weight = V2), position = "identity", binwidth = 10) + facet_wrap(.~isolate, nrow = 5, ncol = 5)
+northern_plot <- ggplot(data = northern_dat, aes(x = V2)) + geom_histogram(aes(x = V2, weight = V2), position = "identity", binwidth = 10) + facet_wrap(.~isolate, nrow = 5, ncol = 5)
+SA_plot <- ggplot(data = SA_dat, aes(x = V2)) + geom_histogram(aes(x = V2, weight = V2), position = "identity", binwidth = 10) + facet_wrap(.~isolate, nrow = 8, ncol = 4)
+
+
+southern_plot_no_ex <- ggplot(data = southern_dat, aes(x = V2)) + geom_histogram(aes(x = V2, weight = V2), position = "identity", binwidth = 10) + facet_wrap(.~isolate, nrow = 5, ncol = 5) + xlim(0, 500)
+northern_plot_no_ex <- ggplot(data = northern_dat, aes(x = V2)) + geom_histogram(aes(x = V2, weight = V2), position = "identity", binwidth = 10) + facet_wrap(.~isolate, nrow = 5, ncol = 5) + xlim(0, 500)
+SA_plot_no_ex <- ggplot(data = SA_dat, aes(x = V2)) + geom_histogram(aes(x = V2, weight = V2), position = "identity", binwidth = 10) + facet_wrap(.~isolate, nrow = 8, ncol = 4) + xlim(0, 500)
+
+
+## Save the plot in a folder
+setwd("/Users/evahenningsen/Documents/GitHub/eva/PhD_Projects/Crown_rust/Pca_GWAS_EH")
+
+ggsave(filename = "southern_coverage_histograms.tiff", plot = southern_plot, device = "tiff", height =6, width = 10, units = "in")
+ggsave(filename = "northern_coverage_histograms.tiff", plot = northern_plot, device = "tiff", height = 6, width = 10, units = "in")
+ggsave(filename = "SA_coverage_histograms.tiff", plot = SA_plot, device = "tiff", height = 7, width = 8, units = "in")
+
+ggsave(filename = "southern_coverage_histograms_no_ex.tiff", plot = southern_plot_no_ex, device = "tiff", height =6, width = 10, units = "in")
+ggsave(filename = "northern_coverage_histograms_no_ex.tiff", plot = northern_plot_no_ex, device = "tiff", height = 6, width = 10, units = "in")
+ggsave(filename = "SA_coverage_histograms_no_ex.tiff", plot = SA_plot_no_ex, device = "tiff", height = 7, width = 8, units = "in")
+```
+
+## 12.3: Estimating genomewide coverage using Candy's perl script
+
+```{bash genomewide estimate, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=00:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N genomewide_calculation
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+
+perl /home/hirschc3/henni164/Scripts/coverage_calculation.pl -b /home/hirschc3/henni164/Pca_project_resources/per_base_coverage/${ISOLATE}_perbase_coverage.txt -g 99159039 > /home/hirschc3/henni164/Pca_project_resources/genomewide_coverage/${ISOLATE}_genomewide_coverage.txt
+
+```
+
+### SD80
+```{bash genomewide estimate sd80, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=00:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N genomewide_calculation
+
+perl /home/hirschc3/henni164/Scripts/coverage_calculation.pl -b /home/hirschc3/henni164/Pca_project_resources/per_base_coverage/SD80_perbase_coverage.txt -g 99159039 > /home/hirschc3/henni164/Pca_project_resources/genomewide_coverage/SD80_genomewide_coverage.txt
+
+```
+
+## 12.4: Binning perbase coverage files
+
+```{bash bin files, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=00:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N perbase_binning
+
+#qsub -t 1-163 -v LIST=sample_biglist_for_trimmomatic.txt perbase_binning.pbs
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+perl bin_coverage_data_fixed.pl --in_file /home/hirschc3/henni164/Pca_project_resources/per_base_coverage/${ISOLATE}_perbase_coverage.txt --contig_lengths /home/hirschc3/henni164/contig_lengths.txt --w 100000 --out /home/hirschc3/henni164/Pca_project_resources/per_base_coverage_BINNED/${ISOLATE}_perbase_coverage_BINNED.txt
+
+```
+
+### SD80
+```{bash bin sd80, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=00:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N perbase_binning
+
+perl bin_coverage_data_fixed.pl --in_file /home/hirschc3/henni164/Pca_project_resources/per_base_coverage/SD80_perbase_coverage.txt --contig_lengths /home/hirschc3/henni164/contig_lengths.txt --w 100000 --out /home/hirschc3/henni164/Pca_project_resources/per_base_coverage_BINNED/SD80_perbase_coverage_BINNED.txt
+```
+
+## 12.5: Plotting genomewide coverage
+
+```{r plotting genomewide cov, eval = FALSE}
+library(ggplot2)
+library(ggpubr)
+library(stringr)
+library(purrr)
+library(dplyr)
+library(reshape2)
+
+options(scipen = 999)
+
+files <- list.files(path = "/Users/evahenningsen/Documents/perbase_coverage/per_base_coverage_20000", pattern = ".txt", full.names = TRUE, recursive = FALSE)
+files <- as.vector(files)
+
+names_vec <- lapply(files, str_match, "_20000/(.*?)_perbase_coverage_20000.txt")
+
+for (w in 1:163) {
+  
+  names_vec[[w]] <- names_vec[[w]][1,2]
+  
+}
+
+isolate_dat = vector(,163)
+isolate_dat1 = vector(,163)
+isolate_dat2 = vector(,163)
+isolate_grouping = vector(,163)
+
+isolate_dat <- lapply(files, FUN = read.delim, sep = "\t", header = TRUE)
+
+for (k in 1:163) {
+  isolate_dat[[k]]$isolate <- rep(names_vec[[k]], times = length(isolate_dat[[k]][["Contig"]]))
+}
+
+for (i in 1:163) {
+  
+  isolate_dat[[i]]$Contig <- as.character(isolate_dat[[i]]$Contig)
+  
+}
+
+isolate_dat1 <- isolate_dat %>% map(~ group_by(., Contig)) %>%
+  ### find maximum length of each chromosome (contig) and then make a column called chr_len1
+  map(~ summarise(., chr_len1=max(Stop))) %>%
+  ### calculate total using this formula
+  map(~ mutate(., tot=cumsum(chr_len1)-chr_len1)) %>%
+  ### keep everything except the chr_len1 column
+  map(~ select(., -chr_len1))
+### join each pair of dataframes with some tidying. They have different # of rows, but dpylr is smart.
+isolate_dat2 <- map2(isolate_dat, isolate_dat1, left_join)
+### arrange variables and make the bpcum column, which will be used for the x-axis.
+isolate_grouping <- isolate_dat2 %>% map(~ arrange(., Contig, Stop)) %>%
+  map(~ mutate(., bpcum=Stop+tot))
+
+combined_dat <- bind_rows(isolate_grouping)
+
+southern_dat <- combined_dat[combined_dat$isolate %in% c("17AR69-3_S124", "17FL16-1_S121", "17FL20-1_S125", "17FL20-2_S115", "17FL20-3_S105", "17FL21-2_S114",  "17FL22-2_S117", "17FL23-1_S118", "17FL23-2_S112", "17FL24-2_S107", "17FL26-3_S126", "17LA48-2_S119", "17LA49-3_S113", "17LA50-2_S128", "17LA50-3_S127", "17LA67-2_S106", "17MS65-1_S120", "17MS65-3_S116", "17TX12-3_S111", "17TX1-2_S108", "17TX15-3_S104", "17TX44-3_S109", "17TX59-2_S110", "17TX62-3_S123", "17TX9-2_S122"),]
+northern_dat <- combined_dat[combined_dat$isolate %in% c("17IA105-1_S130", "17IA106-3_S144", "17IA108-2_S135", "17IA109-3_S139", "17IA111-3_S146", "17IA116-1_S143", "17IL75-3_S141", "17IL76-1_S142", "17IL76-3_S147", "17MN145-1_S137", "17MN145-2_S133", "17MN146-1_S131", "17MN146-2_S132", "17MN150-1_S129", "17MN150-2_S134", "17MN78-2_S149", "17ND156-3_S152", "17SD126-1_S150", "17SD126-2_S148", "17SD126-3_S151", "17SD129-3_S153", "17SD132-1_S138", "17SD133-2_S136", "17SD79-2_S145", "17SD80-2_S140"),]
+SA_dat <- combined_dat[combined_dat$isolate %in% c("PCA16-15-1-1_S103", "Pca2016-10-1_S81", "Pca2016-1-1_S75", "Pca2016-13-1_S82", "Pca2016-15-1_S83", "Pca2016-16-1_S84", "Pca2016-2-1_S76", "Pca2016-3-2_S77", "Pca2016-6-2_S78", "Pca2016-8-1_S79", "Pca2016-9-2_S80", "Pca43-1_S89", "Pca56-3_S90", "Pca57-4_S91", "Pca58-3_S92", "Pca59-6_S93", "Pca60-7_S94", "Pca61-8_S95", "Pca62-9_S96", "Pca65-12_S97", "Pca70-17_S87", "Pca70-2_S98", "Pca73-20_S99", "Pca77-46_S100", "PCA84-1-1_B03_S102", "PCA84-1-1_H07_S85", "Pca85-1_S86", "Pca85-26_S101", "UVPca10-98_S156", "UVPca14-98_S163", "UVPca1-98_S88", "UVPca8-98_S155"),]
+
+
+
+ggplot(data = SA_dat, aes(x = bpcum, y = Coverage)) +
+  geom_bar(stat = "identity") +
+  coord_cartesian(y = c(0,100)) +
+  facet_grid(rows = vars(isolate))
+
+
+SA_plot <- ggplot(data = SA_dat, aes(x = bpcum, y = Coverage)) +
+  geom_line() +
+  geom_area() +
+  coord_cartesian(y = c(0,100)) +
+  facet_grid(rows = vars(isolate))
+
+southern_plot <- ggplot(data = southern_dat, aes(x = bpcum, y = Coverage)) +
+  geom_line() +
+  geom_area() +
+  coord_cartesian(y = c(0,100)) +
+  facet_grid(rows = vars(isolate))
+
+northern_plot <- ggplot(data = northern_dat, aes(x = bpcum, y = Coverage)) +
+  geom_line() +
+  geom_area() +
+  coord_cartesian(y = c(0,100)) +
+  facet_grid(rows = vars(isolate))
+
+
+setwd("/Users/evahenningsen/Documents/perbase_coverage")
+
+ggsave(filename = "SA_coverage.tiff", SA_plot, device = "tiff")
+
+ggsave(filename = "southern_coverage.tiff", southern_plot, device = "tiff")
+
+ggsave(filename = "northern_coverage.tiff", northern_plot, device = "tiff")
+```
+
+# 13.0: Filtering VCF files {.tabset .tabset-fade .tabset-pills}
+
+## 13.1: Installing recent version of bcftools on my personal computer
+[installation help](https://raw.githubusercontent.com/samtools/bcftools/develop/INSTALL)
+
+```{bash install bcftools, eval = FALSE}
+git clone git://github.com/samtools/htslib.git
+git clone git://github.com/samtools/bcftools.git
+# Skip if you have these on your mac already
+brew install autoconf automake autoheader
+
+cd bcftools
+
+autoheader
+autoconf
+
+./configure
+make
+
+#check to see if make worked, and to see what path to use when running bcftools:
+#RUN THIS WITHIN THE BCFTOOLS DIRECTORY
+make check
+```
+
+
+
+## 13.2: Filtering total files by per-sample depth
+
+### 90%
+```{bash personal comp 90, eval = FALSE}
+/Users/evahenningsen/bcftools/bcftools filter -i 'F_PASS(FORMAT/DP>=15 & FORMAT/DP<=200) >= 0.9' /Users/evahenningsen/Documents/Pca_to_big_for_github/SA_SOU_NOR_SD80_variants.vcf > /Users/evahenningsen/Documents/Pca_to_big_for_github/SA_SOU_NOR_SD80_filtered_90.vcf
+```
+
+
+## 13.3: Couting total variants in each file
+
+```{bash count variants, eval = FALSE}
+/Users/evahenningsen/bcftools/bcftools stats -S /Users/evahenningsen/Documents/Pca_to_big_for_github/SA_SOU_NOR_SD80_list.txt /Users/evahenningsen/Documents/Pca_to_big_for_github/SA_SOU_NOR_SD80_filtered_90.vcf > stats_90_w_SD80.txt
+```
+
+
+# 14.0: Variant locations {.tabset .tabset-fade .tabset-pills}
+
+## 14.1: Split VCF files into single-sample files
+Northern  
+(DONE 03/12/2020)
+```{bash split filtered, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:10:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N VCF_split_filtered
+
+module load bcftools/1.6
+
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+#qsub -t 1-83 -v LIST=SA_SOU_NOR_SD80_list.txt split_big_vcf.pbs
+
+bcftools view -s ${ISOLATE} -o /scratch.global/henni164/pca_analysis2/individual_variant_files/${ISOLATE}_variants.vcf /home/hirschc3/henni164/SA_SOU_NOR_SD80_filtered_90.vcf
+
+```
+
+
+## 14.2: Filtering filtered individual files by genotype call
+(DONE 03/31/2020)
+```{bash filter VCFs, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:10:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N VCF_filter
+
+module load bcftools/1.6
+
+cd /scratch.global/henni164/pca_analysis2
+
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+#qsub -t 1-82 -v LIST=sample_biglist_no_203_or_BT.txt filter_vcf.pbs
+
+bcftools view -H -U -V ref -o /scratch.global/henni164/pca_analysis2/individual_variant_files_filtered/${ISOLATE}_variants_no_refhom.vcf /scratch.global/henni164/pca_analysis2/individual_variant_files/${ISOLATE}_variants.vcf
+
+```
+
+## 14.3: Filter reference GFF file to keep only primary contigs
+
+```{bash filter gff, eval = FALSE}
+# Keeping only non-haplotig annotations
+head -183827 SD80_002873125.1_ASM287312v1_genomic.gff > SD80_002873125.1_ASM287312v1_genomic_NO_HAPLOTIGS.gff
+
+# Filtering or a set of only gene annotations
+awk '{if ($3 == "gene") print $0;}' SD80_002873125.1_ASM287312v1_genomic_NO_HAPLOTIGS.gff > SD80_002873125.1_ASM287312v1_genomic_NO_HAP_GENES_ONLY.gff
+
+# filtering intersect files on gene annotations 
+awk '{if ($13 == "gene") print $0;}' 17IA105-1_S130_variant_locations.txt > 17IA105-1_S130_gene_snps.txt
+
+# filtering intersect files on genotype call
+awk '$10 ~ /0\/1|1\/1/' 17IA105-1_S130_gene_snps.txt > 17IA105-1_S130_gene_real_snps.txt
+cut -f 1-10 17IA105-1_S130_gene_real_snps.txt > 17IA105-1_S130_gene_real_snps_no_annot.txt
+
+```
+
+## 14.4: Filter reference GFF to keep only genes
+```{bash gene_annotation_only, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N annotation_filter   
+
+
+cd /home/hirschc3/henni164
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+awk '{if ($13 == "gene") print $0;}' /home/hirschc3/henni164/Pca_project_resources/bedtools_intersect_files/${ISOLATE}_variant_locations.txt > /home/hirschc3/henni164/Pca_project_resources/bedtools_intersect_files/${ISOLATE}_gene_snps.txt
+
+awk '$10 ~ /0\/1|1\/1/' ${ISOLATE}_gene_snps.txt > /home/hirschc3/henni164/Pca_project_resources/bedtools_intersect_files/${ISOLATE}_gene_real_snps.txt
+cut -f 1-10 ${ISOLATE}_gene_real_snps.txt > /home/hirschc3/henni164/Pca_project_resources/bedtools_intersect_files/${ISOLATE}_gene_real_snps_no_annot.txt
+
+```
+
+## 14.5: Plot SNP density and gene space in reference
+
+running in MSI
+
+```{bash run snp density, eval = FALSE}
+## Eva Henningsen
+## 03/17/2020
+## Plot of gene density in reference and SNP density in multiple Pca isolates
+
+# Load libraries
+## For plotting + saving plot
+library(ggplot2)
+library(ggpubr)
+# to align multiple plots with non-identical widths (but a similar x-axis): egg::ggarrange
+library(egg)
+## For data manipulation
+library(dplyr)
+library(reshape2)
+library(stringr)
+## SUPER IMPORTANT FOR DATAFRAME LIST MANIPULATION
+library(purrr)
+
+## Prevent use of scientific notation
+options(scipen = 999)
+### Setting up the reference track- here we are inputting a file that has only gene annotations
+SD80_dat <- read.delim("/home/hirschc3/henni164/SD80_002873125.1_ASM287312v1_genomic_NO_HAP_GENES_ONLY.gff", sep = "\t", header = FALSE
+)
+
+# Here we are making a variable called bpcum, which is a cumulative count of base pairs. 
+#### THIS ONLY WORKS BECAUSE WE HAVE BINNED THE SNPS!!!!!!!!!!! IF YOU DON'T BIN YOU CAN'T COMPARE BETWEEN ISOLATES
+SD80_grouping <- SD80_dat %>% 
+  group_by(V1) %>%
+  summarise(chr_len=max(V4)) %>%
+  mutate(tot=cumsum(chr_len)-chr_len) %>%
+  select(-chr_len) %>%
+  left_join(SD80_dat, ., by=c("V1"="V1")) %>%
+  arrange(V1, V4) %>%
+  mutate( bpcum=V4+tot)
+
+## Make the contig name a factor
+SD80_grouping$V1 <- as.factor(SD80_grouping$V1)
+
+#make histogram to determine good binwidth and to do the density/count math for me
+SD80_hist <- ggplot(data = SD80_grouping) +
+  geom_histogram(aes(x = bpcum), binwidth = 100000)
+
+#extract plot data from histogram
+allPlottingData1 <- ggplot_build(SD80_hist)
+#the data we want is stored this specific part of the plotting data, the other parts are more like the plotting parameters
+SD80_df <- allPlottingData1[["data"]][[1]]
+
+#Make a variable for isolate name
+SD80_df$isolate <- rep("SD80", times = length(SD80_df$y)) 
+
+# Make a big list of the filenames we want to use later
+files <- list.files(path="/scratch.global/henni164/pca_analysis2/individual_variant_files_filtered", pattern="*.vcf", full.names = TRUE
+, recursive = FALSE)
+#make this list a vector
+files <- as.vector(files)
+# Try to get a vector of names that doesn't have the full giant file handles
+names_vec <- lapply(files, str_match, "filtered/(.*?)_variants")
+for (w in 1:83) {
+  
+  names_vec[[w]] <- names_vec[[w]][1,2]
+
+ }
+
+
+#Initialize vectors we use later
+isolate_dat = vector(,83)
+isolate_grouping = vector(,83)
+axisdf = vector(,83)
+isolate_hist = vector(,83)
+allPlottingData = vector(,83)
+isolate_df = vector(,83)
+
+#Read in the files into a vector
+isolate_dat <- lapply(files, FUN = read.delim, sep = "\t", header = FALSE)
+
+#Do the same thing as for SD80 to make the x-axis. However, we need to use lapply, map, and map2 to make this work.
+### use map to group by contig name. "." means the dataframe we put before the first pipe, in this case isolate_dat.
+### also you need the tilde (~) when you use map(). Basically means, do the function that follows
+isolate_dat1 <- isolate_dat %>% map(~ group_by(., V1)) %>%
+  ### find maximum length of each chromosome (contig) and then make a column called chr_len1
+  map(~ summarise(., chr_len1=max(V2))) %>%
+  ### calculate total using this formula
+  map(~ mutate(., tot=cumsum(chr_len1)-chr_len1)) %>%
+  ### keep everything except the chr_len1 column
+  map(~ select(., -chr_len1))
+### join each pair of dataframes with some tidying. They have different # of rows, but dpylr is smart.
+isolate_dat2 <- map2(isolate_dat, isolate_dat1, left_join)
+### arrange variables and make the bpcum column, which will be used for the x-axis.
+isolate_grouping <- isolate_dat2 %>% map(~ arrange(., V1, V2)) %>%
+  map(~ mutate(., bpcum=V2+tot))
+
+### Make a list of histogram plots
+isolate_hist <- lapply(isolate_grouping, function (j) ggplot(j) + geom_histogram(aes(x = bpcum), binwidth = 100000))
+
+### Extract data from the histograms
+allPlottingData <- lapply(isolate_hist, ggplot_build)
+
+### make df list that has only the data we want
+for (i in 1:83) {
+  isolate_df[[i]] <- allPlottingData[[i]][["data"]]
+}
+
+### make column in each df with the name of the file it came from
+for (k in 1:83) {
+  isolate_df[[k]][[1]]$isolate <- rep(names_vec[[k]], times = length(isolate_df[[k]][[1]][["y"]]))
+}
+
+### combine the big list of dfs using like 3 functions.
+## function 1: map_dfr, takes a list and outputs a df
+## function 2: reduce makes it so that we can use a list with full_join
+## function 3: full_join takes what it is given and intelligently combines the data. Automatically identifies columns with the same nam
+e that should be joined.
+combined_dat <- isolate_df %>% map_dfr(~ reduce(., full_join))
+
+### Combine the big isolate dataframe with the reference dataframe, using the intersection of the column names. Not sure if it's necess
+ary to include that anymore though.
+combined_dat_full <- SD80_df %>% 
+  full_join(combined_dat, by = intersect(colnames(SD80_df), colnames(combined_dat)))
+
+### Melt the data and include only density (or count) to plot, keeping isolate and x as ID variables
+combined_dat_melted <- melt(combined_dat_full, id.vars = c("isolate", "x"), measure.vars = c("count"), na.rm = FALSE)
+combined_dat_melted$isolate <- as.factor(combined_dat_melted$isolate)
+names(combined_dat_melted)[4] <- "SNP.count.per.bin"
+
+southern_melted <- combined_dat_melted[combined_dat_melted$isolate %in% c("17AR69-3_S124", "17FL16-1_S121", "17FL20-1_S125", "17FL20-2_
+S115", "17FL20-3_S105", "17FL21-2_S114",  "17FL22-2_S117", "17FL23-1_S118", "17FL23-2_S112", "17FL24-2_S107", "17FL26-3_S126", "17LA48-
+2_S119", "17LA49-3_S113", "17LA50-2_S128", "17LA50-3_S127", "17LA67-2_S106", "17MS65-1_S120", "17MS65-3_S116", "17TX12-3_S111", "17TX1-
+2_S108", "17TX15-3_S104", "17TX44-3_S109", "17TX59-2_S110", "17TX62-3_S123", "17TX9-2_S122"),]
+northern_melted <- combined_dat_melted[combined_dat_melted$isolate %in% c("17IA105-1_S130", "17IA106-3_S144", "17IA108-2_S135", "17IA10
+9-3_S139", "17IA111-3_S146", "17IA116-1_S143", "17IL75-3_S141", "17IL76-1_S142", "17IL76-3_S147", "17MN145-1_S137", "17MN145-2_S133", "
+17MN146-1_S131", "17MN146-2_S132", "17MN150-1_S129", "17MN150-2_S134", "17MN78-2_S149", "17ND156-3_S152", "17SD126-1_S150", "17SD126-2_
+S148", "17SD126-3_S151", "17SD129-3_S153", "17SD132-1_S138", "17SD133-2_S136", "17SD79-2_S145", "17SD80-2_S140"),]
+SA_melted <- combined_dat_melted[combined_dat_melted$isolate %in% c("PCA16-15-1-1_S103", "Pca2016-10-1_S81", "Pca2016-1-1_S75", "Pca201
+6-13-1_S82", "Pca2016-15-1_S83", "Pca2016-16-1_S84", "Pca2016-2-1_S76", "Pca2016-3-2_S77", "Pca2016-6-2_S78", "Pca2016-8-1_S79", "Pca20
+16-9-2_S80", "Pca43-1_S89", "Pca56-3_S90", "Pca57-4_S91", "Pca58-3_S92", "Pca59-6_S93", "Pca60-7_S94", "Pca61-8_S95", "Pca62-9_S96", "P
+ca65-12_S97", "Pca70-17_S87", "Pca70-2_S98", "Pca73-20_S99", "Pca77-46_S100", "PCA84-1-1_B03_S102", "PCA84-1-1_H07_S85", "Pca85-1_S86",
+ "Pca85-26_S101", "UVPca10-98_S156", "UVPca14-98_S163", "UVPca1-98_S88", "UVPca8-98_S155"),]
+SD80_melted <- combined_dat_melted[combined_dat_melted$isolate %in% c("SD80"),]
+
+
+### PLOT THE DATA!
+
+southern_plot <- ggplot(data = southern_melted, aes(x = x, y = isolate, fill = SNP.count.per.bin)) +
+  geom_tile(show.legend = FALSE) +
+  scale_fill_continuous(type = "viridis") +
+  labs(y = "Southern population") +
+  theme(axis.title.x = element_blank(),
+        axis.text.x = element_blank(),
+        axis.ticks.x = element_blank(),
+        axis.text.y = element_text(size = 10))
+
+northern_plot <- ggplot(data = northern_melted, aes(x = x, y = isolate, fill = SNP.count.per.bin)) +
+  geom_tile() +
+  scale_fill_continuous(type = "viridis", name = "SNP count per bin") +
+  labs(y = "Northern population") +
+  theme(axis.title.x = element_blank(),
+        axis.text.x = element_blank(),
+        axis.ticks.x = element_blank(),
+        axis.text.y = element_text(size = 10))
+
+SA_plot <- ggplot(data = SA_melted, aes(x = x, y = isolate, fill = SNP.count.per.bin)) +
+  geom_tile(show.legend = FALSE) +
+  scale_fill_continuous(type = "viridis") +
+  labs(y = "South African population") +
+  theme(axis.title.x = element_blank(),
+        axis.text.x = element_blank(),
+        axis.ticks.x = element_blank(),
+        axis.text.y = element_text(size = 10))
+
+SD80_plot <- ggplot(data = SD80_melted, aes(x = x, y = isolate, fill = SNP.count.per.bin)) +
+  geom_tile() +
+  scale_fill_continuous(type = "viridis", name = "Gene count per bin") +
+  labs(x = "Position along primary contigs", y = "SD80 reference") +
+  theme(axis.text.y = element_blank(),
+        axis.ticks.y = element_blank())
+
+
+arranged_plot <- egg::ggarrange(SA_plot, northern_plot, southern_plot, SD80_plot, ncol = 1, nrow = 4, heights = c(1.2,1,1,0.8))
+
+
+## Save the plot in a folder
+setwd("/home/hirschc3/henni164")
+
+ggsave(filename = "SNP_count_compared_to_SD80_genes.pdf", plot = arranged_plot, device = "pdf", height = 11, width = 10, units = "in")
+
+```
+
+#![Variant density plot]#/Users/evahenningsen/Documents/SNP_count_compared_to_SD80_genes.pdf)
+
+
+# 15.0: Structural location of variants {.tabset .tabset-fade .tabset-pills}
+
+## Running bedtools for intersections
+Northern
+(DONE 03/12/2020)
+```{bash SNP locations Northern, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N variant_locations
+
+module load bedtools/2.29.2
+
+cd /home/hirschc3/henni164
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+#qsub -t 1-25 -v LIST=northern_list.txt snp_locations_northern_vcf.pbs
+
+bedtools intersect -wa -wb -a /home/hirschc3/henni164/${ISOLATE}_variants.vcf -b /home/hirschc3/henni164/Genomes/SD80_002873125.1_ASM287312v1_genomic.gff.gz > ${ISOLATE}_variant_locations.txt
+
+```
+
+### Southern
+(DONE 03/12/2020)
+```{bash SNP locations Southern, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N variant_locations_southern
+
+module load bedtools/2.29.2
+
+cd /home/hirschc3/henni164
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+#qsub -t 1-25 -v LIST=southern_list.txt snp_locations_southern_vcf.pbs
+
+bedtools intersect -wa -wb -a /home/hirschc3/henni164/${ISOLATE}_variants.vcf -b /home/hirschc3/henni164/Genomes/SD80_002873125.1_ASM287312v1_genomic.gff.gz > ${ISOLATE}_variant_locations.txt
+```
+
+### South African
+(DONE 03/12/2020)
+```{bash SNP locations SA, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N variant_locations_SA
+
+module load bedtools/2.29.2
+
+cd /home/hirschc3/henni164
+ISOLATE="$(/bin/sed -n ${PBS_ARRAYID}p ${LIST} | cut -f 1)"
+
+#qsub -t 1-25 -v LIST=SA_list.txt snp_locations_SA_vcf.pbs
+
+bedtools intersect -wa -wb -a /home/hirschc3/henni164/${ISOLATE}_variants.vcf -b /home/hirschc3/henni164/Genomes/SD80_002873125.1_ASM287312v1_genomic.gff.gz > ${ISOLATE}_variant_locations.txt
+```
+
+# 16.0 Tree Building
+
+Filter vcf to exclude 2 samples that may be contaminated
+
+```{bash exclude samples, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N remove_samples
+
+module load bcftools/1.6
+
+bcftools view -s ^17FL24-2_S107,17ND156-3_S152 -o /home/hirschc3/henni164/SA_SOU_NOR_SD80_filtered_90_nocontam.vcf /home/hirschc3/henni164/SA_SOU_NOR_SD80_filtered_90.vcf
+
+```
+
+Filter vcf to just be South African Isolates
+```{bash only SA, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=10gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N remove_samples
+
+module load bcftools/1.6
+
+bcftools view -s PCA16-15-1-1_S103,Pca2016-10-1_S81,Pca2016-1-1_S75,Pca2016-13-1_S82,Pca2016-15-1_S83,Pca2016-16-1_S84,Pca2016-2-1_S76,Pca2016-3-2_S77,Pca2016-6-2_S78,Pca2016-8-1_S79,Pca2016-9-2_S80,Pca43-1_S89,Pca56-3_S90,Pca57-4_S91,Pca58-3_S92,Pca59-6_S93,Pca60-7_S94,Pca61-8_S95,Pca62-9_S96,Pca65-12_S97,Pca70-17_S87,Pca70-2_S98,Pca73-20_S99,Pca77-46_S100,PCA84-1-1_B03_S102,PCA84-1-1_H07_S85,Pca85-1_S86,Pca85-26_S101,UVPca10-98_S156,UVPca14-98_S163,UVPca1-98_S88,UVPca8-98_S155 -o /home/hirschc3/henni164/SA_SOU_NOR_SD80_filtered_90_SA_only.vcf /home/hirschc3/henni164/SA_SOU_NOR_SD80_filtered_90.vcf
+```
+
+## 16.1 Convert VCF to PHYLIP 
+
+```{bash convert VCF to PHYLIP, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=40gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N make_PHYLIP_files
+
+python vcf2phylip.py -i /home/hirschc3/henni164/SA_SOU_NOR_SD80_filtered_90.vcf
+
+```
+
+```{bash convert noncontam VCF to PHYLIP, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=40gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N make_PHYLIP_files
+
+python vcf2phylip.py -i /home/hirschc3/henni164/SA_SOU_NOR_SD80_filtered_90_nocontam.vcf
+
+```
+
+```{bash convert SA only VCF to PHYLIP, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=0:30:00,nodes=1:ppn=2,mem=40gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N make_PHYLIP_files
+
+python vcf2phylip.py -i /home/hirschc3/henni164/SA_SOU_NOR_SD80_filtered_90_SA_only.vcf
+
+```
+
+## 16.2 Run RAxML
+
+```{bash run RAxML, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=24:00:00,nodes=1:ppn=24,mem=60gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N run_RAxML
+
+cd /home/hirschc3/henni164
+
+module load raxml/8.2.11_pthread
+
+raxmlHPC-PTHREADS-AVX -s /home/hirschc3/henni164/SA_SOU_NOR_SD80_filtered_90.min4.phy -n SA_SOU_NOR_SD80_filtered_90 -f a -m GTRCAT -p 12345 -x 12345 -# 500 --no-bfgs -T 24
+
+```
+
+## 16.3 Run RAxML on set w/o possible contaminants
+
+```{bash run RAxML no contaminants, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=24:00:00,nodes=1:ppn=24,mem=60gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N run_RAxML
+
+cd /home/hirschc3/henni164
+
+module load raxml/8.2.11_pthread
+
+raxmlHPC-PTHREADS-AVX -s /home/hirschc3/henni164/SA_SOU_NOR_SD80_filtered_90_nocontam.min4.phy -n SA_SOU_NOR_SD80_filtered_90_no_contam -f a -m GTRCAT -p 12345 -x 12345 -# 500 --no-bfgs -T 24
+```
+
+## 16.4 Run RAxML on just South African isolates
+```{bash run RAxML SA only, eval = FALSE}
+#!/bin/bash -l
+#PBS -l walltime=24:00:00,nodes=1:ppn=12,mem=60gb
+#PBS -m ae
+#PBS -M henni164@umn.edu
+#PBS -N run_RAxML
+
+cd /home/hirschc3/henni164
+
+module load raxml/8.2.11_pthread
+
+raxmlHPC-PTHREADS-AVX -s /home/hirschc3/henni164/SA_SOU_NOR_SD80_filtered_90_SA_only.min4.phy -n SA_SOU_NOR_SD80_filtered_90_SA_only -f a -m GTRCAT -p 12345 -x 12345 -# 500 --no-bfgs -T 12
+```
+
+## 16.5 Plot trees
+
+```{r plot trees, eval = FALSE}
+
+```

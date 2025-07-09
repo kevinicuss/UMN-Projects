@@ -1,7 +1,0 @@
-airquality
-range(airquality$Ozone, na.rm = TRUE)
-hist(airquality$Ozone)
-table( airquality$Month)
-boxplot(
-  
-)

@@ -1,0 +1,492 @@
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.48800253
+Genome-wide coverage	46.48800253
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.60581702
+Genome-wide coverage	46.60581702
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	40.14095441
+Genome-wide coverage	40.14095441
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.89993367
+Genome-wide coverage	49.89993367
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.53845166
+Genome-wide coverage	46.53845166
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	43.22333301
+Genome-wide coverage	43.22333301
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.19985619
+Genome-wide coverage	49.19985619
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	47.54872988
+Genome-wide coverage	47.54872988
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	48.57206825
+Genome-wide coverage	48.57206825
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	42.8666256
+Genome-wide coverage	42.8666256
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	44.92873641
+Genome-wide coverage	44.92873641
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	52.18438779
+Genome-wide coverage	52.18438779
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	41.42879908
+Genome-wide coverage	41.42879908
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	53.39317815
+Genome-wide coverage	53.39317815
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	50.79431452
+Genome-wide coverage	50.79431452
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	47.44198973
+Genome-wide coverage	47.44198973
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	42.48845759
+Genome-wide coverage	42.48845759
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	47.45422977
+Genome-wide coverage	47.45422977
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	54.79279615
+Genome-wide coverage	54.79279615
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.77690277
+Genome-wide coverage	49.77690277
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	48.52321494
+Genome-wide coverage	48.52321494
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	42.21736078
+Genome-wide coverage	42.21736078
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	38.4008562
+Genome-wide coverage	38.4008562
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	37.33918625
+Genome-wide coverage	37.33918625
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	52.17153029
+Genome-wide coverage	52.17153029
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	45.86824778
+Genome-wide coverage	45.86824778
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	37.33557216
+Genome-wide coverage	37.33557216
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	45.62556778
+Genome-wide coverage	45.62556778
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	52.0828024
+Genome-wide coverage	52.0828024
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	50.4419372
+Genome-wide coverage	50.4419372
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.73428996
+Genome-wide coverage	49.73428996
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	44.3436948
+Genome-wide coverage	44.3436948
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	54.22534689
+Genome-wide coverage	54.22534689
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	45.66197227
+Genome-wide coverage	45.66197227
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	45.45239645
+Genome-wide coverage	45.45239645
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.2180039
+Genome-wide coverage	49.2180039
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	47.42040306
+Genome-wide coverage	47.42040306
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	50.95414248
+Genome-wide coverage	50.95414248
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	44.96894164
+Genome-wide coverage	44.96894164
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.49492705
+Genome-wide coverage	46.49492705
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	45.83005828
+Genome-wide coverage	45.83005828
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	58.8359608
+Genome-wide coverage	58.8359608
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	43.05112112
+Genome-wide coverage	43.05112112
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	50.56045488
+Genome-wide coverage	50.56045488
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	41.46847423
+Genome-wide coverage	41.46847423
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	43.76917369
+Genome-wide coverage	43.76917369
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.89323661
+Genome-wide coverage	46.89323661
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	47.72175486
+Genome-wide coverage	47.72175486
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.20736458
+Genome-wide coverage	51.20736458
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.15905976
+Genome-wide coverage	46.15905976
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	50.61569739
+Genome-wide coverage	50.61569739
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.5770728
+Genome-wide coverage	46.5770728
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	48.06799148
+Genome-wide coverage	48.06799148
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.04684775
+Genome-wide coverage	46.04684775
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.61653551
+Genome-wide coverage	49.61653551
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	59.69868254
+Genome-wide coverage	59.69868254
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	55.3335376
+Genome-wide coverage	55.3335376
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	56.20613486
+Genome-wide coverage	56.20613486
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.73724098
+Genome-wide coverage	46.73724098
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	47.14216638
+Genome-wide coverage	47.14216638
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	47.83933435
+Genome-wide coverage	47.83933435
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	52.61002868
+Genome-wide coverage	52.61002868
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.56731376
+Genome-wide coverage	51.56731376
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.52169039
+Genome-wide coverage	46.52169039
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.9393326
+Genome-wide coverage	51.9393326
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	58.13793379
+Genome-wide coverage	58.13793379
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.85732289
+Genome-wide coverage	46.85732289
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	43.77110634
+Genome-wide coverage	43.77110634
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	39.65683275
+Genome-wide coverage	39.65683275
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	47.16520065
+Genome-wide coverage	47.16520065
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.18121576
+Genome-wide coverage	46.18121576
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.33881365
+Genome-wide coverage	51.33881365
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	54.87744927
+Genome-wide coverage	54.87744927
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.78380575
+Genome-wide coverage	51.78380575
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	39.74984994
+Genome-wide coverage	39.74984994
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	47.19048779
+Genome-wide coverage	47.19048779
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	41.36885931
+Genome-wide coverage	41.36885931
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	53.60732565
+Genome-wide coverage	53.60732565
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	56.33723611
+Genome-wide coverage	56.33723611
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	53.76135499
+Genome-wide coverage	53.76135499
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	48.40791349
+Genome-wide coverage	48.40791349
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.12809027
+Genome-wide coverage	46.12809027
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	50.86164938
+Genome-wide coverage	50.86164938
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.5511376
+Genome-wide coverage	51.5511376
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	54.4083871
+Genome-wide coverage	54.4083871
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.56072953
+Genome-wide coverage	51.56072953
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	52.35064281
+Genome-wide coverage	52.35064281
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	44.73639751
+Genome-wide coverage	44.73639751
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	44.47198131
+Genome-wide coverage	44.47198131
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	54.1336881
+Genome-wide coverage	54.1336881
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.52481886
+Genome-wide coverage	51.52481886
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.97932037
+Genome-wide coverage	49.97932037
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.25313953
+Genome-wide coverage	51.25313953
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.52506082
+Genome-wide coverage	49.52506082
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	43.65230227
+Genome-wide coverage	43.65230227
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	47.88304341
+Genome-wide coverage	47.88304341
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	62.31524777
+Genome-wide coverage	62.31524777
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.731563
+Genome-wide coverage	46.731563
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	47.45449368
+Genome-wide coverage	47.45449368
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	43.25646407
+Genome-wide coverage	43.25646407
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.84850506
+Genome-wide coverage	49.84850506
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	59.41721721
+Genome-wide coverage	59.41721721
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	47.43002734
+Genome-wide coverage	47.43002734
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	48.28991895
+Genome-wide coverage	48.28991895
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.19812552
+Genome-wide coverage	46.19812552
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	44.34104856
+Genome-wide coverage	44.34104856
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.70264285
+Genome-wide coverage	51.70264285
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	48.82806434
+Genome-wide coverage	48.82806434
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.82024805
+Genome-wide coverage	51.82024805
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	48.09247765
+Genome-wide coverage	48.09247765
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	53.91672503
+Genome-wide coverage	53.91672503
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	50.22906869
+Genome-wide coverage	50.22906869
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	59.91142915
+Genome-wide coverage	59.91142915
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	44.08801608
+Genome-wide coverage	44.08801608
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	55.92294064
+Genome-wide coverage	55.92294064
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	50.09115112
+Genome-wide coverage	50.09115112
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	55.07697752
+Genome-wide coverage	55.07697752
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	52.75058279
+Genome-wide coverage	52.75058279
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	53.73880017
+Genome-wide coverage	53.73880017
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	45.50357403
+Genome-wide coverage	45.50357403
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	47.71517715
+Genome-wide coverage	47.71517715
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	55.5685551
+Genome-wide coverage	55.5685551
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	53.6198291
+Genome-wide coverage	53.6198291
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.31463497
+Genome-wide coverage	51.31463497
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	45.80868343
+Genome-wide coverage	45.80868343
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	43.94764983
+Genome-wide coverage	43.94764983
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.22837676
+Genome-wide coverage	51.22837676
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.98217288
+Genome-wide coverage	49.98217288
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.46036819
+Genome-wide coverage	49.46036819
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.57447895
+Genome-wide coverage	46.57447895
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.36059064
+Genome-wide coverage	49.36059064
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.19196311
+Genome-wide coverage	46.19196311
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.67964784
+Genome-wide coverage	46.67964784
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	52.81245108
+Genome-wide coverage	52.81245108
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	55.96354643
+Genome-wide coverage	55.96354643
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.00978158
+Genome-wide coverage	49.00978158
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	42.78410543
+Genome-wide coverage	42.78410543
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	52.88307014
+Genome-wide coverage	52.88307014
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	40.73726385
+Genome-wide coverage	40.73726385
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.36159601
+Genome-wide coverage	49.36159601
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	54.09608289
+Genome-wide coverage	54.09608289
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	45.17118486
+Genome-wide coverage	45.17118486
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	62.43556765
+Genome-wide coverage	62.43556765
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	50.7326599
+Genome-wide coverage	50.7326599
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	52.45332981
+Genome-wide coverage	52.45332981
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	55.31394918
+Genome-wide coverage	55.31394918
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.53633099
+Genome-wide coverage	49.53633099
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.82681587
+Genome-wide coverage	51.82681587
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	47.64704321
+Genome-wide coverage	47.64704321
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	54.00426805
+Genome-wide coverage	54.00426805
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	61.6944691
+Genome-wide coverage	61.6944691
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	45.64767632
+Genome-wide coverage	45.64767632
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	47.58982754
+Genome-wide coverage	47.58982754
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	49.38707472
+Genome-wide coverage	49.38707472
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	50.51943425
+Genome-wide coverage	50.51943425
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.26861983
+Genome-wide coverage	51.26861983
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.54892851
+Genome-wide coverage	46.54892851
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	46.01693586
+Genome-wide coverage	46.01693586
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	48.78641913
+Genome-wide coverage	48.78641913
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	45.69629658
+Genome-wide coverage	45.69629658
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	42.5934366
+Genome-wide coverage	42.5934366
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	48.07337747
+Genome-wide coverage	48.07337747
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	51.10690485
+Genome-wide coverage	51.10690485
+Positions with 1x or more coverage	99159039
+Coverage over positions with >=1x coverage	72.5704710591235
+Genome-wide coverage	72.5704710591235
