@@ -1,6 +1,6 @@
 ---
 title: _Pca_ Illumina Analysis | `r format(Sys.time(), '%m.%d.%Y')`
-author: "Eva Henningsen"
+author: "Kevin PRopst"
 output:
     rmdformats::readthedown:
     code_folding: hide
